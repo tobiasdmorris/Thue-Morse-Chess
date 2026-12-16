@@ -14,7 +14,7 @@ export function replay(moves) {
 export function parsePlan(output,state){
   const lines=output.split(/\r?\n/), plan=lines.findLast(line=>line.startsWith('info string bestturn '))?.slice(21).trim().split(/\s+/);
   const first=lines.findLast(line=>line.startsWith('bestmove '))?.split(/\s+/)[1];
-  if(!plan||plan[0]!==first)throw Error('Engine did not return a complete turn');
+  if(!plan||plan[0]!==first)throw Error('Engine did not return a complete turn: '+output.slice(-2000).trim());
   validatePlan(state,plan);return plan;
 }
 export function chooseTurn(engine,moves,profile,seed){

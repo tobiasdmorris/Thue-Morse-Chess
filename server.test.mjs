@@ -103,7 +103,7 @@ test('online king capture wins even while the capturing king is attacked',async 
 test('native skill presets and website slider expose exactly Levels 1–20', async () => {
  const {readFileSync}=await import('node:fs');
  const {runInNewContext}=await import('node:vm');
- const {profiles,skills}=await import('./public-engine/profiles.mjs');
+ const {profiles,skills,estimatedElos}=await import('./public-engine/profiles.mjs');
  assert.deepEqual(skills,[-20,-11,-6,-4,-3,-2,-1,0,1,3,4,6,7,9,11,12,14,16,18,20]);
  assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
@@ -114,8 +114,31 @@ test('native skill presets and website slider expose exactly Levels 1–20', asy
  assert.equal($('strength').max,'19');assert.equal($('strengthMin').textContent,'Level 1');assert.equal($('strengthMax').textContent,'Level 20');
  for(let i=0;i<20;i++){
    $('strength').value=String(i);updateStrengthLabel();assert.equal(selectedStrength(),i+1);
-   assert.equal($('strengthValue').textContent,'Level '+(i+1));
+   assert.equal($('strengthValue').textContent,'Level '+(i+1)+' (~'+Math.round(estimatedElos[i]/100)*100+' Elo)');
    assert.equal(profileForLevel(i+1),profiles[i+1].profile);
  }
- `,{profiles,assert,$:id=>elements[id]});
+ `,{profiles,estimatedElos,assert,$:id=>elements[id]});
+});
+
+test('move sounds distinguish captures, castling, end-of-turn check and king capture', async () => {
+ const {readFileSync}=await import('node:fs');
+ const {runInNewContext}=await import('node:vm');
+ const {position}=await import('./tools/fixtures.mjs');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const sounds=html.split('// MOVE SOUNDS START')[1].split('// MOVE SOUNDS END')[0];
+ runInNewContext(rules+sounds+`
+ function expectSound(s,from,to,expected){
+   const m=legal(s).find(m=>m[0]===idx(from)&&m[1]===idx(to));
+   assert.ok(m,from+to);assert.equal(moveSoundKind(s,m,apply(s,m,false)),expected);
+ }
+ expectSound(start(),'e2','e4','move');
+ expectSound(position({a1:'K',h8:'k',a2:'R',a3:'p'}),'a2','a3','capture');
+ expectSound(position({e1:'K',h1:'R',a8:'k'},0,1),'e1','g1','castle');
+ expectSound(position({a1:'K',h8:'k',g2:'R'}),'g2','h2','check');
+ expectSound(position({a1:'K',h8:'k',g2:'R'},5),'g2','h2','move');
+ expectSound(position({a1:'K',h8:'k',g2:'R'},6),'g2','h2','check');
+ expectSound(position({a1:'K',h8:'k',e5:'P',d5:'p'},3,0,['d6']),'e5','d6','capture');
+ expectSound(position({a1:'K',h8:'k',h2:'R'}),'h2','h8','win');
+ `,{assert,position});
 });

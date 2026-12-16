@@ -51,7 +51,7 @@ public:
 std::string runSearch(const std::string& fen, const std::string& history,
                       int nodes, int depth, int skill, bool perft) {
     initialize();
-    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < 0 || skill > 20)
+    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < -20 || skill > 20)
         return "error Invalid search profile";
     Options["Skill Level"] = std::to_string(skill);
     Search::clear();

@@ -25,3 +25,13 @@ Linux synchronous browser-transport harness: 253 positions / 7,166 legal moves, 
 Levels 1–20 use skills −20, −11, −6, −4, −3, −2, −1, 0, 1, 3, 4, 6, 7, 9, 11, 12, 14, 16, 18, 20. The settings minimise squared deviations from a linearly spaced grid obtained by inverting Fairy-Stockfish's conventional-chess UCI_Elo conversion and shifting skill 20 to 2800. They are not calibrated Thue–Morse ratings. All levels use 1,048,576 search nodes, depth 20 (including internal passes), and no additional random-turn blunders. Native selection is stochastic. Docker tests exercise each selected skill on a double-turn position.
 
 The included `tools/quick-tournament.mjs` can reproduce the reduced-budget tournament using the synchronous native browser transport harness (not the ordinary UCI executable). See `SKILL-TOURNAMENT.md` for results and limitations.
+
+## Estimated rating labels and sound effects
+
+The level selector displays the nominal conventional-chess-derived Elo estimate rounded to the nearest 100 (skill +20 anchored at 2800). These estimates are not measured Thue–Morse ratings; the quick tournament did not establish consistent adjacent-level strength increases. Engine skill settings, node limits and depth limits are unchanged.
+
+Settings → Sound effects is enabled by default and saved in the browser. Moves and captures produce synthesized wooden clicks, castling produces two clicks, end-of-turn check adds an alert tone, and checkmate or king capture produces a three-note chime. Sounds run locally through Web Audio; the browser needs a user gesture before enabling audio. Replayed history and repeated room polling do not replay sounds. If a room snapshot catches up with multiple moves at once, only the latest move sounds.
+
+## Negative-skill build fix
+
+This update includes `engine/Fairy-Stockfish-multimove/src/thue_browser.cpp`, accepting the complete native −20 to +20 skill range. The original deployment bridge rejected negative values and the ladder-only update did not contain the bridge. The original bridge returns `error Invalid search profile` for skill −20; the corrected bridge produces a legal complete turn. Do not skip Docker's browser verification. Failures now identify the skill and include the engine's response.

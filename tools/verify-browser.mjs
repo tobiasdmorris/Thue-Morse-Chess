@@ -41,7 +41,9 @@ for(let i=0;i<tactics.length;i++){
 const plan=parsePlan(outputs[fullTurnIndex],replay(['b1c3']).state);assert.equal(plan.length,2);console.log('PASS full history double turn',plan);
 
 for(let i=0;i<skills.length;i++){
- const plan=parsePlan(outputs[fullTurnIndex+1+i],skillPosition.state);
+ let plan;
+ try{plan=parsePlan(outputs[fullTurnIndex+1+i],skillPosition.state);}
+ catch(error){throw new Error(`Native skill ${skills[i]}: ${error.message}`,{cause:error});}
  assert.equal(plan.length,2,`Skill ${skills[i]}`);
  console.log('PASS native skill',skills[i],plan.join(' '));
 }
