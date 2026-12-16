@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "turnPlanning": true,
+  "binarySha256": "a56bc3b6389355c292761507fb605ceeecfcd28038503fab3d308c0ef42bb835",
+  "anchor": 2800,
+  "anchorIndex": 35,
+  "spacing": 200,
+  "tolerance": 50,
+  "profiles": {
+    "2800": {
+      "index": 35,
+      "profile": {
+        "nodes": 1048576,
+        "depth": 20,
+        "noise": 0,
+        "blunder": 0
+      },
+      "referenceTarget": null,
+      "estimated": 2800,
+      "measuredDelta": null,
+      "validation": null,
+      "anchored": true,
+      "validated": false
+    }
+  }
+}
