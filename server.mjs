@@ -50,7 +50,7 @@ export function createApp() {
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(html);return;
       }
       if (req.method==='GET' && path==='/ratings.json') {
-        try {const json=readFileSync(join(directory,'ratings.json'));res.writeHead(200,{'Content-Type':'application/json'});res.end(json);}catch{send(res,404,{error:'No published calibration.'});}return;
+        try {const json=readFileSync(join(directory,'ratings.json'));res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(json);}catch{send(res,404,{error:'No published calibration.'});}return;
       }
       if (path==='/api/rooms' && req.method==='POST') {
         const token=identity(req), data=await body(req);

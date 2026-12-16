@@ -9,7 +9,7 @@ if (!Number.isSafeInteger(target) || target < 1) throw new Error('Usage: node ca
 const html = readFileSync(join(directory,'index.html'),'utf8');
 const js = html.split('<script>')[1].split('</script>')[0];
 const context = createContext({ console });
-runInContext(js.split('// UI')[0]+'\n'+js.slice(js.indexOf('function seeded('),js.indexOf('const STORAGE=')), context);
+runInContext(js.split('// UI')[0]+'\n'+js.slice(js.indexOf('function seeded('),js.indexOf('// Published ratings only.')), context);
 const levels = runInContext('RATED',context);
 const path = join(directory,'ratings.json');
 let samples = Array.from({length:4},()=>[]);

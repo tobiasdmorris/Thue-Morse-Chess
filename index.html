@@ -5,9 +5,9 @@
 
 .setup{margin:16px 0 20px;padding:16px;border:1px solid #8886;border-radius:8px;max-width:600px}.setup-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}.setup label{display:grid;gap:5px;font-size:.9rem}select{font:inherit;padding:7px;border:1px solid #8888;border-radius:5px;background:Canvas;color:CanvasText}.setup[hidden],.layout[hidden],button[hidden],label[hidden]{display:none}.engine{font-size:.83rem;opacity:.8;margin:6px 0}.square:disabled{opacity:1;cursor:default}
 
-#targetElo{font:inherit;width:110px;padding:6px;border:1px solid #8888;border-radius:5px;background:Canvas;color:CanvasText}
+#eloDisclaimer[hidden],#strengthHelp[hidden]{display:none}
 #joinId,#inviteLink{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid #8888;border-radius:5px;background:Canvas;color:CanvasText}#roomPanel{border:1px solid #8886;padding:12px;border-radius:8px;margin-top:12px}#roomPanel[hidden],#joinPanel[hidden]{display:none}
-</style></head><body><main><h1>Thue–Morse Chess</h1><p class="muted">King capture · 0 = White, 1 = Black</p><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField">Computer strength<select id="strength"><option value="1">1 — Beginner</option><option value="2">2 — Easy</option><option value="3" selected>3 — Intermediate</option><option value="4">4 — Hard</option><option value="5">5 — Maximum</option></select></label></div><label id="targetField" hidden>Target variant Elo <input id="targetElo" type="number" step="25" value="1500"></label><p id="strengthHelp" class="muted"></p><p class="muted">Variant Elo is estimated from engine self-play; it is not equivalent to FIDE or chess.com ratings.</p><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div id="board" class="board" aria-label="Chessboard"></div><div id="promotion" class="promotion" hidden><p>Promote to:</p><div id="choices" class="actions"></div></div><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="resign" hidden>Resign</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="help" class="muted" aria-live="polite"></p></section><aside><h2>Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, except that check and checkmate do not apply. Kings may enter attacked squares, and a king capture wins immediately. Castling through attack is allowed; normal castling rights and empty-square requirements remain.</p><p>En passant is available only on the immediately following ply, if played by the opponent. A player with no legal move draws. There are no automatic material, repetition or move-count draws.</p></details></aside></div></main>
+</style></head><body><main><h1>Thue–Morse Chess</h1><p class="muted">King capture · 0 = White, 1 = Black</p><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField">Computer strength<select id="strength"><option value="100">100 Elo</option><option value="300">300 Elo</option><option value="500">500 Elo</option><option value="700">700 Elo</option><option value="900">900 Elo</option><option value="1100">1100 Elo</option><option value="1300">1300 Elo</option><option value="1500" selected>1500 Elo</option><option value="1700">1700 Elo</option><option value="1900">1900 Elo</option><option value="2100">2100 Elo</option><option value="2300">2300 Elo</option><option value="2500">2500 Elo</option><option value="2700">2700 Elo</option><option value="2900">2900 Elo</option><option value="3100">3100 Elo</option></select></label></div><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Variant Elo is estimated from engine self-play; it is not equivalent to FIDE or chess.com ratings. Target ratings between or beyond measured levels are approximate.</p><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div id="board" class="board" aria-label="Chessboard"></div><div id="promotion" class="promotion" hidden><p>Promote to:</p><div id="choices" class="actions"></div></div><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="resign" hidden>Resign</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="help" class="muted" aria-live="polite"></p></section><aside><h2>Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, except that check and checkmate do not apply. Kings may enter attacked squares, and a king capture wins immediately. Castling through attack is allowed; normal castling rights and empty-square requirements remain.</p><p>En passant is available only on the immediately following ply, if played by the opponent. A player with no legal move draws. There are no automatic material, repetition or move-count draws.</p></details></aside></div></main>
 <script>
 // RULES BEGIN
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'\u265F\uFE0E','.':''};
@@ -59,9 +59,10 @@ function evaluate(s){
 const uci=m=>sq(m[0])+sq(m[1])+m[2];
 function orderScore(s,m){const p=s.b[m[1]].toLowerCase();return (p==='k'?MATE:(VALUE[p]||0)*12-(p==='.'?0:VALUE[s.b[m[0]].toLowerCase()]))+(m[2]?VALUE[m[2]]*5:0)+(m[3]==='castle'?70:0);}
 function searchVariant(root,level,hint='',rated=false,rng=Math.random){
-  const cfg=(rated?RATED:LEVELS)[level], deadline=rated?Infinity:Date.now()+cfg.ms, rootSide=root.t, TIMEOUT={}, table=new Map();let nodes=0;
+  const cfg=typeof level==='object'?level:(rated?RATED:LEVELS)[level], deadline=rated?Infinity:Date.now()+cfg.ms, rootSide=root.t, TIMEOUT={}, table=new Map();let nodes=0;
   const moves=legal(root);
   if(!moves.length)return null;
+  if(cfg.blunder>0&&rng()<cfg.blunder)return {move:moves[Math.floor(rng()*moves.length)],depth:0,nodes:0};
   const win=moves.find(m=>root.b[m[1]].toLowerCase()==='k');if(win)return {move:win,depth:0,nodes:0};
   function search(s,depth,alpha,beta,ply){
     if(nodes>= (cfg.nodes??Infinity))throw TIMEOUT; if((++nodes&127)===0&&Date.now()>=deadline)throw TIMEOUT;
@@ -107,7 +108,7 @@ for(let j=0;j<64;j++){const i=(j>>3)*16+(j&7),el=document.createElement('button'
 function resetSelection(){selected=-1;pending=null;}
 function play(m){if(online()){if(!onlineBlocked())sendOnline('move',m);return;}paused=false;const s=history[cursor];history=history.slice(0,cursor+1);history.push(apply(s,m));cursor++;resetSelection();render();scheduleBot();}
 function choose(i){const s=history[cursor],moves=legal(s);if(finished(s,moves).done||pending||!config||isBotTurn()||onlineBlocked())return;if(side(s.b[i])===s.t){selected=selected===i?-1:i;render();return;}const choices=moves.filter(m=>m[0]===selected&&m[1]===i);if(choices.length>1){pending=choices;render();}else if(choices.length===1)play(choices[0]);else{selected=-1;render();}}
-function render(){const s=history[cursor],moves=legal(s),st=finished(s,moves),targets=new Set(moves.filter(m=>m[0]===selected).map(m=>m[1]));$('status').textContent=st.text+(thinking?' · Thinking…':'');$('engine').textContent=config?.mode==='rated'?'Computer level '+config.level+' · '+(config.elo===null?'Unrated':config.elo+' variant Elo')+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=!paused||!isBotTurn()||st.done;$('seq').replaceChildren();for(let n=Math.max(0,s.n-3);n<s.n+12;n++){const el=document.createElement('span');el.className='token '+(turn(n)===1?'w':'b')+(n===s.n&&!st.done?' now':n<s.n?' past':'');el.textContent=(n+1)+' · '+(turn(n)===1?'W':'B');el.title='Ply '+(n+1)+': '+color(turn(n));if(n===s.n&&!st.done)el.setAttribute('aria-current','step');$('seq').append(el);}
+function render(){const s=history[cursor],moves=legal(s),st=finished(s,moves),targets=new Set(moves.filter(m=>m[0]===selected).map(m=>m[1]));$('status').textContent=st.text+(thinking?' · Thinking…':'');$('engine').textContent=config?.mode==='rated'?'Computer · '+config.elo+' target Elo'+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=!paused||!isBotTurn()||st.done;$('seq').replaceChildren();for(let n=Math.max(0,s.n-3);n<s.n+12;n++){const el=document.createElement('span');el.className='token '+(turn(n)===1?'w':'b')+(n===s.n&&!st.done?' now':n<s.n?' past':'');el.textContent=(n+1)+' · '+(turn(n)===1?'W':'B');el.title='Ply '+(n+1)+': '+color(turn(n));if(n===s.n&&!st.done)el.setAttribute('aria-current','step');$('seq').append(el);}
 for(const [i,el] of squares){const p=s.b[i];el.className='square '+(((i>>4)+(i&7))%2?'dark':'light')+(s.last?.includes(i)?' last':'')+(selected===i?' selected':'')+(targets.has(i)?' target':'')+(targets.has(i)&&p!=='.'?' capture':'');el.disabled=isBotTurn()||st.done||onlineBlocked();el.replaceChildren();el.setAttribute('aria-label',sq(i)+(p==='.'?' empty':' '+color(side(p))+' '+({p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'})[p.toLowerCase()]));const piece=document.createElement('span');piece.className='piece '+(side(p)===1?'white':'black');piece.textContent=glyph[p];el.append(piece);for(const [show,cl,label] of [[(i&7)===(online()&&config.human===-1?7:0),'rank',8-(i>>4)],[(i>>4)===(online()&&config.human===-1?0:7),'file',sq(i)[0]]])if(show){const c=document.createElement('span');c.className='coord '+cl;c.textContent=label;el.append(c);}}
 $('promotion').hidden=!pending;$('choices').replaceChildren();if(pending){for(const m of pending){const b=document.createElement('button');b.textContent=({q:'Queen',r:'Rook',b:'Bishop',n:'Knight'})[m[2]];b.onclick=()=>play(m);$('choices').append(b);}const b=document.createElement('button');b.textContent='Cancel';b.onclick=()=>{pending=null;render();};$('choices').append(b);}
 $('undo').disabled=cursor===0;$('redo').disabled=cursor===history.length-1;$('help').textContent=st.done?'Game finished.':onlineBlocked()?(!room?.joined?'Share the invitation link.':!netConnected?'Connection interrupted.':netBusy?'Sending move…':'Waiting for your friend to move.'):isBotTurn()?(paused?'Computer paused. Resume to continue.':'Computer to move.'):pending?'Choose a promotion piece.':selected>=0?'Choose a highlighted destination.':'Select a '+color(s.t).toLowerCase()+' piece.';$('history').replaceChildren();if(!cursor){$('history').textContent='No moves yet.';}else{const list=document.createElement('ol');for(const p of history.slice(1,cursor+1)){const li=document.createElement('li');li.textContent=p.label;list.append(li);}$('history').append(list);$('history').scrollTop=$('history').scrollHeight;}onlineInfo();}
@@ -116,10 +117,7 @@ function isBotTurn(){return config&&config.mode==='rated'&&history[cursor].t!==c
 function cancelBot(){job++;thinking=false;if(variantWorker){variantWorker.terminate();variantWorker=null;}}
 function scheduleBot(){
   if(!isBotTurn()||paused||thinking||status(history[cursor]).done)return;
-  const token=++job,s=history[cursor],level=config.level,rated=true;thinking=true;render();
-  // Play immediate king captures without starting a search.
-  const forced=legal(s).find(m=>s.b[m[1]].toLowerCase()==='k');
-  if(forced){setTimeout(()=>{if(token!==job)return;thinking=false;play(forced);},100);return;}
+  const token=++job,s=history[cursor],level=config.profile,rated=true;thinking=true;render();
   (async()=>{
     const hint='';
     if(token!==job)return;
@@ -129,9 +127,30 @@ function scheduleBot(){
     catch(e){finish(searchVariant(s,level,hint,rated));}
   })();
 }
-function setupFields(){const mode=$('mode').value,bot=mode==='rated',level=Number($('strength').value),ratings=getRatings();$('colorField').hidden=!(bot||mode==='online');$('joinPanel').hidden=mode!=='online';$('begin').textContent=mode==='online'?'Create private game':'Start game';$('begin').disabled=setupBusy||(bot&&!ratings);$('strength').disabled=bot&&!ratings;$('strengthField').hidden=!bot;$('targetField').hidden=!bot||!ratings;for(const option of $('strength').options){const n=Number(option.value);option.textContent=ratings?`Level ${n} — ${Math.round(ratings[n])} Elo`:`Level ${n}`;}$('strengthHelp').textContent=!bot?'':ratings?'':ratingsLoading?'Loading ratings…':'Computer play is temporarily unavailable.';if(bot&&ratings)$('targetElo').value=Math.round(ratings[level]);}
-$('mode').onchange=setupFields;$('strength').onchange=setupFields;$('targetElo').onchange=()=>{const r=getRatings(),target=Number($('targetElo').value);if(!r||!Number.isFinite(target))return;const best=[1,2,3,4,5].reduce((a,b)=>Math.abs(r[b]-target)<Math.abs(r[a]-target)?b:a);$('strength').value=best;setupFields();};
-$('begin').onclick=()=>{if($('mode').value==='rated'&&!getRatings())return;if($('mode').value==='online'){enterRoom();return;}cancelBot();orientBoard(1);const h=$('human').value;config={mode:$('mode').value,human:h==='random'?(Math.random()<.5?1:-1):Number(h),level:Number($('strength').value),elo:getRatings()?Math.round(getRatings()[Number($('strength').value)]):null};history=[start()];cursor=0;paused=false;engineDetail='';resetSelection();$('setup').hidden=true;$('layout').hidden=false;render();scheduleBot();};
+function setupFields(){
+  const mode=$('mode').value, bot=mode==='rated', ratings=getRatings();
+  $('colorField').hidden=!(bot||mode==='online');
+  $('joinPanel').hidden=mode!=='online';
+  $('begin').textContent=mode==='online'?'Create private game':'Start game';
+  $('begin').disabled=setupBusy||(bot&&!ratings);
+  $('strength').disabled=bot&&!ratings;
+  $('strengthField').hidden=!bot;
+  $('eloDisclaimer').hidden=!bot;
+  $('strengthHelp').hidden=!bot||!!ratings;
+  $('strengthHelp').textContent=!bot||ratings?'':ratingsLoading?'Loading ratings…':'Computer play is temporarily unavailable.';
+}
+$('mode').onchange=setupFields;
+$('begin').onclick=()=>{
+  const mode=$('mode').value, elo=Number($('strength').value);
+  const profile=mode==='rated'?profileForElo(elo):null;
+  if(mode==='rated'&&!profile)return;
+  if(mode==='online'){enterRoom();return;}
+  cancelBot();orientBoard(1);
+  const h=$('human').value;
+  config={mode,human:h==='random'?(Math.random()<.5?1:-1):Number(h),elo:mode==='rated'?elo:null,profile};
+  history=[start()];cursor=0;paused=false;engineDetail='';resetSelection();
+  $('setup').hidden=true;$('layout').hidden=false;render();scheduleBot();
+};
 $('undo').onclick=()=>{if(!online()&&cursor>0){cancelBot();cursor--;paused=config.mode!=='local';resetSelection();render();}};
 $('redo').onclick=()=>{if(!online()&&cursor<history.length-1){cancelBot();cursor++;paused=config.mode!=='local';resetSelection();render();}};
 $('resume').onclick=()=>{paused=false;render();scheduleBot();};
@@ -146,7 +165,37 @@ function benchmarkPair(low,seed){const opening=randomOpening(seed);return [bench
 let samples=Array.from({length:4},()=>[]), ratingsLoading=true;
 function validSamples(saved){return Array.isArray(saved)&&saved.length===4&&saved.every(a=>Array.isArray(a)&&a.every(p=>Array.isArray(p)&&p.length===2&&p.every(g=>g&&[0,.5,1].includes(g.score)&&typeof g.capped==='boolean')));}
 function delta(pairs){const total=pairs.reduce((n,p)=>n+p[0].score+p[1].score,0);const p=(total+.5)/(2*pairs.length+1);return 400*Math.log10(p/(1-p));}
-function getRatings(data=samples){if(data.some(a=>!a.length))return null;const d=data.map(delta);return [null,1500-d[1]-d[0],1500-d[1],1500,1500+d[2],1500+d[2]+d[3]];}
+// Change this display anchor after benchmarking against conventionally rated humans.
+const ELO_ANCHOR=1500;
+function getRatings(data=samples){if(data.some(a=>!a.length))return null;const d=data.map(delta);return [null,ELO_ANCHOR-d[1]-d[0],ELO_ANCHOR-d[1],ELO_ANCHOR,ELO_ANCHOR+d[2],ELO_ANCHOR+d[2]+d[3]];}
+// Fit increasing anchor ratings by pooled adjacent violators, with a 50-Elo
+// minimum spacing. This is a tuning assumption, not an additional measurement.
+function monotoneRatings(ratings){
+  const blocks=[];
+  for(let i=0;i<ratings.length;i++){
+    blocks.push({sum:ratings[i]-50*i,count:1});
+    while(blocks.length>1){
+      const b=blocks.at(-1),a=blocks.at(-2);
+      if(a.sum/a.count<=b.sum/b.count)break;
+      blocks.splice(-2,2,{sum:a.sum+b.sum,count:a.count+b.count});
+    }
+  }
+  const fit=blocks.flatMap(b=>Array(b.count).fill(b.sum/b.count)).map((v,i)=>v+50*i);
+  const shift=ratings[2]-fit[2];
+  return fit.map(v=>v+shift);
+}
+function profileForElo(elo, ratings=getRatings()){
+  if(!ratings||!Number.isInteger(elo)||elo<100||elo>3100||(elo-100)%200!==0)return null;
+  const fit=monotoneRatings(ratings.slice(1));
+  const anchors=fit.map((rating,i)=>({rating,...RATED[i+1],blunder:0}));
+  if(anchors[0].rating>100)anchors.unshift({rating:100,depth:12,nodes:1,noise:650,blunder:.9});
+  if(anchors.at(-1).rating<3100)anchors.push({rating:3100,depth:12,nodes:262144,noise:0,blunder:0});
+  const hi=anchors.findIndex(a=>a.rating>=elo);
+  if(hi===0)return {...anchors[0]};
+  if(hi===-1)return {...anchors.at(-1)};
+  const a=anchors[hi-1],b=anchors[hi],t=(elo-a.rating)/(b.rating-a.rating);
+  return {depth:12,nodes:Math.max(1,Math.round(Math.exp(Math.log(a.nodes)*(1-t)+Math.log(b.nodes)*t))),noise:a.noise*(1-t)+b.noise*t,blunder:a.blunder*(1-t)+b.blunder*t};
+}
 // Server-authoritative online play.
 let room=null, netGeneration=0, netRevision=0, pollTimer=null, netBusy=false, netError='', netConnected=false, setupBusy=false;
 const roomPattern=/^[a-f0-9]{32}$/;
