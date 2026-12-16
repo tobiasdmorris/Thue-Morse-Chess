@@ -60,6 +60,12 @@ main{max-width:max(1050px,calc(var(--board-size) + 450px))}
 .promotion-choices button:hover,.promotion-choices button:focus-visible{background:#a9c985;outline:2px solid #416b33;outline-offset:-2px}
 .promotion-choices .piece{width:94%;height:94%;min-height:0;object-fit:contain;pointer-events:none}
 .square.promoting-source .piece{visibility:hidden}
+
+/* Local board annotations sit above the pieces but never intercept input. */
+.board-annotations{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+.board-annotations rect{fill:#d64b40;opacity:.48}
+.board-annotations polygon{fill:#d78227;opacity:.82;stroke-linejoin:round}
+.board-annotations .annotation-preview{opacity:.48}
 </style></head><body><main><header class="app-header"><h1><button id="homeButton" type="button" aria-label="Return to new game" title="New game"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36"></button>Thue–Morse Chess</h1><button id="openSettings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.8a8 8 0 0 1 1.6.9L19 4.8l2 3.5-2.1 1.9a8 8 0 0 1 0 1.8l2.1 1.9-2 3.5-2.8-.9a8 8 0 0 1-1.6.9L14 20h-4l-.6-2.8a8 8 0 0 1-1.6-.9l-2.8.9-2-3.5L5.1 12a8 8 0 0 1 0-1.8L3 8.3l2-3.5 2.8.9a8 8 0 0 1 1.6-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField"><span class="strength-heading"><span id="strengthLabel">Computer strength</span><output id="strengthValue" for="strength">—</output></span><input type="range" id="strength" min="0" max="0" step="1" value="0" aria-labelledby="strengthLabel" aria-valuetext="Unavailable" disabled><span class="strength-endpoints" aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div><div class="setup-notice"><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Higher levels are stronger. Difficulty is estimated from engine self-play.</p></div><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div class="board-area"><div class="material-rail" role="group" aria-label="Captured pieces and material advantage"><span id="materialTop" class="material-count"></span><span id="materialBottom" class="material-count"></span></div><div id="boardFrame" class="board-frame" data-coordinates="inside"><div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div><div id="board" class="board" aria-label="Chessboard"><div id="promotion" class="promotion-overlay" hidden><div class="promotion-shade" aria-hidden="true"></div><div id="choices" class="promotion-choices" role="dialog" aria-label="Choose promotion piece"></div></div></div><div id="outsideFiles" class="outside-files" aria-hidden="true"></div><button id="boardResize" type="button" title="Drag to resize board; double-click to reset" aria-label="Resize board. Use arrow keys to adjust size, Home to reset."><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 14 14 3M8 15 15 8M13 15 15 13"/></svg></button></div></div><nav class="history-nav" aria-label="Position history"><button id="historyFirst" title="Starting position (Up arrow)" aria-label="Starting position" aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)" aria-label="Previous position" aria-keyshortcuts="ArrowLeft">‹</button><span id="historyPosition" class="history-position" aria-live="polite"></span><button id="historyNext" title="Next position (Right arrow)" aria-label="Next position" aria-keyshortcuts="ArrowRight">›</button><button id="historyLive" title="Latest position (Down arrow)" aria-label="Latest position" aria-keyshortcuts="ArrowDown">›|</button></nav><p id="reviewStatus" class="review-status muted" hidden></p><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip" title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="drawStatus" aria-live="polite" hidden></p><div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button id="declineDraw">Decline draw</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="help" class="muted" aria-live="polite"></p></section><aside><h2>Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, with king safety enforced at the end of each complete turn unless the opposing king is captured. During the first move of a double turn the king may be temporarily exposed, provided a legal continuation ends safely or captures the opposing king. King capture wins immediately even if the capturing player’s king is attacked. Checkmate also wins. Castling is forbidden while the king is attacked, through an attacked square, or onto an attacked square. Normal castling rights and empty-square requirements remain.</p><p>En passant is available throughout the opponent’s next complete turn; multiple eligible pawns may coexist. A player with no legal move loses if in check, otherwise draws. The game automatically draws on the third occurrence of the same position (including side to move, one or two moves remaining in its turn, castling rights and available en passant), or after 100 consecutive plies without a pawn move or capture. There is no insufficient-material draw.</p></details></aside></div></main>
 <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-heading"><h2 id="settingsTitle">Settings</h2><button id="closeSettings" aria-label="Close settings">Close</button></div><div class="settings-fields"><label>Piece style<select id="pieceStyle"><option value="cburnett">CBurnett</option><option value="merida">Merida</option><option value="staunty">Staunty</option><option value="maestro">Maestro</option><option value="chessnut">Chessnut</option><option value="cardinal">Cardinal</option><option value="gioco">Gioco</option><option value="tatiana">Tatiana</option><option value="spatial">Spatial</option><option value="fantasy">Fantasy</option><option value="celtic">Celtic</option><option value="rhosgfx">RhosGFX</option></select></label><label>Board colour<select id="boardTheme"><option value="brown">Brown</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="sand">Sand</option><option value="purple">Purple</option><option value="olive">Olive</option><option value="rose">Rose</option></select></label><div id="settingsPreview" class="settings-preview" aria-label="Piece and board preview"></div><label>Board coordinates<select id="coordinateStyle"><option value="inside">Inside the board</option><option value="outside">Outside the board</option><option value="off">Off</option></select></label><label><span class="board-size-heading"><span>Board size</span><output id="boardSizeValue" for="boardSize">600 px</output></span><input type="range" id="boardSize" min="280" max="1100" step="1" value="600"></label><label>Move input<select id="moveInput"><option value="both">Drag and click</option><option value="drag">Drag-to-move only</option><option value="click">Click-to-move only</option></select></label></div><p id="settingsCredits" class="settings-credits"></p><p id="pieceLoadNotice" class="muted" hidden>Some artwork could not load. Built-in vector pieces are shown instead.</p><div class="actions"><button id="resetSettings">Restore defaults</button><button id="doneSettings">Done</button></div><p class="muted">Settings are saved on this browser.</p></dialog><dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle" aria-describedby="resultReason"><h2 id="resultTitle">Game over</h2><p id="resultReason"></p><div class="actions"><button id="resultReview" autofocus>Review board</button><button id="resultNewGame">New game</button></div></dialog><script>
 // RULES BEGIN
@@ -489,6 +495,91 @@ $('board').addEventListener('lostpointercapture',event=>{if(event.target===$('bo
 $('board').addEventListener('click',event=>{if(suppressDragClick&&event.detail!==0){suppressDragClick=false;event.preventDefault();event.stopImmediatePropagation();}},true);
 window.addEventListener('blur',()=>{if(drag){cancelDrag();render();}});
 
+
+// Local, position-scoped right-mouse annotations.
+const annotationLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');
+annotationLayer.setAttribute('class','board-annotations');
+annotationLayer.setAttribute('viewBox','0 0 8 8');
+annotationLayer.setAttribute('aria-hidden','true');
+$('board').append(annotationLayer);
+const markedSquares=new Set(),markedArrows=new Map();
+let annotationGesture=null,annotationPosition=null;
+function annotationPoint(i){
+  const file=i&7,rank=i>>4;
+  return boardOrientation===1?[file+.5,rank+.5]:[7.5-file,7.5-rank];
+}
+function annotationSquare(x,y){
+  const r=annotationLayer.getBoundingClientRect();
+  if(!r.width||!r.height||x<r.left||x>=r.right||y<r.top||y>=r.bottom)return -1;
+  let file=Math.floor(8*(x-r.left)/r.width),rank=Math.floor(8*(y-r.top)/r.height);
+  if(boardOrientation===-1){file=7-file;rank=7-rank;}
+  return rank*16+file;
+}
+function annotationShape(tag,attrs,preview=false){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+  if(preview)el.setAttribute('class','annotation-preview');
+  annotationLayer.append(el);
+}
+function drawAnnotationSquare(i,preview=false){
+  const [x,y]=annotationPoint(i);
+  annotationShape('rect',{x:x-.5,y:y-.5,width:1,height:1},preview);
+}
+function drawAnnotationArrow(from,to,preview=false){
+  const [x,y]=annotationPoint(from),[ex,ey]=annotationPoint(to);
+  const dx=ex-x,dy=ey-y,length=Math.hypot(dx,dy);
+  if(!length)return;
+  const ux=dx/length,uy=dy/length,nx=-uy,ny=ux;
+  const point=(along,across)=>[x+ux*along+nx*across,y+uy*along+ny*across].join(',');
+  const end=length-.12,neck=end-.35;
+  const points=[point(.16,.09),point(neck,.09),point(neck,.25),point(end,0),point(neck,-.25),point(neck,-.09),point(.16,-.09)].join(' ');
+  annotationShape('polygon',{points},preview);
+}
+function renderAnnotations(){
+  annotationLayer.replaceChildren();
+  for(const i of markedSquares)drawAnnotationSquare(i);
+  for(const [from,to] of markedArrows.values())drawAnnotationArrow(from,to);
+  if(annotationGesture&&annotationGesture.to!==-1&&annotationGesture.to!==annotationGesture.from){
+    drawAnnotationArrow(annotationGesture.from,annotationGesture.to,true);
+  }
+}
+function cancelAnnotation(){
+  const gesture=annotationGesture;annotationGesture=null;
+  if(gesture&&$('board').hasPointerCapture(gesture.id))$('board').releasePointerCapture(gesture.id);
+  renderAnnotations();
+}
+function clearAnnotations(){markedSquares.clear();markedArrows.clear();cancelAnnotation();}
+function syncAnnotations(position){
+  if(annotationPosition!==position){annotationPosition=position;clearAnnotations();}
+  else renderAnnotations();
+}
+$('board').addEventListener('contextmenu',event=>event.preventDefault());
+$('board').addEventListener('pointerdown',event=>{
+  if(!config||pending||!event.isPrimary)return;
+  if(event.button===0){clearAnnotations();return;}
+  if(event.button!==2)return;
+  const from=annotationSquare(event.clientX,event.clientY);
+  if(from===-1)return;
+  event.preventDefault();cancelAnnotation();
+  annotationGesture={id:event.pointerId,from,to:from};
+  $('board').setPointerCapture(event.pointerId);
+},true);
+window.addEventListener('pointermove',event=>{
+  if(annotationGesture?.id!==event.pointerId)return;
+  const to=annotationSquare(event.clientX,event.clientY);
+  if(annotationGesture.to!==to){annotationGesture.to=to;renderAnnotations();}
+});
+window.addEventListener('pointerup',event=>{
+  if(annotationGesture?.id!==event.pointerId||event.button!==2)return;
+  const {from}=annotationGesture,to=annotationSquare(event.clientX,event.clientY);
+  if(to===from){if(markedSquares.has(from))markedSquares.delete(from);else markedSquares.add(from);}
+  else if(to!==-1){const key=from+':'+to;if(markedArrows.has(key))markedArrows.delete(key);else markedArrows.set(key,[from,to]);}
+  cancelAnnotation();
+});
+window.addEventListener('pointercancel',event=>{if(annotationGesture?.id===event.pointerId)cancelAnnotation();});
+$('board').addEventListener('lostpointercapture',event=>{if(annotationGesture?.id===event.pointerId)cancelAnnotation();});
+window.addEventListener('blur',()=>{if(annotationGesture)cancelAnnotation();});
+
 function renderOutsideCoordinates(){
   const ranks=boardOrientation===-1?'12345678':'87654321';
   const files=boardOrientation===-1?'hgfedcba':'abcdefgh';
@@ -656,7 +747,7 @@ $('historyPosition').textContent='Ply '+at+' / '+cursor+(review?' · Review':' �
 $('reviewStatus').hidden=!review;
 $('reviewStatus').textContent=review?'Read-only history. Live game: '+finished(history[cursor]).text+(thinking?' · Thinking…':'')+'. Return to the latest position to play.':'';$('engine').textContent=config?.mode==='rated'?'Computer · Level '+config.level+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=review||!paused||!isBotTurn()||st.done;renderSequence(s.n,st.done);renderMaterial(s);
 for(const [i,el] of squares){const p=s.b[i];el.className='square '+(((i>>4)+(i&7))%2?'dark':'light')+(highlights.first.includes(i)?' first':'')+(highlights.last.includes(i)?' last':'')+(selected===i?' selected':'')+(targets.has(i)?' target':'')+(targets.has(i)&&p!=='.'?' capture':'');el.disabled=review||isBotTurn()||st.done||onlineBlocked();el.replaceChildren();el.setAttribute('aria-label',sq(i)+(p==='.'?' empty':' '+color(side(p))+' '+({p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'})[p.toLowerCase()]));if(p!=='.')el.append(pieceImage(p));if(drag?.active&&drag.from===i)el.classList.add('drag-source');for(const [show,cl,label] of [[(i&7)===(boardOrientation===-1?7:0),'rank',8-(i>>4)],[(i>>4)===(boardOrientation===-1?0:7),'file',sq(i)[0]]])if(show&&preferences.coordinates==='inside'){const c=document.createElement('span');c.className='coord '+cl;c.textContent=label;el.append(c);}}
-renderPromotion(s,review,st.done);
+syncAnnotations(s);renderPromotion(s,review,st.done);
 $('undo').disabled=review||cursor===0;$('redo').disabled=review||cursor===history.length-1;$('help').textContent=review?'Use the arrows or select a move to review.':st.done?'Game finished.':onlineBlocked()?(!room?.joined?'Share the invitation link.':!netConnected?'Connection interrupted.':netBusy?'Sending move…':'Waiting for your friend to move.'):isBotTurn()?(paused?'Computer paused. Resume to continue.':'Computer to move.'):pending?'Choose a promotion piece.':selected>=0?'Choose a highlighted destination.':(preferences.input==='click'?'Click':preferences.input==='drag'?'Drag':'Click or drag')+' a '+color(s.t).toLowerCase()+' piece.';$('history').replaceChildren();if(!cursor){$('history').textContent='No moves yet.';}else{const list=document.createElement('ol');for(let i=1;i<=cursor;i++){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=history[i].label;b.className=history[i-1].t===1?'move-white':'move-black';b.onclick=()=>navigateHistory(i);if(i===at)b.setAttribute('aria-current','step');li.append(b);list.append(li);}$('history').append(list);if(review){const selectedMove=list.querySelector('[aria-current="step"]');const panel=$('history');if(selectedMove){const top=selectedMove.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop;panel.scrollTop=Math.max(0,top-panel.clientHeight/2);}else panel.scrollTop=0;}else $('history').scrollTop=$('history').scrollHeight;}onlineInfo();showGameResult();}
 
 function isBotTurn(){return config&&config.mode==='rated'&&history[cursor].t!==config.human;}
@@ -894,6 +985,7 @@ async function sendOnline(action,move,offerId){
 }
 function leaveRoom(){netGeneration++;clearTimeout(pollTimer);room=null;netBusy=false;netConnected=false;netError='';setHash('');$('joinId').value='';$('setupError').textContent='';}
 function orientBoard(t){
+  cancelAnnotation();
   boardOrientation=t===-1?-1:1;
   for(const [,el] of (boardOrientation===-1?[...squares].reverse():squares))$('board').append(el);
 }
