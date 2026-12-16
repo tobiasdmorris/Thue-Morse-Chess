@@ -47,6 +47,18 @@ export function createApp() {
   return createServer(async (req,res) => {
     try {
       const path = new URL(req.url,'http://localhost').pathname;
+      if (req.method === 'GET' && /^\/google[a-zA-Z0-9]+\.html$/.test(path)) {
+        const file = join(directory, path.slice(1));
+        if (!existsSync(file)) {
+          send(res, 404, { error: 'Not found.' });
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8'
+        });
+        res.end(readFileSync(file));
+        return;
+}
       if (req.method==='GET' && (path==='/' || path==='/index.html')) {
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(html);return;
       }
