@@ -1,12 +1,12 @@
 # Thue–Morse Chess — upstream multimove deployment candidate
 
-The browser uses the adapted Fairy-Stockfish multimove branch (82dab6567b93a91804ac274d28acbf130efa0d4e). Search runs inside a dedicated Web Worker, not on Render. Both moves of a double turn come from one search. The Node server handles static files and private rooms only. Native API removed. All 14 profiles are provisional; older calibration data is ignored. This package replaces the previous engine integration. Preserve existing artwork and any local-only settings. Use a separate Git branch first. No new calibration is needed just to try it.
+The browser uses the adapted Fairy-Stockfish multimove branch (82dab6567b93a91804ac274d28acbf130efa0d4e). Search runs inside a dedicated Web Worker, not on Render. Both moves of a double turn come from one search. The Node server handles static files and private rooms only. Native API removed. All 20 profiles use native skill settings rather than calibrated Elo. Old calibration data is ignored. This package replaces the previous engine integration. Preserve existing artwork and any local-only settings. Use a separate Git branch first. No new calibration is needed just to try it.
 
 ## Deploy to existing Render service
 
 1. Commit or stash local edits; create a backup branch of the working site. Create a test branch from the deployed branch. Extract this ZIP at the Git repository root, overwriting the matching files. Do not extract into a nested subfolder. Old engine sources and obsolete calibration files are not needed; they may remain in the repository (old source excluded from Docker build context). Keep `pieces/` if present.
 2. Stage and commit the update, push the test branch. On Render, change the existing service's configured branch to the test branch (Docker runtime, root directory unchanged, `./Dockerfile`, health check `/health`). Alternatively use a separate test service. The Docker build compiles the engine, checks the complete rule fixture set and tactical positions and runs server tests. Do not bypass failed tests. The prior deployed build remains the rollback target.
-3. Once deployment succeeds, open the existing URL, hard reload, test local and online games and the Nc3 opening at Level 14. Merge the tested branch into your production branch and return the Render source setting to it. A redeploy clears in-memory rooms. A failed build should not be promoted. If needed restore the previous successful deploy and original branch.
+3. Once deployment succeeds, open the existing URL, hard reload, test local and online games and the Nc3 opening at Level 20. Merge the tested branch into your production branch and return the Render source setting to it. A redeploy clears in-memory rooms. A failed build should not be promoted. If needed restore the previous successful deploy and original branch.
 
 ## Local build
 
@@ -19,3 +19,9 @@ Native synchronous transport and JS/server checks can be exercised locally; actu
 ## Candidate test results
 
 Linux synchronous browser-transport harness: 253 positions / 7,166 legal moves, all 11 tactical cases and a full-history double turn passed. Node server: 4 multiplayer tests passed. Actual WebAssembly compilation and browser execution are not tested in the packaging environment. Docker performs the engine verification on the actual compiled WebAssembly artifact.
+
+## Native skill ladder
+
+Levels 1–20 use skills −20, −11, −6, −4, −3, −2, −1, 0, 1, 3, 4, 6, 7, 9, 11, 12, 14, 16, 18, 20. The settings minimise squared deviations from a linearly spaced grid obtained by inverting Fairy-Stockfish's conventional-chess UCI_Elo conversion and shifting skill 20 to 2800. They are not calibrated Thue–Morse ratings. All levels use 1,048,576 search nodes, depth 20 (including internal passes), and no additional random-turn blunders. Native selection is stochastic. Docker tests exercise each selected skill on a double-turn position.
+
+The included `tools/quick-tournament.mjs` can reproduce the reduced-budget tournament using the synchronous native browser transport harness (not the ordinary UCI executable). See `SKILL-TOURNAMENT.md` for results and limitations.

@@ -5,9 +5,18 @@ import {fixtures} from './fixtures.mjs';
 import {tacticalCases,verifyTactical} from './tactical-tests.mjs';
 import {start,status,legal,uci} from './reference.mjs';
 import {fen,parsePlan,replay} from '../public-engine/transport.mjs';
+import {profiles,skills} from '../public-engine/profiles.mjs';
+assert.equal(skills.length,20);
+assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
+assert.deepEqual(skills,[-20,-11,-6,-4,-3,-2,-1,0,1,3,4,6,7,9,11,12,14,16,18,20]);
+assert.ok(Object.values(profiles).every(({profile:p})=>p.nodes===1048576&&p.depth===20&&p.blunder===0));
 const tests=fixtures().filter(c=>!status(c.state).done);
 const tactics=tacticalCases();
 const requests=[...tests.map(c=>[fen(c.state),'',1,1,20,true]),...tactics.map(c=>[fen(c.state),'',c.profile.nodes,c.profile.depth,20,false]),['',replay(['b1c3']).tokens.join(' '),32768,20,20,false]];
+const fullTurnIndex=requests.length-1;
+const skillPosition=replay(['b1c3']);
+// Bounded smoke search for every skill to validate the bridge and full-turn output.
+for(const skill of skills)requests.push(['',skillPosition.tokens.join(' '),4096,20,skill,false]);
 let outputs;
 if(process.argv[2]){
  const input=requests.map(([f,h,n,d,s,p])=>`${n} ${d} ${s} ${+p}\t${f}\t${h}`).join('\n')+'\n';
@@ -29,4 +38,10 @@ console.log(`PASS ${tests.length} positions, ${edges} legal moves`);
 for(let i=0;i<tactics.length;i++){
  const c=tactics[i],plan=parsePlan(outputs[tests.length+i],c.state);verifyTactical(c,plan);console.log('PASS',c.name,plan.join(' '));
 }
-const plan=parsePlan(outputs.at(-1),replay(['b1c3']).state);assert.equal(plan.length,2);console.log('PASS full history double turn',plan);
+const plan=parsePlan(outputs[fullTurnIndex],replay(['b1c3']).state);assert.equal(plan.length,2);console.log('PASS full history double turn',plan);
+
+for(let i=0;i<skills.length;i++){
+ const plan=parsePlan(outputs[fullTurnIndex+1+i],skillPosition.state);
+ assert.equal(plan.length,2,`Skill ${skills[i]}`);
+ console.log('PASS native skill',skills[i],plan.join(' '));
+}

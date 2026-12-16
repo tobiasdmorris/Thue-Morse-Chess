@@ -99,3 +99,23 @@ test('online king capture wins even while the capturing king is attacked',async 
  assert.equal(runInContext('kingAttacked(moves.reduce((s,m)=>apply(s,m),start()),1)',ctx),true);
  assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],409);
 });
+
+test('native skill presets and website slider expose exactly Levels 1–20', async () => {
+ const {readFileSync}=await import('node:fs');
+ const {runInNewContext}=await import('node:vm');
+ const {profiles,skills}=await import('./public-engine/profiles.mjs');
+ assert.deepEqual(skills,[-20,-11,-6,-4,-3,-2,-1,0,1,3,4,6,7,9,11,12,14,16,18,20]);
+ assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const source=html.split('// Native Fairy-Stockfish skill presets')[1].split('// Server-authoritative online play.')[0];
+ const elements=Object.fromEntries(['strength','strengthValue','strengthMin','strengthMax'].map(id=>[id,{value:0,setAttribute(){}}]));
+ runInNewContext('//'+source+`
+ publishedProfiles=profiles;updateStrengthOptions(profiles);
+ assert.equal($('strength').max,'19');assert.equal($('strengthMin').textContent,'Level 1');assert.equal($('strengthMax').textContent,'Level 20');
+ for(let i=0;i<20;i++){
+   $('strength').value=String(i);updateStrengthLabel();assert.equal(selectedStrength(),i+1);
+   assert.equal($('strengthValue').textContent,'Level '+(i+1));
+   assert.equal(profileForLevel(i+1),profiles[i+1].profile);
+ }
+ `,{profiles,assert,$:id=>elements[id]});
+});
