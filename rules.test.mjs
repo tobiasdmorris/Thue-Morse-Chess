@@ -68,22 +68,22 @@ test('temporary check allowed on first ply only, with a safe continuation',()=>{
   assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r',e2:'R'},0),'e2','f2')`),false);
   assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r',e2:'R'},5),'e2','f2')`),true);
 });
-test('checkmate and stalemate use remaining plies; safe king capture still wins',()=>{
+test('checkmate and stalemate use remaining plies; king capture overrides safety',()=>{
   assert.match(run(`status(position({a1:'K',c2:'k',b2:'q'},0)).text`),/Black wins — checkmate/);
   assert.match(run(`status(position({a1:'K',c2:'k',b3:'q'},0)).text`),/stalemate/);
   assert.equal(run(`status(position({a1:'K',c2:'k',b3:'q'},5)).done`),false); // temporary exposure allows escape
   assert.equal(run(`status(position({a1:'K',c2:'k',b2:'q'},0)).winner`),-1);
   assert.match(run(`status(move(position({a1:'K',h8:'k',h7:'Q'},6),'h7','h8')).text`),/king captured/);
-  assert.equal(run(`!!find(position({a1:'K',h8:'k',h7:'Q',a8:'r'},6),'h7','h8')`),false);
+  assert.match(run(`status(move(position({a1:'K',h8:'k',h7:'Q',a8:'r'},6),'h7','h8')).text`),/White wins — king captured/);
 });
 test('draw at an exposed intermediate position is deferred until king is safe',()=>{
   const expr=`move({...position({d1:'K',a8:'k',e8:'r'},5),half:99},'d1','e1')`;
   assert.equal(run(`status(${expr}).done`),false);
   assert.match(run(`status(move(${expr},'e1','f1')).text`),/50-move rule/);
 });
-test('search and calibration score checkmate as a win, and reject unsafe king captures',()=>{
+test('search scores checkmate and selects king capture even in check',()=>{
   assert.equal(run(`searchVariant(position({a1:'K',c2:'k',b2:'q'}),1,'',true)`),null);
-  assert.ok(run(`(()=>{const s=position({a1:'K',h8:'k',h7:'Q',a8:'r'},6),m=searchVariant(s,1,'',true).move;return safeAfter(s,m)})()`));
+  assert.equal(run(`(()=>{const s=position({a1:'K',h8:'k',h7:'Q',a8:'r'},6);return uci(searchVariant(s,1,'',true).move)})()`),'h7h8');
 });
 test('castling is still restricted during the first ply of a double turn',()=>{
   for(const file of ['e','f','g'])assert.equal(run(`!!find(position({e1:'K',h1:'R',a8:'k',${file}8:'r'},5,1),'e1','g1')`),false);
@@ -119,4 +119,31 @@ test('moving the eligible pawn again invalidates the right; black captures symme
   assert.equal(run(`move(move(position({a1:'K',h8:'k',e5:'P',d7:'p'},1),'d7','d5'),'d5','d4').ep.length`),0);
   run(`var blackEp=move(move(position({a1:'K',h8:'k',d2:'P',f2:'P',e4:'p'},5),'d2','d4'),'f2','f4')`);
   for(const dest of ['d3','f3'])assert.equal(run(`find(blackEp,'e4','${dest}')[3]`),'ep');
+});
+
+test('king capture overrides king safety on either ply and for either side',()=>{
+  for(const n of [0,5,6]){
+    const expr=`move(position({a1:'K',h8:'k',h7:'Q',a8:'r'},${n}),'h7','h8')`;
+    assert.equal(run(`kingAttacked(${expr},1)`),true);
+    assert.equal(run(`status(${expr}).winner`),1);
+    assert.equal(run(`legal(${expr}).length`),0);
+  }
+  for(const n of [1,2,4]){
+    const expr=`move(position({h8:'k',a1:'K',a2:'q',h1:'R'},${n}),'a2','a1')`;
+    assert.equal(run(`kingAttacked(${expr},-1)`),true);
+    assert.equal(run(`status(${expr}).winner`),-1);
+  }
+  assert.equal(run(`status(move(position({e1:'K',e2:'k',e8:'r'}),'e1','e2')).winner`),1);
+});
+test('a double turn may have king capture as its only legal completion',()=>{
+  run(`var forcedCapture=move(position({a1:'K',h8:'k',a8:'r',b8:'r',h6:'N'},5),'h6','f7')`);
+  assert.equal(run(`kingAttacked(forcedCapture,1)`),true);
+  assert.equal(run(`legal(forcedCapture).length`),1);
+  assert.equal(run(`uci(legal(forcedCapture)[0])`),'f7h8');
+  assert.equal(run(`status(move(forcedCapture,'f7','h8')).winner`),1);
+  const worker=createContext({postMessage:message=>{worker.result=message;}});
+  runInContext(run('variantSource'),worker);
+  worker.msg={s:JSON.parse(run('JSON.stringify(forcedCapture)')),level:1,rated:true};
+  runInContext('onmessage({data:msg})',worker);
+  assert.equal(worker.result.result.move[1],run(`idx('h8')`));
 });

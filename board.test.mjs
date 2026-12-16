@@ -75,3 +75,14 @@ test('computer pacing delays fast results, not slow results, and cancels pending
   assert.equal(exec('played'),1);
   assert.equal(exec('thinking'),false);
 });
+
+
+test('material totals track captures, promotions and historical positions',()=>{
+  const c=createContext({});
+  runInContext(js.split('// UI')[0]+section('function materialTotals(', 'function renderMaterial('),c);
+  const result=code=>JSON.parse(runInContext(`JSON.stringify(${code})`,c));
+  assert.deepEqual(result('materialTotals(start())'),{'1':39,'-1':39});
+  runInContext(`const original=start(), changed={...original,b:original.b.slice()};changed.b[0]='.';changed.b[96]='Q';`,c);
+  assert.deepEqual(result('materialTotals(changed)'),{'1':47,'-1':34});
+  assert.deepEqual(result('materialTotals(original)'),{'1':39,'-1':39});
+});

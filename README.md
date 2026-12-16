@@ -73,7 +73,7 @@ Each computer ply takes at least 900 ms, including consecutive moves. Search run
 
 The move history uses light entries for White and dark entries for Black, with a blue outline for the viewed move. The title legend has been removed.
 
-Castling is prohibited if the king is attacked on its starting, transit or destination square. During the first ply of a double turn the player may expose their own king, but only if there is a legal completion that leaves it unattacked. Single moves and the second ply of double turns must leave the moving king safe. This applies to every piece, not just king moves. A king capture ends the game immediately and also requires the moving king to be safe. Checkmate is a loss when the moving king is attacked and no safe full-turn continuation exists; otherwise a position without legal moves is stalemate. The game automatically draws on threefold repetition or after 100 consecutive plies without a pawn move or capture. Repetition compares piece placement, side to move, whether the current player has one or two moves remaining in the consecutive turn, castling rights and actually available en passant. The entire infinite future sequence is not compared: it is aperiodic. This is a variant-specific convention. King capture and checkmate take precedence over draw detection. If a draw threshold is reached while the moving king is temporarily exposed during a double turn, adjudication is deferred until a safe position (the second move can reset the 50-move counter).
+Castling is prohibited if the king is attacked on its starting, transit or destination square. During the first ply of a double turn the player may expose their own king, but only if there is a legal completion that leaves it unattacked or captures the opposing king. Single moves and the second ply of double turns must leave the moving king safe unless the opponent’s king is captured. This applies to every piece, not just king moves. A king capture ends the game immediately, even if the moving king is attacked (updated king-capture exception). Checkmate is a loss when the moving king is attacked and no legal full-turn continuation exists; otherwise a position without legal moves is stalemate. The game automatically draws on threefold repetition or after 100 consecutive plies without a pawn move or capture. Repetition compares piece placement, side to move, whether the current player has one or two moves remaining in the consecutive turn, castling rights and actually available en passant. The entire infinite future sequence is not compared: it is aperiodic. This is a variant-specific convention. King capture and checkmate take precedence over draw detection. If a draw threshold is reached while the moving king is temporarily exposed during a double turn, adjudication is deferred until a safe position (the second move can reset the 50-move counter).
 
 The browser, worker, self-play benchmark and multiplayer server use these same rules. Older five-profile ratings are provisional. The fixed-target calibration described above measures the current rules and engine; it uses a separate checkpoint and does not mix results from older runs.
 
@@ -120,3 +120,19 @@ A double pawn push creates a capture right for the opponent that lasts through t
 In online games, either player can select **Offer draw** after both have joined. The other player can accept or decline in the private-room panel; making a legal move also declines an incoming offer. Acceptance ends the game for both players and opens the draw-by-agreement result dialog. The server validates offer identity, player authentication and game status.
 
 This rule update changes the engine fingerprint (`turn-en-passant-2`). Old `ratings.json` files remain usable but provisional. Archive old `calibration-progress.json` before recalibrating: earlier match results are not compatible with the revised rules. A full updated package, rather than just index.html, is required for multiplayer.
+
+### Material indicators
+
+The left edge of the board shows the remaining material points for each side (P=1, N/B=3, R=5, Q=9, king excluded). The badges follow orientation and the viewed history position. No engine or calibration changes.
+
+
+Updated material display to use captured-piece icons and a +N advantage marker, in a chess.com-style layout.
+
+Capture indicators are transparent and placed in the left page margin on wide screens. On narrow screens they sit above and below the board; neither layout reserves horizontal board space.
+
+
+### King-capture exception (latest release)
+
+Capturing the opposing king wins immediately, even if the capturing player's king is attacked. This applies on either ply of a double turn or on a single move. A first ply may expose the king if a legal king capture can complete the turn. All other end-of-turn safety restrictions and castling rules remain unchanged. Checkmate and draw rules remain in force.
+
+The shared browser, worker, server and calibration engine implement the same exception. Published ratings under previous rules remain provisional; new ratings use `turn-king-capture-3`. The engine fingerprint has changed, so archive old calibration checkpoints before recalibrating. Restart the server after deployment.

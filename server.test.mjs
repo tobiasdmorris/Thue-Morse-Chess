@@ -76,3 +76,26 @@ test('draw offers are authenticated, decline on opponent move, and end by agreem
  assert.deepEqual((await call(path,b))[1].result,accepted.result);
  assert.equal((await call(path+'/move',b,{ply:2,move:move('d7','d5')}))[0],409);
 });
+
+
+test('online king capture wins even while the capturing king is attacked',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [,created]=await call('',w,{color:1}),path='/'+created.id;await call(path+'/join',b,{});
+ const seq=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'f1','c4'],[b,'h4','f2'],[w,'c4','f7'],[w,'f7','e8']];
+ for(const [n,[who,a,z]] of seq.entries()){
+   const [code,snapshot]=await call(path+'/move',who,{ply:n,move:move(a,z)});
+   assert.equal(code,200,JSON.stringify(snapshot));
+   assert.equal(snapshot.moves.length,n+1);
+ }
+ // Board-derived results are reconstructed from the synchronized move list;
+ // the separate result field is reserved for resignation and draw agreement.
+ const [,result]=await call(path,b);
+ const {readFileSync}=await import('node:fs'),{createContext,runInContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),ctx=createContext({moves:result.moves});
+ runInContext(html.split('// RULES BEGIN')[1].split('// RULES END')[0],ctx);
+ assert.equal(runInContext('status(moves.reduce((s,m)=>apply(s,m),start())).winner',ctx),1);
+ assert.equal(runInContext('kingAttacked(moves.reduce((s,m)=>apply(s,m),start()),1)',ctx),true);
+ assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],409);
+});

@@ -96,7 +96,7 @@ if(!values['publish-only'])for(const target of order){
   state.profiles[target]={index:best.index,profile:candidate,estimated,se,withinTolerance,reference:ref,validation:result};save();
   console.log(`${target} target: estimated ${Math.round(estimated)} (approx. 95% interval ${Math.round(estimated-1.96*se)}–${Math.round(estimated+1.96*se)}); ${withinTolerance?'within tolerance':'MISSED TARGET'}; ${result.capped} capped draws`);
 }
-const published={version:4,rulesVersion:'turn-en-passant-2',anchor,fingerprint,tolerance:options.tolerance,profiles:assigned()};
+const published={version:4,rulesVersion:'turn-king-capture-3',anchor,fingerprint,tolerance:options.tolerance,profiles:assigned()};
 atomic(ratingsPath,published);
 console.table(Object.entries(published.profiles).map(([target,p])=>({target,originalTarget:p.originalTarget??anchor,estimated:Math.round(p.estimated),nodes:p.profile.nodes,noise:p.profile.noise,blunder:p.profile.blunder,withinTolerance:p.withinTolerance})));
 const available=Object.keys(published.profiles).map(Number);
