@@ -564,5 +564,15 @@ test('homepage serves descriptive search metadata and visible game description w
  assert.equal(data['@type'],'WebApplication');assert.equal(data.isAccessibleForFree,true);assert.equal(data.offers.price,0);
  const description=html.match(/<p class="setup-description">([^<]+)<\/p>/);
  assert.ok(description);assert.match(description[1],/single or double turns/);assert.match(description[1],/20 difficulty levels/);
- assert.ok(description.index>html.indexOf('id="setup"')&&description.index<html.indexOf('class="mode-tabs"'));
+ assert.ok(description.index>html.indexOf('</header>')&&description.index<html.indexOf('id="setup"'));
+ assert.match(html,/main:has\(> #setup\[hidden\]\) > \.setup-description\{display:none\}/);
+});
+
+
+test('board coordinates shrink on mobile while retaining desktop sizes',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ assert.match(html,/\.coord\{position:absolute;font:600 20px system-ui/);
+ assert.match(html,/\.outside-ranks,\.outside-files\{[^}]*font:600 24px system-ui/);
+ assert.match(html,/@media\(max-width:700px\)\{\s*\.board-area\{--coord-gutter:clamp\(20px,5vw,28px\)\}\s*\.coord\{font-size:clamp\(10px,3vw,16px\)\}\s*\.outside-ranks,\.outside-files\{font-size:clamp\(12px,3.5vw,18px\)\}/);
 });
