@@ -608,10 +608,11 @@ test('Google verification HTML remains available at its exact filename',async t=
 
 test('illustrated rules and strategy use labelled, correctly oriented 64-square boards without scripts',async()=>{
  const {readFileSync}=await import('node:fs');
- for(const [page,expected] of [['rules',11],['strategy',8]]){
+ for(const [page,required] of [['rules',['First move: Ke1','Second move: Kf1','King capture','Checkmate (White has a single turn)','First move: Kb2','Second move: Kc3','Legal castling','Illegal castling','Two en passant options','Stalemate (single turn)','First move: Ka2','Second move: Ka3']],['strategy',['2. Nb5 or Nd5','3. Nxc7, Nxe8#','3. Nxf6, Nxe8#','Defence: 1… Nf6, c6','All knight capture origins around e4','First move: Rxe7','Second move: Rxe8#','First move: Ke5','Second move: Kxe6#']]]){
    const html=readFileSync(new URL(`./pages/${page}.html`,import.meta.url),'utf8');
    const boards=[...html.matchAll(/<svg class="chess-diagram"[^>]*>([\s\S]*?)<\/svg>/g)];
-   assert.equal(boards.length,expected);
+   const titles=boards.map(([,body])=>body.match(/<title id="[^"]+">([^<]+)<\/title>/)?.[1]);
+   for(const title of required)assert.ok(titles.includes(title),`Missing ${page} diagram: ${title}`);
    for(const [,body] of boards){
      assert.match(body,/<title id="[^"]+">[^<]+<\/title>/);
      assert.match(body,/<desc id="[^"]+">[^<]+<\/desc>/);
@@ -622,7 +623,47 @@ test('illustrated rules and strategy use labelled, correctly oriented 64-square 
        assert.equal(squares[i][3],(Math.floor(i/8)+i%8)%2?'#b58863':'#f0d9b5');
      }
    }
-   assert.match(html,/prefers-reduced-motion:reduce/);
+   assert.doesNotMatch(html,/Animate the numbered arrows|route-toggle|animated-route|<input\b[^>]*type="checkbox"/i);
    assert.doesNotMatch(html,/<script\b/);
+ }
+});
+
+
+test('illustrations contain the correct pieces, legal move sequences and terminal results',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {start,turn,idx,legal,apply,status,uci,repetitionKey}=await import('./public-engine/reference.mjs');
+ const files='abcdefgh';
+ function setup(pieces,n,c=0,ep=[]){const s=start();s.b.fill('.');for(const [q,p] of Object.entries(pieces))s.b[idx(q)]=p;Object.assign(s,{n,t:turn(n),c,ep:ep.map(idx),half:0,turnReset:false});s.repetitions=[repetitionKey(s)];return s;}
+ function play(s,u){assert.equal(status(s).done,false,`Terminal before ${u}`);const m=legal(s).find(m=>uci(m)===u);assert.ok(m,`Illegal illustrated move ${u}`);return apply(s,m);}
+ function marked(body,color){return new Set([...body.matchAll(/<rect x="(\d+)" y="(\d+)" width="44" height="44" rx="6" fill="(#[a-f0-9]+)"/g)].filter(m=>m[3]===color).map(m=>files[(Number(m[1])-26)/48]+(8-(Number(m[2])-14)/48)));}
+ for(const page of ['rules','strategy']){
+   const html=readFileSync(new URL(`./pages/${page}.html`,import.meta.url),'utf8');
+   for(const [,attributes,body] of html.matchAll(/<svg class="chess-diagram"([^>]*)>([\s\S]*?)<\/svg>/g)){
+     const attr=name=>attributes.match(new RegExp(`data-${name}="([^"]*)"`))?.[1];
+     const title=body.match(/<title id="[^"]+">([^<]+)<\/title>/)[1];
+     const pieces=Object.fromEntries([...body.matchAll(/<image x="(\d+)" y="(\d+)" width="48" height="48" href="\/pieces\/cburnett\/([wb])([KQBNRP])\.svg"\/>/g)].map(m=>[files[(Number(m[1])-24)/48]+(8-(Number(m[2])-12)/48),m[3]==='w'?m[4]:m[4].toLowerCase()]));
+     if(title==='All knight capture origins around e4'){
+       assert.deepEqual(pieces,{e4:'k'});
+       const red=marked(body,'#b53a3a'),blue=marked(body,'#2f6fcc');assert.equal(red.size,8);assert.equal(blue.size,26);
+       for(const f of files)for(let rank=1;rank<=8;rank++){
+         const q=f+rank;if(q==='e4'||q==='a1')continue;
+         const s=setup({a1:'K',e4:'k',[q]:'N'},5),moves=legal(s);
+         const direct=moves.some(m=>s.b[m[1]]==='k');
+         const two=moves.some(m=>{const next=apply(s,m);return !status(next).done&&legal(next).some(reply=>next.b[reply[1]]==='k');});
+         assert.equal(red.has(q),direct,q);assert.equal(blue.has(q),two&&!direct,q);
+       }
+       continue;
+     }
+     assert.ok(attr('position'),title);
+     assert.deepEqual(pieces,Object.fromEntries(attr('position').split(' ').map(x=>x.split(':'))),title);
+     const s=setup(pieces,Number(attr('ply')),Number(attr('castling')),attr('ep').split(' ').filter(Boolean));
+     if(title==='Two en passant options'){for(const u of ['e5d6','e5f6'])assert.ok(legal(s).some(m=>uci(m)===u&&m[3]==='ep'));}
+     if(title==='Illegal castling')assert.ok(!legal(s).some(m=>uci(m)==='e1g1'));
+     if(title==='Defence: 1… Nf6, c6'){play(play(s,'c3b5'),'c6b5');play(play(s,'c3d5'),'c6d5');}
+     if(title==='2. Nb5 or Nd5'){play(s,'c3b5');play(s,'c3d5');}
+     const final=attr('line').split(' ').filter(Boolean).reduce(play,s);
+     if(attr('result')!==undefined){assert.equal(status(final).done,true,title);assert.equal(status(final).winner,Number(attr('result')),title);}
+     else assert.equal(status(final).done,false,title);
+   }
  }
 });
