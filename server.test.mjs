@@ -331,3 +331,44 @@ test('mate scores count numbered turn pairs instead of engine passes and plies',
  const output='info depth 5 multipv 1 score mate 2 nodes 2345 pv d7d5 pass c7c6\ninfo string bestturn d7d5 c7c6\nbestmove d7d5';
  assert.deepEqual(parseAnalysis(output,state).score,{type:'mate',value:-1});
 });
+
+test('analysis groups equivalent completed double turns and fills from extra candidates',async()=>{
+ const {parseAnalysis,replay,analysisTurnKey,analyzePosition}=await import('./public-engine/transport.mjs');
+ const {state}=replay(['b1c3']);
+ assert.equal(analysisTurnKey(state,['g8f6','a7a6']),analysisTurnKey(state,['a7a6','g8f6']));
+ assert.equal(analysisTurnKey(state,['d7d5','e7e5']),analysisTurnKey(state,['e7e5','d7d5']));
+ assert.notEqual(analysisTurnKey(state,['g8f6','a7a6']),analysisTurnKey(state,['g8f6','c7c6']));
+ const {position}=await import('./tools/fixtures.mjs');
+ const pieces={a1:'K',h8:'k',e5:'p',d4:'P'};
+ const capturePosition=position(pieces,1);
+ assert.equal(analysisTurnKey(capturePosition,['h8g7','e5d4']),analysisTurnKey(capturePosition,['e5d4','h8g7']));
+ // A quiet move triggering an automatic draw must not be merged with a capture-first continuation.
+ const drawBoundary=position(pieces,1,0,[],99);
+ assert.notEqual(analysisTurnKey(drawBoundary,['h8g7']),analysisTurnKey(drawBoundary,['e5d4','h8g7']));
+ assert.equal(analysisTurnKey(state,['g8f6']),null);
+ const reports=[
+  'info depth 6 multipv 1 score cp 100 nodes 500 pv g8f6 pass a7a6',
+  'info depth 6 multipv 2 score cp 99 nodes 500 pv a7a6 pass g8f6',
+  'info depth 6 multipv 3 score cp 80 nodes 500 pv d7d5 pass c7c6',
+  'info depth 6 multipv 4 score cp 79 nodes 500 pv c7c6 pass d7d5',
+  'info depth 6 multipv 5 score cp 70 nodes 500 pv e7e6 pass d7d5',
+  'info string bestturn g8f6 a7a6','bestmove g8f6'
+ ].join('\n');
+ const result=parseAnalysis(reports,state,3);
+ assert.deepEqual(result.lines.map(x=>x.rank),[1,3,5]);
+ assert.deepEqual(result.lines.map(x=>x.pv),[['g8f6','a7a6'],['d7d5','c7c6'],['e7e6','d7d5']]);
+ assert.deepEqual(result.moves,['g8f6','a7a6']);
+ const engine={runAnalysis(...args){assert.deepEqual(args,['','b1c3',131072,20,6]);return reports;}};
+ assert.deepEqual(analyzePosition(engine,['b1c3'],131072,3),result);
+});
+
+test('home mode order, analysis note removal and coordinate sizes',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const select=html.match(/<select id="mode">(.*?)<\/select>/s)[1];
+ assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]),['online','rated','local','analysis']);
+ assert.doesNotMatch(html,/setupImportGame|setupTpgnFile|Scores are from White’s perspective/);
+ assert.match(html,/id="analysisTpgnFile"/);
+ assert.match(html,/\.coord\{[^}]*font:600 20px/);
+ assert.match(html,/\.outside-ranks,\.outside-files\{[^}]*font:600 24px/);
+});

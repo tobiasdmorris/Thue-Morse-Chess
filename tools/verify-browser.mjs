@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {fixtures} from './fixtures.mjs';
 import {tacticalCases,verifyTactical} from './tactical-tests.mjs';
 import {start,status,legal,uci} from './reference.mjs';
-import {fen,parsePlan,parseAnalysis,replay} from '../public-engine/transport.mjs';
+import {fen,parsePlan,parseAnalysis,replay,analysisTurnKey} from '../public-engine/transport.mjs';
 import {profiles,skills} from '../public-engine/profiles.mjs';
 assert.equal(skills.length,20);
 assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
@@ -62,18 +62,19 @@ console.log('PASS analysis score and legal principal variation',analysis.score,a
 // Real MultiPV test through the native harness or compiled WASM binding.
 let multiOutput, resetOutput;
 if(process.argv[2]){
- const input=`131072 20 20 0 3\t\t${skillPosition.tokens.join(' ')}\n32768 20 20 0\t\t${skillPosition.tokens.join(' ')}\n`;
+ const input=`131072 20 20 0 6\t\t${skillPosition.tokens.join(' ')}\n32768 20 20 0\t\t${skillPosition.tokens.join(' ')}\n`;
  const r=spawnSync(process.argv[2],[],{input,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024});
  if(r.error)throw r.error;if(r.status!==0)throw Error(r.stderr||`Exit ${r.status}`);
  [multiOutput,resetOutput]=r.stdout.split('END_REQUEST');
 }else{
  const {default:createEngine}=await import('../public-engine/fairy-engine.mjs');
  const engine=await createEngine({wasmBinary:readFileSync(new URL('../public-engine/fairy-engine.wasm',import.meta.url))});
- multiOutput=engine.runAnalysis('',skillPosition.tokens.join(' '),131072,20,3);
+ multiOutput=engine.runAnalysis('',skillPosition.tokens.join(' '),131072,20,6);
  resetOutput=engine.runSearch('',skillPosition.tokens.join(' '),32768,20,20,false);
 }
 const multi=parseAnalysis(multiOutput,skillPosition.state,3);
-assert.equal(multi.lines.length,3);assert.equal(new Set(multi.lines.map(x=>x.pv[0])).size,3);
+assert.equal(multi.lines.length,3);const keys=multi.lines.map(x=>analysisTurnKey(skillPosition.state,x.pv));
+assert.ok(keys.every(Boolean));assert.equal(new Set(keys).size,3);
 assert.ok(multi.lines.every(x=>x.depth===multi.depth&&Number.isFinite(x.score.value)&&x.pv.length>0));
 assert.equal(parsePlan(resetOutput,skillPosition.state).length,2);
 assert.doesNotMatch(resetOutput,/\bmultipv [2-9]\b/);

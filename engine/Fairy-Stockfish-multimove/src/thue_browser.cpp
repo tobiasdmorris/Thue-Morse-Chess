@@ -51,7 +51,7 @@ public:
 static std::string runSearchImpl(const std::string& fen, const std::string& history,
                       int nodes, int depth, int skill, bool perft, int multiPV) {
     initialize();
-    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < -20 || skill > 20 || multiPV < 1 || multiPV > 5)
+    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < -20 || skill > 20 || multiPV < 1 || multiPV > 10)
         return "error Invalid search profile";
     Options["Skill Level"] = std::to_string(skill);
     Options["MultiPV"] = std::to_string(multiPV);

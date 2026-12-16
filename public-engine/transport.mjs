@@ -65,14 +65,47 @@ function readPV(report,state){
   if(!pv.length)return null;
   return {rank:Number(report.match(/\bmultipv (\d+)\b/)?.[1]??1),pv,score:{type:score[1],value:(score[1]==='mate'?numberedMateDistance(state.n,Number(score[2])):Number(score[2]))*state.t},depth:Number(depth[1]),nodes:Number(report.match(/\bnodes (\d+)/)?.[1])||null};
 }
+// Compare completed real turns by their resulting position, not by the order
+// of their constituent moves. The original PV/history is never rewritten.
+export function analysisTurnKey(state,pv){
+  let probe=state;
+  for(const text of pv){
+    if(status(probe).done||probe.t!==state.t)break;
+    const move=legal(probe).find(m=>uci(m)===text);
+    if(!move)return null;
+    probe=apply(probe,move,false);
+    const end=status(probe);
+    if(end.done||probe.t!==state.t){
+      // Quiet/capture order can change the halfmove clock. For display, group
+      // these positions unless the actual turn ends in a different result.
+      return JSON.stringify([probe.b.join(''),probe.n,probe.t,probe.c,
+        [...probe.ep].sort((a,b)=>a-b),end.done?end.text:null]);
+    }
+  }
+  return null;
+}
+function candidateCount(state,requested){
+  const double=turn(state.n+1)===state.t;
+  return Math.min(legal(state).length, double&&requested>1?requested*2:requested);
+}
 export function parseAnalysis(output,state,requested=1){
   const moves=parsePlan(output,state),target=Math.min(requested,legal(state).length);
-  let batch=[],best=[];
+  const candidates=candidateCount(state,requested);
+  let batch=[],best=[],fallback=[];
   function finish(){
-    const valid=[];const firstMoves=new Set();
-    for(const entry of batch){
-      if(!entry||entry.rank!==valid.length+1||(valid.length&&entry.depth!==valid[0].depth)||firstMoves.has(entry.pv[0]))break;
-      valid.push(entry);firstMoves.add(entry.pv[0]);
+    const valid=[],seen=new Set();
+    for(let i=0;i<batch.length;i++){
+      const entry=batch[i];
+      if(!entry||entry.rank!==i+1||(i&&entry.depth!==batch[0].depth))break;
+      const key=analysisTurnKey(state,entry.pv);
+      if(key===null){
+        // Preserve a shallow first-move PV only when no complete turn is known.
+        if(i===0&&(!fallback.length||entry.depth>=fallback[0].depth))fallback=[entry];
+        continue;
+      }
+      if(seen.has(key))continue;
+      seen.add(key);valid.push(entry);
+      if(valid.length===target)break;
     }
     if(valid.length>best.length||(valid.length===best.length&&valid.length&&valid[0].depth>=best[0].depth))best=valid;
     batch=[];
@@ -81,9 +114,10 @@ export function parseAnalysis(output,state,requested=1){
     if(!/^info depth \d+\b/.test(report)||!/\bscore (?:cp|mate) -?\d+\b/.test(report)||!/\bpv \S/.test(report))continue;
     const rank=Number(report.match(/\bmultipv (\d+)\b/)?.[1]??1);
     if(rank===1)finish();
-    if(rank<=target)batch[rank-1]=readPV(report,state);
+    if(rank<=candidates)batch[rank-1]=readPV(report,state);
   }
   finish();
+  if(!best.length)best=fallback;
   const first=best[0];
   return {moves,pv:first?.pv??[],score:first?.score??null,depth:first?.depth??null,nodes:first?.nodes??null,lines:best};
 }
@@ -92,5 +126,5 @@ export function analyzePosition(engine,moves,nodes,multiPV=3){
   if(!Number.isInteger(multiPV)||multiPV<1||multiPV>5)throw Error('Invalid line count');
   const {state,tokens}=replay(moves);
   if(status(state).done)throw Error('Game finished');
-  return parseAnalysis(engine.runAnalysis('',tokens.join(' '),nodes,20,multiPV),state,multiPV);
+  return parseAnalysis(engine.runAnalysis('',tokens.join(' '),nodes,20,candidateCount(state,multiPV)),state,multiPV);
 }
