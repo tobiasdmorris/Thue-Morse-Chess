@@ -222,15 +222,55 @@ test('analysis transport reports White-relative score, legal PV without virtual 
   'info string bestturn g8f6 a7a6','bestmove g8f6'
  ].join('\n');
  const data=parseAnalysis(output,state);
- assert.deepEqual(data,{moves:['g8f6','a7a6'],pv:['d7d5','c7c6'],score:{type:'cp',value:-150},depth:5,nodes:2345});
+ assert.deepEqual(data,{moves:['g8f6','a7a6'],pv:['d7d5','c7c6'],score:{type:'cp',value:-150},depth:5,nodes:2345,lines:[{rank:1,pv:['d7d5','c7c6'],score:{type:'cp',value:-150},depth:5,nodes:2345}]});
  const mate=parseAnalysis(output.replace('cp 150','mate -2'),state);
  assert.deepEqual(mate.score,{type:'mate',value:2});
  const truncated=parseAnalysis(output.replace('d7d5 pass c7c6','d7d5 c7c6'),state);
  assert.deepEqual(truncated.pv,['d7d5']);
  const fallback=parseAnalysis('info string bestturn g8f6 a7a6\nbestmove g8f6',state);
  assert.equal(fallback.score,null);assert.deepEqual(fallback.moves,data.moves);
- const engine={runSearch(...args){assert.deepEqual(args,['','b1c3',131072,20,20,false]);return output;}};
- assert.deepEqual(analyzePosition(engine,['b1c3'],131072),data);
+ const engine={runAnalysis(...args){assert.deepEqual(args,['','b1c3',131072,20,1]);return output;}};
+ assert.deepEqual(analyzePosition(engine,['b1c3'],131072,1),data);
  assert.throws(()=>analyzePosition(engine,['b1c3'],1),/Invalid analysis budget/);
  assert.throws(()=>parseAnalysis('info string bestturn g8f6\nbestmove g8f6',state));
+});
+
+
+test('turn-pair notation groups real plies, including mid-turn variations',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const notation=html.slice(html.indexOf('const moveNumbers='),html.indexOf('function renderMoveLabel'));
+ const replay=html.split('// ANALYSIS MODE START')[1].split('let originalAnalysis=')[0];
+ const labels=html.slice(html.indexOf('function lineLabels('),html.indexOf('function formatEvaluation('));
+ runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+labels+`
+ const states=replayAnalysisMoves(['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6']);
+ const entries=historyEntries(states);
+ assert.equal(groupedNotation(entries),'1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6');
+ assert.equal(groupedNotation(entries.slice(1,4)),'1... e5, d5 2. Nf3');
+ assert.equal(groupedNotation(entries.slice(2,4)),'1... …, d5 2. Nf3');
+ assert.equal(groupedNotation(entries.slice(6,9)),'3. …, Bb5; Nf6, Bd6');
+ assert.equal(groupedNotation(lineLabels(states[1],['e7e5','d7d5','g1f3'])), '1... e5, d5 2. Nf3');
+ assert.equal(historyMoves(states).length,9);
+ `,{assert});
+});
+
+test('MultiPV selects the latest complete common-depth batch, not mixed or bound scores',async()=>{
+ const {parseAnalysis,replay,analyzePosition}=await import('./public-engine/transport.mjs');
+ const {state}=replay(['b1c3']);
+ const reports=[
+  'info depth 4 multipv 1 score cp 150 nodes 500 pv d7d5 pass c7c6',
+  'info depth 4 multipv 2 score cp 100 nodes 500 pv e7e6 pass d7d5',
+  'info depth 4 multipv 3 score cp 50 nodes 500 pv g8f6 pass a7a6',
+  'info depth 5 multipv 1 score cp 200 nodes 600 pv d7d5 pass c7c6',
+  'info depth 5 multipv 2 score cp 110 upperbound nodes 600 pv e7e6 pass d7d5',
+  'info depth 4 multipv 3 score cp 50 nodes 600 pv g8f6 pass a7a6',
+  'info string bestturn d7d5 c7c6','bestmove d7d5'
+ ].join('\n');
+ const result=parseAnalysis(reports,state,3);
+ assert.equal(result.lines.length,3);assert.equal(result.depth,4);
+ assert.deepEqual(result.lines.map(x=>x.score.value),[-150,-100,-50]);
+ assert.deepEqual(result.lines.map(x=>x.pv),[['d7d5','c7c6'],['e7e6','d7d5'],['g8f6','a7a6']]);
+ assert.equal(parseAnalysis(reports,state,1).depth,5);
+ assert.throws(()=>analyzePosition({},['b1c3'],131072,6),/Invalid line count/);
 });

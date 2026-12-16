@@ -6,7 +6,7 @@ self.onmessage=async ({data})=>{
   try {
     if(data.type==='analysis'){
       engine??=createEngine();
-      const analysis=analyzePosition(await engine,data.moves,data.nodes);
+      const analysis=analyzePosition(await engine,data.moves,data.nodes,data.multiPV);
       self.postMessage({analysis});return;
     }
     const profile=profiles[data.level]?.profile;

@@ -53,3 +53,24 @@ const analysis=parseAnalysis(outputs[fullTurnIndex],skillPosition.state);
 assert.equal(analysis.moves.length,2);assert.ok(analysis.score&&Number.isFinite(analysis.score.value));
 assert.ok(analysis.depth>0);assert.ok(analysis.pv.length>0);
 console.log('PASS analysis score and legal principal variation',analysis.score,analysis.pv.join(' '));
+
+
+// Real MultiPV test through the native harness or compiled WASM binding.
+let multiOutput, resetOutput;
+if(process.argv[2]){
+ const input=`131072 20 20 0 3\t\t${skillPosition.tokens.join(' ')}\n32768 20 20 0\t\t${skillPosition.tokens.join(' ')}\n`;
+ const r=spawnSync(process.argv[2],[],{input,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024});
+ if(r.error)throw r.error;if(r.status!==0)throw Error(r.stderr||`Exit ${r.status}`);
+ [multiOutput,resetOutput]=r.stdout.split('END_REQUEST');
+}else{
+ const {default:createEngine}=await import('../public-engine/fairy-engine.mjs');
+ const engine=await createEngine({wasmBinary:readFileSync(new URL('../public-engine/fairy-engine.wasm',import.meta.url))});
+ multiOutput=engine.runAnalysis('',skillPosition.tokens.join(' '),131072,20,3);
+ resetOutput=engine.runSearch('',skillPosition.tokens.join(' '),32768,20,20,false);
+}
+const multi=parseAnalysis(multiOutput,skillPosition.state,3);
+assert.equal(multi.lines.length,3);assert.equal(new Set(multi.lines.map(x=>x.pv[0])).size,3);
+assert.ok(multi.lines.every(x=>x.depth===multi.depth&&Number.isFinite(x.score.value)&&x.pv.length>0));
+assert.equal(parsePlan(resetOutput,skillPosition.state).length,2);
+assert.doesNotMatch(resetOutput,/\bmultipv [2-9]\b/);
+console.log('PASS MultiPV',multi.lines.map(x=>[x.score.value,x.pv.join(' ')]),'and gameplay reset');

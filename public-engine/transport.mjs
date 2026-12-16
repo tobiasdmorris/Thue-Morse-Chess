@@ -31,27 +31,49 @@ export function fen(s){
   return `${rows.join('/')} ${s.t===1?'w':'b'} ${[1,2,4,8].map((v,i)=>s.c&v?'KQkq'[i]:'').join('')||'-'} ${s.ep.map(square).join(',')||'-'} ${s.half} ${Math.floor(slot/2)+1}`;
 }
 
-// Extract a score from Stockfish's completed, unbounded root PV report. The
-// tactical guard can choose a different turn; keep the recommendation separate.
-export function parseAnalysis(output,state){
-  const moves=parsePlan(output,state);
-  const reports=output.split(/\r?\n/).filter(line=>/^info depth \d+\b/.test(line)&&/\bscore (?:cp|mate) -?\d+\b/.test(line)&&/\bpv \S/.test(line)&&!/\b(?:upperbound|lowerbound)\b/.test(line)&&(!/\bmultipv \d+\b/.test(line)||/\bmultipv 1\b/.test(line)));
-  const report=reports.at(-1);
-  if(!report)return {moves,pv:[],score:null,depth:null,nodes:null};
-  const [,type,raw]=report.match(/\bscore (cp|mate) (-?\d+)\b/);
+// Keep PVs from the same UCI report batch and depth. A stopped search may
+// emit a partially updated batch; prefer a complete, exact-score iteration.
+function readPV(report,state){
+  if(/\b(?:upperbound|lowerbound)\b/.test(report))return null;
+  const score=report.match(/\bscore (cp|mate) (-?\d+)\b/),depth=report.match(/^info depth (\d+)\b/),tail=report.match(/\bpv (.+)$/);
+  if(!score||!depth||!tail)return null;
   const pv=[];let probe=state,passPending=false;
-  for(const text of report.split(/\bpv /)[1].trim().split(/\s+/)){
+  for(const text of tail[1].trim().split(/\s+/)){
     if(status(probe).done)break;
     if(text==='pass'){if(!passPending)break;passPending=false;continue;}
     if(passPending)break;
     const move=legal(probe).find(m=>uci(m)===text);if(!move)break;
     pv.push(text);const next=apply(probe,move,false);passPending=next.t===probe.t;probe=next;
   }
-  return {moves,pv,score:{type,value:Number(raw)*state.t},depth:Number(report.match(/\bdepth (\d+)/)[1]),nodes:Number(report.match(/\bnodes (\d+)/)?.[1])||null};
+  if(!pv.length)return null;
+  return {rank:Number(report.match(/\bmultipv (\d+)\b/)?.[1]??1),pv,score:{type:score[1],value:Number(score[2])*state.t},depth:Number(depth[1]),nodes:Number(report.match(/\bnodes (\d+)/)?.[1])||null};
 }
-export function analyzePosition(engine,moves,nodes){
+export function parseAnalysis(output,state,requested=1){
+  const moves=parsePlan(output,state),target=Math.min(requested,legal(state).length);
+  let batch=[],best=[];
+  function finish(){
+    const valid=[];const firstMoves=new Set();
+    for(const entry of batch){
+      if(!entry||entry.rank!==valid.length+1||(valid.length&&entry.depth!==valid[0].depth)||firstMoves.has(entry.pv[0]))break;
+      valid.push(entry);firstMoves.add(entry.pv[0]);
+    }
+    if(valid.length>best.length||(valid.length===best.length&&valid.length&&valid[0].depth>=best[0].depth))best=valid;
+    batch=[];
+  }
+  for(const report of output.split(/\r?\n/)){
+    if(!/^info depth \d+\b/.test(report)||!/\bscore (?:cp|mate) -?\d+\b/.test(report)||!/\bpv \S/.test(report))continue;
+    const rank=Number(report.match(/\bmultipv (\d+)\b/)?.[1]??1);
+    if(rank===1)finish();
+    if(rank<=target)batch[rank-1]=readPV(report,state);
+  }
+  finish();
+  const first=best[0];
+  return {moves,pv:first?.pv??[],score:first?.score??null,depth:first?.depth??null,nodes:first?.nodes??null,lines:best};
+}
+export function analyzePosition(engine,moves,nodes,multiPV=3){
   if(![32768,131072,1048576].includes(nodes))throw Error('Invalid analysis budget');
+  if(!Number.isInteger(multiPV)||multiPV<1||multiPV>5)throw Error('Invalid line count');
   const {state,tokens}=replay(moves);
   if(status(state).done)throw Error('Game finished');
-  return parseAnalysis(engine.runSearch('',tokens.join(' '),nodes,20,20,false),state);
+  return parseAnalysis(engine.runAnalysis('',tokens.join(' '),nodes,20,multiPV),state,multiPV);
 }

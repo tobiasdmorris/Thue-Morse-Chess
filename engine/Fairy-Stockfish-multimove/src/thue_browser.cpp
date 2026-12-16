@@ -48,12 +48,13 @@ public:
 };
 }
 
-std::string runSearch(const std::string& fen, const std::string& history,
-                      int nodes, int depth, int skill, bool perft) {
+static std::string runSearchImpl(const std::string& fen, const std::string& history,
+                      int nodes, int depth, int skill, bool perft, int multiPV) {
     initialize();
-    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < -20 || skill > 20)
+    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < -20 || skill > 20 || multiPV < 1 || multiPV > 5)
         return "error Invalid search profile";
     Options["Skill Level"] = std::to_string(skill);
+    Options["MultiPV"] = std::to_string(multiPV);
     Search::clear();
     Position pos;
     StateListPtr states(new std::deque<StateInfo>(1));
@@ -77,10 +78,21 @@ std::string runSearch(const std::string& fen, const std::string& history,
     return capture.text();
 }
 
+std::string runSearch(const std::string& fen, const std::string& history,
+                      int nodes, int depth, int skill, bool perft) {
+    return runSearchImpl(fen, history, nodes, depth, skill, perft, 1);
+}
+
+std::string runAnalysis(const std::string& fen, const std::string& history,
+                        int nodes, int depth, int multiPV) {
+    return runSearchImpl(fen, history, nodes, depth, 20, false, multiPV);
+}
+
 #ifdef __EMSCRIPTEN__
 #include <emscripten/bind.h>
 EMSCRIPTEN_BINDINGS(thue_browser) {
     emscripten::function("runSearch", &runSearch);
+    emscripten::function("runAnalysis", &runAnalysis);
 }
 #else
 // Native harness exercises the same synchronous transport before a WASM build.
@@ -89,12 +101,15 @@ int main() {
     while (std::getline(std::cin, line)) {
         std::istringstream request(line);
         std::string fen, history;
-        int nodes, depth, skill, perft;
-        if (!(request >> nodes >> depth >> skill >> perft)) return 2;
-        request.ignore(1);
+        int nodes, depth, skill, perft, multiPV = 1;
+        std::string header;
+        std::getline(request, header, '\t');
+        std::istringstream settings(header);
+        if (!(settings >> nodes >> depth >> skill >> perft)) return 2;
+        settings >> multiPV;
         std::getline(request, fen, '\t');
         std::getline(request, history);
-        std::cout << runSearch(fen, history, nodes, depth, skill, perft) << "\nEND_REQUEST\n" << std::flush;
+        std::cout << runSearchImpl(fen, history, nodes, depth, skill, perft, multiPV) << "\nEND_REQUEST\n" << std::flush;
     }
     Threads.set(0);
 }
