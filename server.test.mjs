@@ -142,3 +142,51 @@ test('move sounds distinguish captures, castling, end-of-turn check and king cap
  expectSound(position({a1:'K',h8:'k',h2:'R'}),'h2','h8','win');
  `,{assert,position});
 });
+
+test('right mouse chord cancels a held piece without a move or annotation', async () => {
+ const {readFileSync}=await import('node:fs');
+ const {runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const source=html.slice(html.indexOf('let drag=null,'),html.indexOf('function renderOutsideCoordinates()'));
+ runInNewContext(`
+ const events=new Map();
+ const target=name=>({addEventListener(type,fn,options){const key=name+':'+type;const entries=events.get(key)||[];entries.push({fn,capture:options===true});events.set(key,entries);}});
+ const window=target('window'),board=target('board');
+ let captured=null,renders=0,commits=0,removed=0,sourceRestored=0;
+ Object.assign(board,{append(){},hasPointerCapture:id=>captured===id,setPointerCapture:id=>captured=id,releasePointerCapture(){captured=null;}});
+ const from={dataset:{square:'100'},classList:{remove(){sourceRestored++;}},getBoundingClientRect:()=>({width:50}),closest(){return this;}};
+ const to={dataset:{square:'68'},closest(){return this;}};
+ const ghost={style:{},remove(){removed++;}};
+ const document={body:{append(){}},elementFromPoint:()=>to,createElementNS:()=>({setAttribute(){},append(){},replaceChildren(){},getBoundingClientRect:()=>({left:0,top:0,right:400,bottom:400,width:400,height:400})})};
+ const position={b:{100:'P'},t:1},history=[position],cursor=0,boardOrientation=1,config={},pending=null;
+ let selected=-1;
+ const $=()=>board,allowsDrag=()=>true,allowsClick=()=>true,viewingHistory=()=>false,isBotTurn=()=>false,onlineBlocked=()=>false,finished=()=>({done:false}),side=()=>1,pieceImage=()=>ghost,render=()=>renders++,legal=()=>[[100,68]],choose=()=>commits++,resetSelection=()=>{selected=-1;};
+ function fire(name,type,props={}){
+  const event={button:0,buttons:1,pointerId:1,isPrimary:true,target:from,clientX:10,clientY:10,detail:1,preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;},...props};
+  for(const {fn} of (events.get(name+':'+type)||[]).slice().sort((a,b)=>Number(b.capture)-Number(a.capture))){fn(event);if(event.stopped)break;}
+  return event;
+ }
+ `+source+`
+ // Browser chord: no second pointerdown, only mousedown for right button.
+ fire('window','pointerdown');fire('board','pointerdown');
+ fire('window','pointermove',{clientX:30});
+ assert.equal(drag.active,true);assert.equal(selected,100);assert.equal(captured,1);
+ const right=fire('window','mousedown',{button:2,buttons:3});
+ assert.ok(right.prevented&&right.stopped);assert.equal(drag,null);assert.equal(selected,-1);assert.equal(captured,null);
+ assert.equal(removed,1);assert.equal(sourceRestored,1);assert.ok(renders>=2);
+ assert.ok(fire('window','contextmenu',{button:2}).prevented);
+ fire('window','pointermove',{clientX:80,buttons:1});fire('window','pointerup',{clientX:80,buttons:0});
+ assert.equal(commits,0);assert.equal(markedSquares.size,0);assert.equal(markedArrows.size,0);
+ assert.ok(fire('board','click').stopped);
+ // A fresh normal right click still toggles a square annotation.
+ fire('window','pointerdown',{button:2,buttons:2});fire('board','pointerdown',{button:2,buttons:2});
+ fire('window','pointerup',{button:2,buttons:0});assert.equal(markedSquares.size,1);
+ // A fresh left drag still completes a legal move.
+ fire('window','pointerdown');fire('board','pointerdown');fire('window','pointermove',{clientX:40});
+ fire('window','pointerup',{clientX:80,buttons:0});assert.equal(commits,1);
+ // Cancellation also works before the drag threshold is reached.
+ fire('window','pointerdown');fire('board','pointerdown');assert.equal(drag.active,false);
+ fire('window','mousedown',{button:2,buttons:3});fire('window','pointerup',{buttons:0});
+ assert.equal(drag,null);assert.equal(commits,1);assert.equal(selected,-1);
+ `,{assert});
+});

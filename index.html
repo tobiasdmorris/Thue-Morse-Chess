@@ -494,7 +494,7 @@ $('historyLive').onclick=()=>navigateHistory(cursor);
 function play(m){if(online()){if(!onlineBlocked())sendOnline('move',m);return;}paused=false;const s=history[cursor];history=history.slice(0,cursor+1);const next=apply(s,m);history.push(next);cursor++;playMoveSound(s,m,next);resetSelection();render();scheduleBot();}
 function choose(i){if(viewingHistory())return;const s=history[cursor],moves=legal(s);if(finished(s,moves).done||pending||!config||isBotTurn()||onlineBlocked())return;if(side(s.b[i])===s.t){selected=selected===i?-1:i;render();return;}const choices=moves.filter(m=>m[0]===selected&&m[1]===i);if(choices.length>1){pending=choices;render();}else if(choices.length===1)play(choices[0]);else{selected=-1;render();}}
 
-let drag=null,suppressDragClick=false;
+let drag=null,suppressDragClick=false,dragCancelledByRightClick=false;
 function cancelDrag(){
   if(!drag)return;
   const previous=drag;drag=null;
@@ -542,6 +542,21 @@ function endDrag(event){
   else{selected=allowsClick()?from:-1;render();}
 }
 function interruptDrag(event){if(drag?.pointerId===event.pointerId){const wasActive=drag.active;cancelDrag();if(wasActive){suppressDragClick=true;render();}}}
+function cancelDragOnRightClick(event){
+  if(event.button!==2||!drag)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  dragCancelledByRightClick=true;suppressDragClick=true;
+  cancelDrag();selected=-1;render();
+}
+// A second mouse button fires mousedown, not necessarily pointerdown.
+window.addEventListener('pointerdown',event=>{
+  dragCancelledByRightClick=false;
+  cancelDragOnRightClick(event);
+},true);
+window.addEventListener('mousedown',cancelDragOnRightClick,true);
+window.addEventListener('contextmenu',event=>{
+  if(dragCancelledByRightClick)event.preventDefault();
+},true);
 $('board').addEventListener('pointerdown',startDrag);
 window.addEventListener('pointermove',moveDrag,{passive:false});
 window.addEventListener('pointerup',endDrag);
@@ -610,7 +625,7 @@ function syncAnnotations(position){
 }
 $('board').addEventListener('contextmenu',event=>event.preventDefault());
 $('board').addEventListener('pointerdown',event=>{
-  if(!config||pending||!event.isPrimary)return;
+  if(!config||pending||!event.isPrimary||dragCancelledByRightClick)return;
   if(event.button===0){clearAnnotations();return;}
   if(event.button!==2)return;
   const from=annotationSquare(event.clientX,event.clientY);
