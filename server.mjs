@@ -49,6 +49,13 @@ export function createApp() {
       if (req.method==='GET' && (path==='/' || path==='/index.html')) {
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(html);return;
       }
+      if (req.method==='GET' && /^\/pieces\/(?:manifest\.json|COPYING\.md|(?:cburnett|merida|staunty|maestro|chessnut|cardinal|gioco|tatiana|spatial|fantasy|celtic|rhosgfx)\/[wb][KQBNRP]\.svg)$/.test(path)) {
+        try {
+          const content=readFileSync(join(directory,path.slice(1)));
+          const type=path.endsWith('.svg')?'image/svg+xml':path.endsWith('.json')?'application/json':'text/plain; charset=utf-8';
+          res.writeHead(200,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':path.endsWith('.svg')?'public, max-age=86400':'no-cache'});res.end(content);
+        } catch {send(res,404,{error:'Artwork not installed.'});}return;
+      }
       if (req.method==='GET' && path==='/ratings.json') {
         try {const json=readFileSync(join(directory,'ratings.json'));res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(json);}catch{send(res,404,{error:'No published calibration.'});}return;
       }

@@ -73,6 +73,35 @@ Each computer ply takes at least 900 ms, including consecutive moves. Search run
 
 The move history uses light entries for White and dark entries for Black, with a blue outline for the viewed move. The title legend has been removed.
 
-Castling is prohibited if the king is attacked on its starting, transit or destination square. All other king-capture rules remain unchanged. The game automatically draws on threefold repetition or after 100 consecutive plies without a pawn move or capture. Repetition compares piece placement, side to move, whether the current player has one or two moves remaining in the consecutive turn, castling rights and actually available en passant. The entire infinite future sequence is not compared: it is aperiodic. This is a variant-specific convention. King capture takes precedence over draw detection.
+Castling is prohibited if the king is attacked on its starting, transit or destination square. During the first ply of a double turn the player may expose their own king, but only if there is a legal completion that leaves it unattacked. Single moves and the second ply of double turns must leave the moving king safe. This applies to every piece, not just king moves. A king capture ends the game immediately and also requires the moving king to be safe. Checkmate is a loss when the moving king is attacked and no safe full-turn continuation exists; otherwise a position without legal moves is stalemate. The game automatically draws on threefold repetition or after 100 consecutive plies without a pawn move or capture. Repetition compares piece placement, side to move, whether the current player has one or two moves remaining in the consecutive turn, castling rights and actually available en passant. The entire infinite future sequence is not compared: it is aperiodic. This is a variant-specific convention. King capture and checkmate take precedence over draw detection. If a draw threshold is reached while the moving king is temporarily exposed during a double turn, adjudication is deferred until a safe position (the second move can reset the 50-move counter).
 
 The browser, worker, self-play benchmark and multiplayer server use these same rules. Older five-profile ratings are provisional. The fixed-target calibration described above measures the current rules and engine; it uses a separate checkpoint and does not mix results from older runs.
+
+### Vector pieces and drag-and-drop
+
+The board uses an original, embedded SVG piece set. No external images, fonts or libraries are required. Click-to-move remains available, as does mouse or touch drag-and-drop. Legal destinations are highlighted; invalid drops leave the position unchanged. Dragged promotions use the existing promotion chooser. Reviewing history, waiting for a remote opponent, and computer turns remain read-only.
+
+This is a UI-only update. The calibration checkpoint, published ratings file, rule implementation and search routines remain compatible. Replace `index.html` alone if you already have the reassigned-calibration release.
+
+### Strength slider
+
+The computer strength selector is a discrete slider. Each stop corresponds to an available published Elo profile; uncalibrated gaps are skipped rather than interpolated. The selected rating and the range endpoints are displayed. A single available profile disables the slider but still permits computer play. Existing calibration data is unchanged.
+
+### Turn-end king safety (current release)
+
+This rules change affects the engine, self-play benchmark and authoritative multiplayer server. Deploy the complete package together; do not mix an old server with a new HTML file. Previous ratings can be loaded as provisional, with a warning in the computer setup. Previous calibration checkpoints cannot be resumed because their engine fingerprint is different. Keep an archived copy of the previous checkpoint and ratings, and start a fresh calibration. The 1100 Elo reference remains an approximate anchor. Newly published ratings carry the `turn-safety-1` rules marker.
+
+```powershell
+Rename-Item calibration-progress.json calibration-progress-old-rules.json
+node calibrate.mjs 500 --tune-pairs 50 --workers 8 --attempts 10 --tolerance 100
+```
+
+Only rename the checkpoint if it exists. Existing `ratings.json` is not overwritten until calibration completes.
+
+## Appearance and move input
+
+Settings are available from the header before and during a game. Changes are applied immediately and saved in local storage. CBurnett, Brown, and Drag and click are the defaults. The 12 selectable SVG sets are the original artwork from the Lichess repository; the settings menu includes the selected artist, licence and source link. Ten board colour palettes are included. In drag-only mode, mouse/touch taps do not move pieces; keyboard activation is retained for accessibility. In click-only mode, pointer dragging is disabled. Game state, history, strength and calibration are unaffected by preferences.
+
+The SVG artwork loads from GitHub by default. To make the game independent of remote image loading, run `node download-pieces.mjs` from the project directory, then include the generated `pieces/` directory in the deployed website. The script downloads 144 unmodified SVG files and Lichess's artwork credits. The server serves only the known artwork paths. Keep the original source, credits and licence notices when redistributing. Several sets (Staunty, Maestro, Cardinal, Gioco and Tatiana) are licensed CC BY-NC-SA 4.0 and are restricted to non-commercial use; obtain permission or remove those sets for a commercial deployment. See https://github.com/lichess-org/lila/blob/master/COPYING.md for original licence links. If an image fails to load, the existing embedded custom vector is used as a fallback and a notice is shown in Settings.
+
+The new-game form reserves the same space for colour, strength, rating notice and invitations across opponent modes; irrelevant fields are hidden and cannot be used. Only computer mode displays the Elo disclaimer. No recalibration is required for this UI-only update.

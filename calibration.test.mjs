@@ -58,20 +58,25 @@ test('calibration CLI continues past missed targets and resumes checkpoint (synt
 test('browser hides unvalidated tails of old and new fixed-target files',()=>{
   const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
   const js=html.split('<script>')[1].split('</script>')[0];
-  const select={value:'3100',innerHTML:''};
-  const c=createContext({$:()=>select});
+  const elements=new Map();
+  const get=id=>{if(!elements.has(id))elements.set(id,{setAttribute(name,value){this[name]=value;}});return elements.get(id);};
+  const c=createContext({$:get});
   runInContext(js.split('// UI')[0]+js.slice(js.indexOf('// Published ratings only.'),js.indexOf('// Server-authoritative online play.')),c);
   c.data={version:3,anchor,profiles:Object.fromEntries(targets.map((t,i)=>[t,{profile:candidates[i],estimated:t,withinTolerance:![500,2300].includes(t)}]))};
-  runInContext('publishedProfiles=validatedProfiles(data);updateStrengthOptions(getRatings())',c);
-  assert.deepEqual([...select.innerHTML.matchAll(/value="(\d+)"/g)].map(m=>Number(m[1])),[700,900,1100,1300,1500,1700,1900,2100]);
-  assert.equal(select.value,'2100');
+  runInContext('preferredStrength=3100;publishedProfiles=validatedProfiles(data);updateStrengthOptions(getRatings())',c);
+  assert.equal(runInContext('strengthTargets.join()',c),'700,900,1100,1300,1500,1700,1900,2100');
+  assert.equal(get('strength').max,'7');
+  assert.equal(get('strength').value,'7');
+  assert.equal(runInContext('selectedStrength()',c),2100);
   assert.equal(runInContext('profileForElo(3100)',c),null);
   assert.equal(runInContext('profileForElo(100)',c),null);
   c.data={version:3,anchor,profiles:{1100:{profile:candidates[anchorIndex],estimated:1100,withinTolerance:true}}};
   assert.equal(runInContext('validPublished(data)',c),true);
   runInContext('publishedProfiles=validatedProfiles(data);updateStrengthOptions(getRatings())',c);
-  assert.equal(select.value,'1100');
-  assert.equal(select.innerHTML,'<option value="1100">1100 Elo</option>');
+  assert.equal(get('strength').value,'0');
+  assert.equal(get('strength').disabled,true);
+  assert.equal(get('strengthValue').textContent,'1100 Elo');
+  assert.equal(runInContext('selectedStrength()',c),1100);
 });
 
 test('reassign independent estimates to nearest fixed label without filling unmeasured gaps',()=>{
@@ -87,4 +92,27 @@ test('reassign independent estimates to nearest fixed label without filling unme
   runInContext(js.split('// UI')[0]+js.slice(js.indexOf('// Published ratings only.'),js.indexOf('// Server-authoritative online play.')),c);
   assert.equal(runInContext('validPublished(data)',c),true);
   assert.equal(runInContext('Object.keys(validatedProfiles(data)).join()' ,c),'1100,1700,1900');
+});
+
+
+test('strength slider skips gaps, preserves choice, and handles no ratings',()=>{
+  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const js=html.split('<script>')[1].split('</script>')[0];
+  const elements=new Map();
+  const get=id=>{if(!elements.has(id))elements.set(id,{setAttribute(name,value){this[name]=value;}});return elements.get(id);};
+  const c=createContext({$:get});
+  runInContext(js.split('// UI')[0]+js.slice(js.indexOf('// Published ratings only.'),js.indexOf('// Server-authoritative online play.')),c);
+  runInContext('updateStrengthOptions(null)',c);
+  assert.equal(get('strength').disabled,true);
+  assert.equal(runInContext('selectedStrength()',c),null);
+  runInContext('updateStrengthOptions({1100:{},1700:{},1900:{}})',c);
+  assert.equal(get('strength').max,'2');
+  assert.equal(get('strength').value,'1');
+  assert.equal(get('strengthValue').textContent,'1700 Elo');
+  get('strength').value='2';runInContext('updateStrengthLabel()',c);
+  assert.equal(get('strength')['aria-valuetext'],'1900 Elo');
+  runInContext('updateStrengthOptions({1100:{},1700:{},1900:{}})',c);
+  assert.equal(runInContext('selectedStrength()',c),1900);
+  get('strength').value='0';runInContext('updateStrengthLabel()',c);
+  assert.equal(runInContext('selectedStrength()',c),1100);
 });

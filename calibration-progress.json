@@ -1,0 +1,4424 @@
+{
+  "version": 1,
+  "fingerprint": "2e72756064417b3005cafd92da8ce9175f86bf5a71f7fe38dee2f1f72bedd54d",
+  "options": {
+    "validationPairs": 10,
+    "tunePairs": 6,
+    "attempts": 7,
+    "tolerance": 100
+  },
+  "profiles": {
+    "100": {
+      "index": 2,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.97
+      },
+      "estimated": 174.06563079817053,
+      "se": 219.01472684222423,
+      "withinTolerance": true,
+      "reference": 300,
+      "validation": {
+        "delta": -16.55707406329004,
+        "se": 77.77719150689207,
+        "score": 0.475,
+        "games": 20,
+        "capped": 1
+      }
+    },
+    "300": {
+      "index": 3,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.94
+      },
+      "estimated": 190.62270486146056,
+      "se": 204.73924649435034,
+      "withinTolerance": false,
+      "reference": 500,
+      "validation": {
+        "delta": -179.98760347041903,
+        "se": 100.47164453978345,
+        "score": 0.25,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "500": {
+      "index": 5,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.85
+      },
+      "estimated": 370.6103083318796,
+      "se": 178.39172542061965,
+      "withinTolerance": false,
+      "reference": 700,
+      "validation": {
+        "delta": -279.58800173440756,
+        "se": 104.23067565678045,
+        "score": 0.15,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "700": {
+      "index": 8,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.6
+      },
+      "estimated": 650.1983100662871,
+      "se": 144.77421714751833,
+      "withinTolerance": true,
+      "reference": 900,
+      "validation": {
+        "delta": -347.6926878923905,
+        "se": 119.94792266889503,
+        "score": 0.1,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "900": {
+      "index": 19,
+      "profile": {
+        "depth": 12,
+        "nodes": 64,
+        "noise": 150,
+        "blunder": 0
+      },
+      "estimated": 997.8909979586776,
+      "se": 81.06830328860701,
+      "withinTolerance": true,
+      "reference": 1100,
+      "validation": {
+        "delta": -102.10900204132241,
+        "se": 81.06830328860701,
+        "score": 0.35,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "1100": {
+      "index": 22,
+      "profile": {
+        "depth": 12,
+        "nodes": 512,
+        "noise": 35,
+        "blunder": 0
+      },
+      "estimated": 1100,
+      "se": 0,
+      "withinTolerance": true,
+      "reference": null
+    },
+    "1300": {
+      "index": 24,
+      "profile": {
+        "depth": 12,
+        "nodes": 1024,
+        "noise": 15,
+        "blunder": 0
+      },
+      "estimated": 1545.5773409227347,
+      "se": 150.8292822299974,
+      "withinTolerance": false,
+      "reference": 1100,
+      "validation": {
+        "delta": 445.5773409227348,
+        "se": 150.8292822299974,
+        "score": 0.95,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "1500": {
+      "index": 25,
+      "profile": {
+        "depth": 12,
+        "nodes": 1536,
+        "noise": 10,
+        "blunder": 0
+      },
+      "estimated": 1704.7533443915497,
+      "se": 173.61754203095802,
+      "withinTolerance": false,
+      "reference": 1300,
+      "validation": {
+        "delta": 159.17600346881505,
+        "se": 85.98592049199256,
+        "score": 0.725,
+        "games": 20,
+        "capped": 1
+      }
+    },
+    "1700": {
+      "index": 28,
+      "profile": {
+        "depth": 12,
+        "nodes": 4096,
+        "noise": 2,
+        "blunder": 0
+      },
+      "estimated": 1844.1352026283976,
+      "se": 193.13366819833138,
+      "withinTolerance": false,
+      "reference": 1500,
+      "validation": {
+        "delta": 139.38185823684773,
+        "se": 84.6023811182149,
+        "score": 0.7,
+        "games": 20,
+        "capped": 2
+      }
+    },
+    "1900": {
+      "index": 32,
+      "profile": {
+        "depth": 12,
+        "nodes": 24576,
+        "noise": 0,
+        "blunder": 0
+      },
+      "estimated": 2123.723204362805,
+      "se": 219.46445621013925,
+      "withinTolerance": false,
+      "reference": 1700,
+      "validation": {
+        "delta": 279.5880017344076,
+        "se": 104.23067565678045,
+        "score": 0.85,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "2100": {
+      "index": 29,
+      "profile": {
+        "depth": 12,
+        "nodes": 8192,
+        "noise": 0,
+        "blunder": 0
+      },
+      "estimated": 2056.7267694452994,
+      "se": 237.17453294546874,
+      "withinTolerance": true,
+      "reference": 1900,
+      "validation": {
+        "delta": -66.99643491750545,
+        "se": 89.92836892932677,
+        "score": 0.4,
+        "games": 20,
+        "capped": 0
+      }
+    },
+    "2300": {
+      "index": 35,
+      "profile": {
+        "depth": 12,
+        "nodes": 65536,
+        "noise": 0,
+        "blunder": 0
+      },
+      "estimated": 2263.1050625996527,
+      "se": 237.14941850770853,
+      "withinTolerance": true,
+      "reference": 1900,
+      "validation": {
+        "delta": 139.38185823684773,
+        "se": 89.86211192116596,
+        "score": 0.7,
+        "games": 20,
+        "capped": 0
+      }
+    }
+  },
+  "work": {
+    "100": {
+      "attempts": [
+        {
+          "index": 0,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 1,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0.5,
+                "capped": true
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 2,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0.5,
+                "capped": true
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0.5,
+            "capped": true
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "300": {
+      "attempts": [
+        {
+          "index": 2,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 3,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "500": {
+      "attempts": [
+        {
+          "index": 5,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "700": {
+      "attempts": [
+        {
+          "index": 16,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "900": {
+      "attempts": [
+        {
+          "index": 19,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "1300": {
+      "attempts": [
+        {
+          "index": 25,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 24,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 23,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 27,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 28,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "1500": {
+      "attempts": [
+        {
+          "index": 27,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0.5,
+                "capped": true
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 25,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0.5,
+            "capped": true
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "1700": {
+      "attempts": [
+        {
+          "index": 28,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 27,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 30,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 31,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 32,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0.5,
+            "capped": true
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0.5,
+            "capped": true
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "1900": {
+      "attempts": [
+        {
+          "index": 31,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 35,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 33,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 32,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ]
+    },
+    "2100": {
+      "attempts": [
+        {
+          "index": 35,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ],
+      "reference": 1900
+    },
+    "2300": {
+      "attempts": [
+        {
+          "index": 35,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0.5,
+                "capped": true
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 0,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ],
+        [
+          {
+            "score": 1,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ],
+      "reference": 1900
+    },
+    "2500": {
+      "attempts": [
+        {
+          "index": 38,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 39,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 37,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 36,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 34,
+          "pairs": [
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 33,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        },
+        {
+          "index": 31,
+          "pairs": [
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 0,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 1,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ],
+            [
+              {
+                "score": 0,
+                "capped": false
+              },
+              {
+                "score": 1,
+                "capped": false
+              }
+            ]
+          ]
+        }
+      ],
+      "validation": [
+        null,
+        null,
+        [
+          {
+            "score": 0,
+            "capped": false
+          },
+          {
+            "score": 1,
+            "capped": false
+          }
+        ]
+      ],
+      "reference": 2300
+    }
+  }
+}

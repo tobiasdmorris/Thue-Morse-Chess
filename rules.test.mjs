@@ -23,7 +23,7 @@ test('castling prohibits attack on starting, transit and destination squares for
     for(const attack of targets)assert.equal(run(`!!find(position(${JSON.stringify({...pieces,[attack]:enemyRook})},${n},15),'${from}','${to}')`),false);
   }
   assert.equal(run(`!!find(position({e1:'K',h1:'R',a8:'k',f2:'p'},0,1),'e1','g1')`),false); // pawn attacks e1
-  assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r'}),'e1','e2')`),true); // non-castling check is legal
+  assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r'}),'e1','e2')`),false); // final move into check is illegal
 });
 test('position identity includes turn phase, castling rights and only usable en passant',()=>{
   assert.equal(run(`repetitionKey({...start(),n:0})===repetitionKey({...start(),n:5})`),false);
@@ -52,4 +52,51 @@ test('history styling and rules legend',()=>{
   assert.match(html,/b\.className=history\[i-1\]\.t===1\?'move-white':'move-black'/);
   assert.match(html,/\.history li button\.move-white\{background:#f8f4e9;color:#222/);
   assert.match(html,/\.history li button\.move-black\{background:#292929;color:#fff/);
+});
+
+test('temporary check allowed on first ply only, with a safe continuation',()=>{
+  assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r'},0),'e1','e2')`),false);
+  assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r'},5),'e1','e2')`),true);
+  run(`var exposed=move(position({d1:'K',a8:'k',e8:'r',h1:'R'},5),'d1','e1')`);
+  assert.equal(run('kingAttacked(exposed)'),true);
+  assert.equal(run(`!!find(exposed,'h1','h2')`),false);
+  assert.equal(run(`!!find(exposed,'e1','f1')`),true);
+  assert.equal(run(`kingAttacked(move(exposed,'e1','f1'),1)`),false);
+  // An exposed king cannot remain in check with no escape on the second move.
+  assert.equal(run(`!!find(position({a1:'K',h8:'k',a8:'r',b8:'r',h2:'P'},5),'h2','h3')`),false);
+  // Same restriction applies to exposing a king with a non-king move.
+  assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r',e2:'R'},0),'e2','f2')`),false);
+  assert.equal(run(`!!find(position({e1:'K',a8:'k',e8:'r',e2:'R'},5),'e2','f2')`),true);
+});
+test('checkmate and stalemate use remaining plies; safe king capture still wins',()=>{
+  assert.match(run(`status(position({a1:'K',c2:'k',b2:'q'},0)).text`),/Black wins — checkmate/);
+  assert.match(run(`status(position({a1:'K',c2:'k',b3:'q'},0)).text`),/stalemate/);
+  assert.equal(run(`status(position({a1:'K',c2:'k',b3:'q'},5)).done`),false); // temporary exposure allows escape
+  assert.equal(run(`status(position({a1:'K',c2:'k',b2:'q'},0)).winner`),-1);
+  assert.match(run(`status(move(position({a1:'K',h8:'k',h7:'Q'},6),'h7','h8')).text`),/king captured/);
+  assert.equal(run(`!!find(position({a1:'K',h8:'k',h7:'Q',a8:'r'},6),'h7','h8')`),false);
+});
+test('draw at an exposed intermediate position is deferred until king is safe',()=>{
+  const expr=`move({...position({d1:'K',a8:'k',e8:'r'},5),half:99},'d1','e1')`;
+  assert.equal(run(`status(${expr}).done`),false);
+  assert.match(run(`status(move(${expr},'e1','f1')).text`),/50-move rule/);
+});
+test('search and calibration score checkmate as a win, and reject unsafe king captures',()=>{
+  assert.equal(run(`searchVariant(position({a1:'K',c2:'k',b2:'q'}),1,'',true)`),null);
+  assert.ok(run(`(()=>{const s=position({a1:'K',h8:'k',h7:'Q',a8:'r'},6),m=searchVariant(s,1,'',true).move;return safeAfter(s,m)})()`));
+});
+test('castling is still restricted during the first ply of a double turn',()=>{
+  for(const file of ['e','f','g'])assert.equal(run(`!!find(position({e1:'K',h1:'R',a8:'k',${file}8:'r'},5,1),'e1','g1')`),false);
+  assert.equal(run(`find(position({e1:'K',h1:'R',a8:'k'},5,1),'e1','g1')[3]`),'castle');
+});
+test('en passant exposing the king is illegal on a final move and excluded from repetition identity',()=>{
+  run(`var epPosition={...position({e1:'K',a8:'k',e8:'r',e5:'P',d5:'p'},0),ep:idx('d6')}`);
+  assert.equal(run(`!!find(epPosition,'e5','d6')`),false);
+  assert.equal(run(`repetitionKey(epPosition)===repetitionKey({...epPosition,ep:-1})`),true);
+  assert.equal(run(`!!find({...epPosition,n:5},'e5','d6')`),true);
+});
+test('self-play scores terminal checkmate as a win for the correct side',()=>{
+  runInContext(js.slice(js.indexOf('function seeded('),js.indexOf('// Published ratings only.')),ctx);
+  assert.equal(run(`benchmarkGame(position({a1:'K',c2:'k',b2:'q'}),1,1,-1,7).score`),1);
+  assert.equal(run(`benchmarkGame(position({a1:'K',c2:'k',b2:'q'}),1,1,1,7).score`),0);
 });

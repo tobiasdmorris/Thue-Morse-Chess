@@ -15,18 +15,21 @@ test('private room, synchronized Thue–Morse turns, auth, refresh, resignation 
  assert.equal((await call(path+'/join',outsider,{}))[0],409);assert.equal((await call(path,outsider))[0],403);
  assert.equal((await call(path+'/move',b,{ply:0,move:move('e7','e5')}))[0],403);
  assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e5')}))[0],400);
- const sequence=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'a2','a3'],[b,'h4','e1']];
- // Black's queen cannot capture e1 through f2; verify server rejection.
- for(let n=0;n<4;n++){const [who,a,z]=sequence[n];const [c,s]=await call(path+'/move',who,{ply:n,move:move(a,z)});assert.equal(c,200);assert.equal(s.moves.length,n+1);}
- assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','e1')}))[0],400);
- assert.equal((await call(path+'/move',b,{ply:3,move:move('h4','f2')}))[0],409);
- assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','f2')}))[0],200);
- const [,reconnected]=await call(path+'/join',w,{});assert.equal(reconnected.moves.length,5);assert.equal(reconnected.color,1);
- // At plies 5 and 6 White moves twice; neither move responds to the queen.
- assert.equal((await call(path+'/move',w,{ply:5,move:move('a3','a4')}))[0],200);
- assert.equal((await call(path+'/move',w,{ply:6,move:move('a4','a5')}))[0],200);
- assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],200);
- assert.equal((await call(path+'/move',w,{ply:8,move:move('a5','a6')}))[0],409);
+ const sequence=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'a2','a3'],[b,'b8','c6'],[w,'a3','a4'],[w,'a4','a5'],[b,'h4','f2'],[b,'f2','e1']];
+ // Black cannot capture e1 through f2; the two-ply capture is valid later.
+ for(let n=0;n<sequence.length;n++){
+   const [who,a,z]=sequence[n];
+   if(n===4){assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','e1')}))[0],400);assert.equal((await call(path+'/move',b,{ply:3,move:move('h4','f2')}))[0],409);}
+   const [c,s]=await call(path+'/move',who,{ply:n,move:move(a,z)});assert.equal(c,200);assert.equal(s.moves.length,n+1);
+ }
+ const [,reconnected]=await call(path+'/join',w,{});assert.equal(reconnected.moves.length,9);assert.equal(reconnected.color,1);
+ assert.equal((await call(path+'/move',w,{ply:9,move:move('a5','a6')}))[0],409);
+ // A check at the start of a double turn can be ignored temporarily, not at its end.
+ const w2=token(),b2=token(),[,room2]=await call('',w2,{color:1}),path2='/'+room2.id;await call(path2+'/join',b2,{});
+ const checkSeq=[[w2,'e2','e4'],[b2,'e7','e5'],[b2,'d8','h4'],[w2,'a2','a3'],[b2,'h4','f2'],[w2,'a3','a4']];
+ for(let n=0;n<checkSeq.length;n++){const [who,a,z]=checkSeq[n];assert.equal((await call(path2+'/move',who,{ply:n,move:move(a,z)}))[0],200);}
+ assert.equal((await call(path2+'/move',w2,{ply:6,move:move('a4','a5')}))[0],400);
+ assert.equal((await call(path2+'/move',w2,{ply:6,move:move('e1','f2')}))[0],200);
  const [,other]=await call('',w,{color:1});assert.equal(other.id,created.id); // create retry
  const [,fresh]=await call('',token(),{color:-1});const newPath='/'+fresh.id;
  await call(newPath+'/join',outsider,{});const [,resigned]=await call(newPath+'/resign',outsider,{});assert.equal(resigned.result.winner,-1);

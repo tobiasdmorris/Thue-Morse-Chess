@@ -53,6 +53,6 @@ test('setup displays disclaimer only for computer and provides exact target opti
     assert.equal(get('eloDisclaimer').hidden,mode!=='rated');
     assert.equal(get('strengthField').hidden,mode!=='rated');
   }
-  const options=html.match(/<select id="strength">(.*?)<\/select>/s)[1];
-  assert.equal(options,''); // Options are populated after loading published ratings.
+  assert.match(html, /<input type="range" id="strength"[^>]*step="1"/);
+  assert.match(html, /<output id="strengthValue"/);
 });
