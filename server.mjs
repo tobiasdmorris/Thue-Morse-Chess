@@ -1,0 +1,97 @@
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { createContext, runInContext } from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const directory = dirname(fileURLToPath(import.meta.url));
+const html = readFileSync(join(directory, 'index.html'), 'utf8');
+const rules = createContext({});
+runInContext(html.split('// RULES BEGIN')[1].split('// RULES END')[0] + '\nthis.engine={start,legal,apply,status};', rules);
+const { start, legal, apply, status } = rules.engine;
+const rooms = new Map();
+const lifetime = 24 * 60 * 60 * 1000;
+const secret = () => randomBytes(16).toString('hex');
+const error = (code, message) => Object.assign(new Error(message), {code});
+function send(res, code, data) {
+  res.writeHead(code, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+  res.end(JSON.stringify(data));
+}
+async function body(req) {
+  if (!req.headers['content-type']?.startsWith('application/json')) throw error(415, 'JSON required.');
+  let raw = '';
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 2048) throw error(413, 'Request too large.');
+  }
+  try { return JSON.parse(raw); } catch { throw error(400, 'Invalid JSON.'); }
+}
+function identity(req) {
+  const token = req.headers.authorization?.match(/^Bearer ([a-f0-9]{32})$/)?.[1];
+  if (!token) throw error(401, 'Missing player credential.');
+  return token;
+}
+function cleanRooms() {
+  for (const [id, room] of rooms) if (Date.now() - room.updated > lifetime) rooms.delete(id);
+}
+function snapshot(room, player) {
+  const now = Date.now();
+  player.seen = now;
+  room.updated = now;
+  const opponent = room.players.find(p => p !== player);
+  return {id:room.id, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result};
+}
+export function createApp() {
+  return createServer(async (req,res) => {
+    try {
+      const path = new URL(req.url,'http://localhost').pathname;
+      if (req.method==='GET' && (path==='/' || path==='/index.html')) {
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(html);return;
+      }
+      if (req.method==='GET' && path==='/ratings.json') {
+        try {const json=readFileSync(join(directory,'ratings.json'));res.writeHead(200,{'Content-Type':'application/json'});res.end(json);}catch{send(res,404,{error:'No published calibration.'});}return;
+      }
+      if (path==='/api/rooms' && req.method==='POST') {
+        const token=identity(req), data=await body(req);
+        if (!data || ![1,-1,'random'].includes(data.color)) throw error(400,'Invalid colour.');
+        cleanRooms();
+        // Retry after a lost response returns the original room.
+        const existing=[...rooms.values()].find(r=>r.players[0].token===token);
+        if(existing){send(res,200,snapshot(existing,existing.players[0]));return;}
+        if(rooms.size>=1000)throw error(503,'Room capacity reached.');
+        const player={token,color:data.color==='random'?(randomBytes(1)[0]%2?1:-1):data.color,seen:Date.now()};
+        const room={id:secret(),players:[player],moves:[],position:start(),result:null,updated:Date.now()};
+        rooms.set(room.id,room);send(res,201,snapshot(room,player));return;
+      }
+      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|move|resign))?$/);
+      if(!match)throw error(404,'Not found.');
+      cleanRooms();
+      const room=rooms.get(match[1]);if(!room)throw error(404,'Room expired or does not exist.');
+      const token=identity(req), action=match[2];
+      if(action==='join' && req.method==='POST') {
+        let player=room.players.find(p=>p.token===token);
+        if(!player){if(room.players.length===2)throw error(409,'This room already has two players.');player={token,color:-room.players[0].color,seen:Date.now()};room.players.push(player);}
+        send(res,200,snapshot(room,player));return;
+      }
+      const player=room.players.find(p=>p.token===token);if(!player)throw error(403,'Not a player in this room.');
+      if(!action && req.method==='GET'){send(res,200,snapshot(room,player));return;}
+      if(req.method!=='POST'||!['move','resign'].includes(action))throw error(405,'Method not allowed.');
+      const data=await body(req);
+      if(room.players.length!==2)throw error(409,'Waiting for the second player.');
+      if(room.result || status(room.position).done)throw error(409,'Game finished.');
+      if(action==='resign') {room.result={winner:-player.color,reason:'resignation'};send(res,200,snapshot(room,player));return;}
+      if(!data || data.ply!==room.position.n)throw error(409,'Position changed. Refresh and retry.');
+      if(room.position.t!==player.color)throw error(403,'It is not your turn.');
+      if(!Array.isArray(data.move)||data.move.length!==4)throw error(400,'Invalid move.');
+      const move=legal(room.position).find(m=>m.every((v,i)=>v===data.move[i]));
+      if(!move)throw error(400,'Illegal move.');
+      room.position=apply(room.position,move);room.moves.push(move);
+      send(res,200,snapshot(room,player));
+    }catch(e){if(!res.headersSent)send(res,e.code && Number.isInteger(e.code)?e.code:500,{error:e.code && Number.isInteger(e.code)?e.message:'Server error.'});else res.end();}
+  });
+}
+if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]) {
+  const port=Number(process.env.PORT||3000);
+  createApp().listen(port,'0.0.0.0',()=>console.log(`Thue–Morse Chess listening on port ${port}`));
+}

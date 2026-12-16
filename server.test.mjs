@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from './server.mjs';
+import { randomBytes } from 'node:crypto';
+const token=()=>randomBytes(16).toString('hex');
+const ix=s=>(8-Number(s[1]))*16+'abcdefgh'.indexOf(s[0]);
+const move=(a,b)=>[ix(a),ix(b),'',''];
+test('private room, synchronized Thue–Morse turns, auth, refresh, resignation and capture',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token(),outsider=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [code,created]=await call('',w,{color:1});assert.equal(code,201);const path='/'+created.id;assert.equal(created.color,1);assert.equal(created.joined,false);
+ assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e4')}))[0],409);
+ const [joined,guest]=await call(path+'/join',b,{});assert.equal(joined,200);assert.equal(guest.color,-1);
+ assert.equal((await call(path+'/join',outsider,{}))[0],409);assert.equal((await call(path,outsider))[0],403);
+ assert.equal((await call(path+'/move',b,{ply:0,move:move('e7','e5')}))[0],403);
+ assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e5')}))[0],400);
+ const sequence=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'a2','a3'],[b,'h4','e1']];
+ // Black's queen cannot capture e1 through f2; verify server rejection.
+ for(let n=0;n<4;n++){const [who,a,z]=sequence[n];const [c,s]=await call(path+'/move',who,{ply:n,move:move(a,z)});assert.equal(c,200);assert.equal(s.moves.length,n+1);}
+ assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','e1')}))[0],400);
+ assert.equal((await call(path+'/move',b,{ply:3,move:move('h4','f2')}))[0],409);
+ assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','f2')}))[0],200);
+ const [,reconnected]=await call(path+'/join',w,{});assert.equal(reconnected.moves.length,5);assert.equal(reconnected.color,1);
+ // At plies 5 and 6 White moves twice; neither move responds to the queen.
+ assert.equal((await call(path+'/move',w,{ply:5,move:move('a3','a4')}))[0],200);
+ assert.equal((await call(path+'/move',w,{ply:6,move:move('a4','a5')}))[0],200);
+ assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],200);
+ assert.equal((await call(path+'/move',w,{ply:8,move:move('a5','a6')}))[0],409);
+ const [,other]=await call('',w,{color:1});assert.equal(other.id,created.id); // create retry
+ const [,fresh]=await call('',token(),{color:-1});const newPath='/'+fresh.id;
+ await call(newPath+'/join',outsider,{});const [,resigned]=await call(newPath+'/resign',outsider,{});assert.equal(resigned.result.winner,-1);
+ assert.equal((await call(newPath+'/move',outsider,{ply:0,move:move('e2','e4')}))[0],409);
+});

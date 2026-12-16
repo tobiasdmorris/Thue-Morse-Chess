@@ -1,12 +1,37 @@
-# Thue–Morse Chess — static site
+# Thue–Morse Chess — online multiplayer
 
-Open `index.html` directly for local play. For an online site, upload `index.html`, `.nojekyll`, and (if generated) `ratings.json` to a static web host. No backend or build step is required. The site supports local two-player play and a computer opponent; it does not implement network multiplayer.
+All previous game modes and Elo calibration remain available. The new online mode uses a dependency-free Node.js server, which validates moves against the same game rules as the browser. No accounts or database are required for casual play.
 
-## Publish using GitHub Pages
+## Run locally (Node.js 20 or newer)
 
-1. Create a public GitHub repository and upload the files in this directory to its root.
-2. Open Settings > Pages. Under Build and deployment, select Deploy from a branch, `main`, and `/ (root)`, then Save.
-3. Use the published URL shown in Pages. To provide shared ratings, upload `ratings.json` after running the benchmark below.
+Extract the ZIP and open PowerShell in the extracted directory:
+
+```powershell
+npm start
+```
+
+Open http://localhost:3000 in a browser. No npm install is required for local execution. To test locally, open the invitation in a separate browser or private window. The default port is 3000; the server respects the PORT environment variable.
+
+## Publish for friends over the internet
+
+GitHub Pages alone cannot run the multiplayer server. Use a Node.js web service instead. For example, on Render:
+
+1. Upload the contents of this directory to the root of a GitHub repository.
+2. In the Render dashboard, create a new Web Service and connect the repository (or create a Blueprint from the included render.yaml).
+3. Select Node as the runtime, `npm install` as the build command, `npm start` as the start command and the free instance type, if available.
+4. Deploy and open the provided HTTPS URL. Render supplies the PORT variable automatically.
+
+See https://render.com/docs/web-services and https://render.com/docs/blueprint-spec. Use a single server instance: rooms are stored in its memory. The service may sleep or restart on free hosting; existing rooms will then be lost. The site is not deployed by this package.
+
+## Create or join a game
+
+Choose **Play a friend online**, select White, Black or Random, and click **Create private game**. Copy the invitation link and send it to your friend. They open the link and select **Join game**. The first guest to join receives the opposite colour. Moves synchronize automatically (polling approximately once per second). The board is oriented to each player. Undo and redo are disabled online; either player may resign. A player can reconnect on refreshing or reopening the invitation in the same tab while its session credential is retained. Room links are unlisted, not account-authenticated: anyone with the invitation can claim the vacant seat. Share only with the intended friend. Player credentials are separate from the invitation and stored in sessionStorage. Use HTTPS for internet play.
+
+Rooms expire after 24 hours without requests, and are lost if the server restarts. There is no persistent game archive, chat, clock, ranked multiplayer or matchmaking. The server caps room count at 1000. This is intended for casual private games rather than a large public service. If you only need offline play, open index.html directly; online rooms require the server.
+
+## Tests
+
+`npm test` runs the server API integration test, covering room creation, guest authentication, turn order, stale moves, illegal moves, reconnecting, king capture and resignation. Browser end-to-end navigation was blocked in the development environment.
 
 ## Calibrate
 
