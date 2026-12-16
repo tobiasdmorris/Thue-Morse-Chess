@@ -608,7 +608,7 @@ test('Google verification HTML remains available at its exact filename',async t=
 
 test('illustrated rules and strategy use labelled, correctly oriented 64-square boards without scripts',async()=>{
  const {readFileSync}=await import('node:fs');
- for(const [page,required] of [['rules',['First move: Ke1','Second move: Kf1','King capture','Checkmate (White has a single turn)','Checkmate (White has a double turn)','First move: Kb2','Second move: Kc3','Legal castling','Illegal castling','Before Black’s double turn','Two en passant options','Stalemate (single turn)','First move: Ka2','Second move: Ka3','Black wins on the next double turn']],['strategy',['Before Black’s double turn','2. Nb5 or Nd5','3. Nxc7, Nxe8#','3. Nxf6, Nxe8#','Defence: 1… Nf6, c6','All knight capture origins around e4','First move: Rxe7','Second move: Rxe8#','First move: Ke5','Second move: Kxe6#']]]){
+ for(const [page,required] of [['rules',['First move: Ke1','Second move: Kf1','King capture','Checkmate (White has a single turn)','Checkmate (White has a double turn)','First move: Kb2','Second move: Kc3','Legal castling','Illegal castling','Before Black’s double turn','Two en passant options','Stalemate (single turn)','First move: Ka2','Second move: Ka3','Black wins on the next double turn']],['strategy',['Before Black’s double turn','2. Nb5','3. Nxc7, Nxe8#','Defence: 1… Nf6, c6','All knight capture origins around e4','All knight capture origins around e8','First move: Rxe7','Second move: Rxe8#','Bc1, Rxa8#','Rook: Rg4, Rxg8#','Bishop: Be3, Bxh6#','Queen: multiple capture routes','First move: Ke5','Second move: Kxe6#']]]){
    const html=readFileSync(new URL(`./pages/${page}.html`,import.meta.url),'utf8');
    const boards=[...html.matchAll(/<svg class="chess-diagram"[^>]*>([\s\S]*?)<\/svg>/g)];
    const titles=boards.map(([,body])=>body.match(/<title id="[^"]+">([^<]+)<\/title>/)?.[1]);
@@ -648,12 +648,13 @@ test('illustrations contain the correct pieces, legal move sequences and termina
      const attr=name=>attributes.match(new RegExp(`data-${name}="([^"]*)"`))?.[1];
      const title=body.match(/<title id="[^"]+">([^<]+)<\/title>/)[1];
      const pieces=Object.fromEntries([...body.matchAll(/<image x="(\d+)" y="(\d+)" width="48" height="48" href="\/pieces\/cburnett\/([wb])([KQBNRP])\.svg"\/>/g)].map(m=>[files[(Number(m[1])-24)/48]+(8-(Number(m[2])-12)/48),m[3]==='w'?m[4]:m[4].toLowerCase()]));
-     if(title==='All knight capture origins around e4'){
-       assert.deepEqual(pieces,{e4:'k'});
-       const red=marked(body,'#b53a3a'),blue=marked(body,'#2f6fcc');assert.equal(red.size,8);assert.equal(blue.size,26);
+     if(title.startsWith('All knight capture origins around ')){
+       const king=title.slice(-2);assert.deepEqual(pieces,{[king]:'k'});
+       const red=marked(body,'#b53a3a'),blue=marked(body,'#4285d4');assert.equal(red.size,king==='e4'?8:4);assert.equal(blue.size,king==='e4'?26:16);
        for(const f of files)for(let rank=1;rank<=8;rank++){
-         const q=f+rank;if(q==='e4'||q==='a1')continue;
-         const s=setup({a1:'K',e4:'k',[q]:'N'},5),moves=legal(s);
+         const q=f+rank;if(q===king)continue;
+         const whiteKing=q==='a1'?'h1':'a1';
+         const s=setup({[whiteKing]:'K',[king]:'k',[q]:'N'},5),moves=legal(s);
          const direct=moves.some(m=>s.b[m[1]]==='k');
          const two=moves.some(m=>{const next=apply(s,m);return !status(next).done&&legal(next).some(reply=>next.b[reply[1]]==='k');});
          assert.equal(red.has(q),direct,q);assert.equal(blue.has(q),two&&!direct,q);
@@ -666,7 +667,7 @@ test('illustrations contain the correct pieces, legal move sequences and termina
      if(title==='Two en passant options'){for(const u of ['e5d6','e5f6'])assert.ok(legal(s).some(m=>uci(m)===u&&m[3]==='ep'));}
      if(title==='Illegal castling')assert.ok(!legal(s).some(m=>uci(m)==='e1g1'));
      if(title==='Defence: 1… Nf6, c6'){play(play(s,'c3b5'),'c6b5');play(play(s,'c3d5'),'c6d5');}
-     if(title==='2. Nb5 or Nd5'){
+     if(title==='2. Nb5'){
        const nb=play(s,'c3b5'),nd=play(s,'c3d5');
        assert.ok(legal(nb).length>0);
        assert.ok(legal(nb).every(m=>canCaptureKing(apply(nb,m,false))));
@@ -679,6 +680,7 @@ test('illustrations contain the correct pieces, legal move sequences and termina
        assert.ok(legal(s).length>0);
        for(const m of legal(s)){const mid=apply(s,m,false);assert.ok(legal(mid).length>0);for(const reply of legal(mid)){const end=apply(mid,reply,false);assert.equal(end.t,-1);assert.ok(canCaptureKing(end));}}
      }
+     for(const line of (attr('alternatives')||'').split(';').filter(Boolean)){const end=line.split(' ').reduce(play,s);assert.equal(status(end).winner,1,title);assert.equal(status(end).done,true,title);}
      const final=attr('line').split(' ').filter(Boolean).reduce(play,s);
      if(page==='rules'&&title==='Before Black’s double turn')assert.deepEqual(final.ep.map(i=>files[i&7]+(8-(i>>4))).sort(),['d6','f6']);
      if(attr('result')!==undefined){assert.equal(status(final).done,true,title);assert.equal(status(final).winner,Number(attr('result')),title);}
