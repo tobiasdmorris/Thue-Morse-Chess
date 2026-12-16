@@ -548,3 +548,21 @@ test('settings has no board-size slider but the resize handle retains persisted 
  assert.match(html,/handle.addEventListener\('dblclick'/);
  assert.match(html,/handle.addEventListener\('keydown'/);
 });
+
+test('homepage serves descriptive search metadata and visible game description without JavaScript',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const response=await fetch(`http://127.0.0.1:${server.address().port}/`);
+ assert.equal(response.status,200);
+ assert.match(response.headers.get('content-type'),/text\/html/);
+ const html=await response.text();
+ assert.match(html,/<title>Thue-Morse Chess – Play Online &amp; Analysis Board<\/title>/);
+ assert.match(html,/<meta name="description" content="Play Thue-Morse chess online[^"\n]+">/);
+ assert.match(html,/<meta name="robots" content="index, follow">/);
+ assert.match(html,/<meta property="og:title"/);
+ assert.match(html,/<meta name="twitter:description"/);
+ const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(data['@type'],'WebApplication');assert.equal(data.isAccessibleForFree,true);assert.equal(data.offers.price,0);
+ const description=html.match(/<p class="setup-description">([^<]+)<\/p>/);
+ assert.ok(description);assert.match(description[1],/single or double turns/);assert.match(description[1],/20 difficulty levels/);
+ assert.ok(description.index>html.indexOf('id="setup"')&&description.index<html.indexOf('class="mode-tabs"'));
+});
