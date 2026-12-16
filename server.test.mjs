@@ -190,3 +190,47 @@ test('right mouse chord cancels a held piece without a move or annotation', asyn
  assert.equal(drag,null);assert.equal(commits,1);assert.equal(selected,-1);
  `,{assert});
 });
+
+test('analysis history replay preserves original moves and branches only on divergence',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const analysis=html.split('// ANALYSIS MODE START')[1].split('let originalAnalysis=')[0];
+ runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+analysis+`
+ const moves=['b1c3','g8f6','a7a5','c3b5'];
+ const original=replayAnalysisMoves(moves);
+ assert.equal(historyMoves(original).join(' '),moves.join(' '));
+ const same=extendAnalysisLine(original,1,['g8f6']);
+ assert.equal(same.at,2);assert.equal(same.line.length,5);
+ const variation=extendAnalysisLine(original,1,['d7d5','c7c6']);
+ assert.equal(variation.at,3);assert.equal(historyMoves(variation.line).join(' '),'b1c3 d7d5 c7c6');
+ assert.equal(historyMoves(original).join(' '),moves.join(' '));assert.equal(original.length,5);
+ assert.equal(variation.line.at(-1).t,1);
+ assert.throws(()=>extendAnalysisLine(original,1,['e2e4']),/Illegal analysis continuation/);
+ assert.throws(()=>replayAnalysisMoves(['b1c3','e2e4']),/Illegal move at ply 2/);
+ assert.throws(()=>replayAnalysisMoves(['pass']),/Invalid move at ply 1/);
+ assert.equal(historyMoves(replayAnalysisMoves(historyMoves(variation.line))).join(' '),historyMoves(variation.line).join(' '));
+ `,{assert});
+});
+
+test('analysis transport reports White-relative score, legal PV without virtual passes, and full recommended turn',async()=>{
+ const {parseAnalysis,replay,analyzePosition}=await import('./public-engine/transport.mjs');
+ const {state}=replay(['b1c3']);
+ const output=[
+  'info depth 5 multipv 1 score cp 150 nodes 2345 pv d7d5 pass c7c6',
+  'info depth 6 multipv 1 score cp 999 lowerbound nodes 3000 pv d7d5 pass c7c6',
+  'info string bestturn g8f6 a7a6','bestmove g8f6'
+ ].join('\n');
+ const data=parseAnalysis(output,state);
+ assert.deepEqual(data,{moves:['g8f6','a7a6'],pv:['d7d5','c7c6'],score:{type:'cp',value:-150},depth:5,nodes:2345});
+ const mate=parseAnalysis(output.replace('cp 150','mate -2'),state);
+ assert.deepEqual(mate.score,{type:'mate',value:2});
+ const truncated=parseAnalysis(output.replace('d7d5 pass c7c6','d7d5 c7c6'),state);
+ assert.deepEqual(truncated.pv,['d7d5']);
+ const fallback=parseAnalysis('info string bestturn g8f6 a7a6\nbestmove g8f6',state);
+ assert.equal(fallback.score,null);assert.deepEqual(fallback.moves,data.moves);
+ const engine={runSearch(...args){assert.deepEqual(args,['','b1c3',131072,20,20,false]);return output;}};
+ assert.deepEqual(analyzePosition(engine,['b1c3'],131072),data);
+ assert.throws(()=>analyzePosition(engine,['b1c3'],1),/Invalid analysis budget/);
+ assert.throws(()=>parseAnalysis('info string bestturn g8f6\nbestmove g8f6',state));
+});

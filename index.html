@@ -67,8 +67,22 @@ main{max-width:max(1050px,calc(var(--board-size) + 450px))}
 .board-annotations rect{fill:#d64b40;opacity:.48}
 .board-annotations polygon{fill:#d78227;opacity:.82;stroke-linejoin:round}
 .board-annotations .annotation-preview{opacity:.48}
-</style></head><body><main><header class="app-header"><h1><button id="homeButton" type="button" aria-label="Return to new game" title="New game"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36"></button>Thue–Morse Chess</h1><button id="openSettings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.8a8 8 0 0 1 1.6.9L19 4.8l2 3.5-2.1 1.9a8 8 0 0 1 0 1.8l2.1 1.9-2 3.5-2.8-.9a8 8 0 0 1-1.6.9L14 20h-4l-.6-2.8a8 8 0 0 1-1.6-.9l-2.8.9-2-3.5L5.1 12a8 8 0 0 1 0-1.8L3 8.3l2-3.5 2.8.9a8 8 0 0 1 1.6-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField"><span class="strength-heading"><span id="strengthLabel">Computer strength</span><output id="strengthValue" for="strength">—</output></span><input type="range" id="strength" min="0" max="0" step="1" value="0" aria-labelledby="strengthLabel" aria-valuetext="Unavailable" disabled><span class="strength-endpoints" aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div><div class="setup-notice"><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Approximate Elo estimates from native skill settings, anchored at 2800; not measured Thue–Morse ratings.</p><p id="engineSpeedWarning" class="muted" hidden>Computer moves may take longer on slower devices, at any level.</p></div><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div class="board-area"><div class="material-rail" role="group" aria-label="Captured pieces and material advantage"><span id="materialTop" class="material-count"></span><span id="materialBottom" class="material-count"></span></div><div id="boardFrame" class="board-frame" data-coordinates="inside"><div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div><div id="board" class="board" aria-label="Chessboard"><div id="promotion" class="promotion-overlay" hidden><div class="promotion-shade" aria-hidden="true"></div><div id="choices" class="promotion-choices" role="dialog" aria-label="Choose promotion piece"></div></div></div><div id="outsideFiles" class="outside-files" aria-hidden="true"></div><button id="boardResize" type="button" title="Drag to resize board; double-click to reset" aria-label="Resize board. Use arrow keys to adjust size, Home to reset."><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 14 14 3M8 15 15 8M13 15 15 13"/></svg></button></div></div><nav class="history-nav" aria-label="Position history"><button id="historyFirst" title="Starting position (Up arrow)" aria-label="Starting position" aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)" aria-label="Previous position" aria-keyshortcuts="ArrowLeft">‹</button><span id="historyPosition" class="history-position" aria-live="polite"></span><button id="historyNext" title="Next position (Right arrow)" aria-label="Next position" aria-keyshortcuts="ArrowRight">›</button><button id="historyLive" title="Latest position (Down arrow)" aria-label="Latest position" aria-keyshortcuts="ArrowDown">›|</button></nav><p id="reviewStatus" class="review-status muted" hidden></p><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip" title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="drawStatus" aria-live="polite" hidden></p><div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button id="declineDraw">Decline draw</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="engineCredits" class="muted" hidden>Computer engine: experimental Fairy-Stockfish multimove branch, GPLv3 or later. <a href="/engine/source.tar.gz">Engine source code</a>.</p><p id="help" class="muted" aria-live="polite"></p></section><aside><h2>Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, with king safety enforced at the end of each complete turn unless the opposing king is captured. During the first move of a double turn the king may be temporarily exposed, provided a legal continuation ends safely or captures the opposing king. King capture wins immediately even if the capturing player’s king is attacked. Checkmate also wins. Castling is forbidden while the king is attacked, through an attacked square, or onto an attacked square. Normal castling rights and empty-square requirements remain.</p><p>En passant is available throughout the opponent’s next complete turn; multiple eligible pawns may coexist. A player with no legal move loses if in check, otherwise draws. The game automatically draws on the third occurrence of the same position (including side to move, one or two moves remaining in its turn, castling rights and available en passant), or after 100 consecutive plies without a pawn move or capture. There is no insufficient-material draw.</p></details></aside></div></main>
-<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-heading"><h2 id="settingsTitle">Settings</h2><button id="closeSettings" aria-label="Close settings">Close</button></div><div class="settings-fields"><label>Piece style<select id="pieceStyle"><option value="cburnett">CBurnett</option><option value="merida">Merida</option><option value="staunty">Staunty</option><option value="maestro">Maestro</option><option value="chessnut">Chessnut</option><option value="cardinal">Cardinal</option><option value="gioco">Gioco</option><option value="tatiana">Tatiana</option><option value="spatial">Spatial</option><option value="fantasy">Fantasy</option><option value="celtic">Celtic</option><option value="rhosgfx">RhosGFX</option></select></label><label>Board colour<select id="boardTheme"><option value="brown">Brown</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="sand">Sand</option><option value="purple">Purple</option><option value="olive">Olive</option><option value="rose">Rose</option></select></label><div id="settingsPreview" class="settings-preview" aria-label="Piece and board preview"></div><label>Board coordinates<select id="coordinateStyle"><option value="inside">Inside the board</option><option value="outside">Outside the board</option><option value="off">Off</option></select></label><label><span class="board-size-heading"><span>Board size</span><output id="boardSizeValue" for="boardSize">600 px</output></span><input type="range" id="boardSize" min="280" max="1100" step="1" value="600"></label><label>Move notation<select id="notationStyle"><option value="algebraic">Algebraic (Nf3)</option><option value="figurine">Figurine (♘f3)</option></select></label><label>Sound effects<select id="soundEffects"><option value="on">On</option><option value="off">Off</option></select></label><label>Move input<select id="moveInput"><option value="both">Drag and click</option><option value="drag">Drag-to-move only</option><option value="click">Click-to-move only</option></select></label></div><p id="settingsCredits" class="settings-credits"></p><p id="pieceLoadNotice" class="muted" hidden>Some artwork could not load. Built-in vector pieces are shown instead.</p><div class="actions"><button id="resetSettings">Restore defaults</button></div><p class="muted">Settings are saved on this browser.</p></dialog><dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle" aria-describedby="resultReason"><h2 id="resultTitle">Game over</h2><p id="resultReason"></p><div class="actions"><button id="resultReview" autofocus>Review board</button><button id="resultNewGame">New game</button></div></dialog><script>
+/* Analysis uses the same board, history and variant rules as normal play. */
+#analysisPanel{border:1px solid #8886;border-radius:8px;padding:12px;margin:0 0 14px;min-width:0}
+#analysisPanel[hidden]{display:none}
+.analysis-heading,.analysis-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.analysis-heading h2{margin:0}.analysis-heading label,.analysis-controls label{font-size:.85rem;display:flex;align-items:center;gap:6px}
+.analysis-controls{margin-top:10px}.analysis-controls select{max-width:100%;font-size:.85rem}
+#analysisEvaluation{font-size:1.25rem;font-weight:650;font-variant-numeric:tabular-nums;margin:10px 0 5px}
+.eval-track{height:10px;background:#353535;border:1px solid #8888;border-radius:5px;overflow:hidden;display:flex}
+#evalWhite{height:100%;width:50%;background:#f6f4eb;transition:width .18s}
+#analysisDetails,#analysisNote,#analysisPV,#analysisBestText{font-size:.82rem;overflow-wrap:anywhere}
+#analysisBest{width:100%;text-align:left;margin:5px 0}#analysisBest:disabled{cursor:default}
+#analysisPV{line-height:1.65;margin:5px 0}#analysisPV button{font:inherit;padding:2px 5px;margin:2px;min-width:0}
+#analysisImport{width:100%;min-height:70px;resize:vertical;background:Canvas;color:CanvasText;border:1px solid #8888;border-radius:5px;font:inherit;font-size:.85rem;padding:8px}
+#analysisMessage{font-size:.82rem}#analysisPanel .actions{margin:8px 0}#analysisTools{margin-top:10px}
+</style></head><body><main><header class="app-header"><h1><button id="homeButton" type="button" aria-label="Return to new game" title="New game"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36"></button>Thue–Morse Chess</h1><button id="openSettings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.8a8 8 0 0 1 1.6.9L19 4.8l2 3.5-2.1 1.9a8 8 0 0 1 0 1.8l2.1 1.9-2 3.5-2.8-.9a8 8 0 0 1-1.6.9L14 20h-4l-.6-2.8a8 8 0 0 1-1.6-.9l-2.8.9-2-3.5L5.1 12a8 8 0 0 1 0-1.8L3 8.3l2-3.5 2.8.9a8 8 0 0 1 1.6-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option><option value="analysis">Analysis board</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField"><span class="strength-heading"><span id="strengthLabel">Computer strength</span><output id="strengthValue" for="strength">—</output></span><input type="range" id="strength" min="0" max="0" step="1" value="0" aria-labelledby="strengthLabel" aria-valuetext="Unavailable" disabled><span class="strength-endpoints" aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div><div class="setup-notice"><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Approximate Elo estimates from native skill settings, anchored at 2800; not measured Thue–Morse ratings.</p><p id="engineSpeedWarning" class="muted" hidden>Computer moves may take longer on slower devices, at any level.</p></div><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div class="board-area"><div class="material-rail" role="group" aria-label="Captured pieces and material advantage"><span id="materialTop" class="material-count"></span><span id="materialBottom" class="material-count"></span></div><div id="boardFrame" class="board-frame" data-coordinates="inside"><div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div><div id="board" class="board" aria-label="Chessboard"><div id="promotion" class="promotion-overlay" hidden><div class="promotion-shade" aria-hidden="true"></div><div id="choices" class="promotion-choices" role="dialog" aria-label="Choose promotion piece"></div></div></div><div id="outsideFiles" class="outside-files" aria-hidden="true"></div><button id="boardResize" type="button" title="Drag to resize board; double-click to reset" aria-label="Resize board. Use arrow keys to adjust size, Home to reset."><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 14 14 3M8 15 15 8M13 15 15 13"/></svg></button></div></div><nav class="history-nav" aria-label="Position history"><button id="historyFirst" title="Starting position (Up arrow)" aria-label="Starting position" aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)" aria-label="Previous position" aria-keyshortcuts="ArrowLeft">‹</button><span id="historyPosition" class="history-position" aria-live="polite"></span><button id="historyNext" title="Next position (Right arrow)" aria-label="Next position" aria-keyshortcuts="ArrowRight">›</button><button id="historyLive" title="Latest position (Down arrow)" aria-label="Latest position" aria-keyshortcuts="ArrowDown">›|</button></nav><p id="reviewStatus" class="review-status muted" hidden></p><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip" title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="openAnalysis">Analysis board</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="drawStatus" aria-live="polite" hidden></p><div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button id="declineDraw">Decline draw</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="engineCredits" class="muted" hidden>Computer engine: experimental Fairy-Stockfish multimove branch, GPLv3 or later. <a href="/engine/source.tar.gz">Engine source code</a>.</p><p id="help" class="muted" aria-live="polite"></p></section><aside><section id="analysisPanel" hidden aria-label="Analysis engine"><div class="analysis-heading"><h2>Engine analysis</h2><label><input id="analysisEnabled" type="checkbox" checked> Engine</label></div><div class="analysis-controls"><label>Search <select id="analysisBudget"><option value="32768">Quick</option><option value="131072" selected>Normal</option><option value="1048576">Deep</option></select></label><button id="analysisRetry" type="button" hidden>Retry</button></div><p id="analysisEvaluation" aria-live="polite">—</p><div class="eval-track" aria-label="White and Black evaluation balance"><div id="evalWhite"></div></div><p id="analysisDetails" class="muted" aria-live="polite"></p><button id="analysisBest" type="button" disabled>Recommended turn: —</button><p id="analysisPV" aria-label="Principal variation"></p><p id="analysisNote" class="muted">Scores are from White’s perspective; depth and mate distance include internal passes. The engine’s recommended turn may differ from its search line after tactical verification.</p><div class="actions"><button id="analysisMainline">Original game</button><button id="analysisCopy">Copy analysis link</button></div><details id="analysisTools"><summary>Import / export moves</summary><p class="muted">Coordinate moves, e.g. e2e4 e7e5 d7d5. No internal passes.</p><textarea id="analysisImport" aria-label="Coordinate move history" placeholder="e2e4 e7e5 d7d5"></textarea><div class="actions"><button id="analysisLoad">Load game</button><button id="analysisExport">Copy moves</button></div></details><p id="analysisMessage" class="muted" aria-live="polite"></p></section><h2 id="historyTitle">Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, with king safety enforced at the end of each complete turn unless the opposing king is captured. During the first move of a double turn the king may be temporarily exposed, provided a legal continuation ends safely or captures the opposing king. King capture wins immediately even if the capturing player’s king is attacked. Checkmate also wins. Castling is forbidden while the king is attacked, through an attacked square, or onto an attacked square. Normal castling rights and empty-square requirements remain.</p><p>En passant is available throughout the opponent’s next complete turn; multiple eligible pawns may coexist. A player with no legal move loses if in check, otherwise draws. The game automatically draws on the third occurrence of the same position (including side to move, one or two moves remaining in its turn, castling rights and available en passant), or after 100 consecutive plies without a pawn move or capture. There is no insufficient-material draw.</p></details></aside></div></main>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-heading"><h2 id="settingsTitle">Settings</h2><button id="closeSettings" aria-label="Close settings">Close</button></div><div class="settings-fields"><label>Piece style<select id="pieceStyle"><option value="cburnett">CBurnett</option><option value="merida">Merida</option><option value="staunty">Staunty</option><option value="maestro">Maestro</option><option value="chessnut">Chessnut</option><option value="cardinal">Cardinal</option><option value="gioco">Gioco</option><option value="tatiana">Tatiana</option><option value="spatial">Spatial</option><option value="fantasy">Fantasy</option><option value="celtic">Celtic</option><option value="rhosgfx">RhosGFX</option></select></label><label>Board colour<select id="boardTheme"><option value="brown">Brown</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="sand">Sand</option><option value="purple">Purple</option><option value="olive">Olive</option><option value="rose">Rose</option></select></label><div id="settingsPreview" class="settings-preview" aria-label="Piece and board preview"></div><label>Board coordinates<select id="coordinateStyle"><option value="inside">Inside the board</option><option value="outside">Outside the board</option><option value="off">Off</option></select></label><label><span class="board-size-heading"><span>Board size</span><output id="boardSizeValue" for="boardSize">600 px</output></span><input type="range" id="boardSize" min="280" max="1100" step="1" value="600"></label><label>Move notation<select id="notationStyle"><option value="algebraic">Algebraic (Nf3)</option><option value="figurine">Figurine (♘f3)</option></select></label><label>Sound effects<select id="soundEffects"><option value="on">On</option><option value="off">Off</option></select></label><label>Move input<select id="moveInput"><option value="both">Drag and click</option><option value="drag">Drag-to-move only</option><option value="click">Click-to-move only</option></select></label></div><p id="settingsCredits" class="settings-credits"></p><p id="pieceLoadNotice" class="muted" hidden>Some artwork could not load. Built-in vector pieces are shown instead.</p><div class="actions"><button id="resetSettings">Restore defaults</button></div><p class="muted">Settings are saved on this browser.</p></dialog><dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle" aria-describedby="resultReason"><h2 id="resultTitle">Game over</h2><p id="resultReason"></p><div class="actions"><button id="resultReview" autofocus>Review board</button><button id="resultAnalysis">Analysis board</button><button id="resultNewGame">New game</button></div></dialog><script>
 // RULES BEGIN
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'\u265F\uFE0E','.':''};
 const dirs={n:[-33,-31,-18,-14,14,18,31,33],b:[-17,-15,15,17],r:[-16,-1,1,16],k:[-17,-16,-15,-1,1,15,16,17]};
@@ -478,10 +492,15 @@ function initSettings(){
 
 for(let j=0;j<64;j++){const i=(j>>3)*16+(j&7),el=document.createElement('button');el.type='button';el.dataset.square=i;el.addEventListener('click',event=>{if(allowsClick()||event.detail===0)choose(i);});$('board').append(el);squares.push([i,el]);}
 function resetSelection(){cancelDrag();selected=-1;pending=null;}
-function viewingHistory(){return reviewCursor!==null;}
+function viewingHistory(){return !analysisMode()&&reviewCursor!==null;}
 function displayedCursor(){return reviewCursor??cursor;}
 function navigateHistory(at){
   if(!config)return;
+  if(analysisMode()){
+    const next=Math.max(0,Math.min(history.length-1,at));
+    if(next===cursor)return;
+    cursor=next;resetSelection();render();return;
+  }
   const next=Math.max(0,Math.min(cursor,at));
   if(next===displayedCursor())return;
   reviewCursor=next===cursor?null:next;
@@ -490,8 +509,8 @@ function navigateHistory(at){
 $('historyFirst').onclick=()=>navigateHistory(0);
 $('historyPrev').onclick=()=>navigateHistory(displayedCursor()-1);
 $('historyNext').onclick=()=>navigateHistory(displayedCursor()+1);
-$('historyLive').onclick=()=>navigateHistory(cursor);
-function play(m){if(online()){if(!onlineBlocked())sendOnline('move',m);return;}paused=false;const s=history[cursor];history=history.slice(0,cursor+1);const next=apply(s,m);history.push(next);cursor++;playMoveSound(s,m,next);resetSelection();render();scheduleBot();}
+$('historyLive').onclick=()=>navigateHistory(historyEnd());
+function play(m){if(analysisMode()){playAnalysisMoves([uci(m)]);return;}if(online()){if(!onlineBlocked())sendOnline('move',m);return;}paused=false;const s=history[cursor];history=history.slice(0,cursor+1);const next=apply(s,m);history.push(next);cursor++;playMoveSound(s,m,next);resetSelection();render();scheduleBot();}
 function choose(i){if(viewingHistory())return;const s=history[cursor],moves=legal(s);if(finished(s,moves).done||pending||!config||isBotTurn()||onlineBlocked())return;if(side(s.b[i])===s.t){selected=selected===i?-1:i;render();return;}const choices=moves.filter(m=>m[0]===selected&&m[1]===i);if(choices.length>1){pending=choices;render();}else if(choices.length===1)play(choices[0]);else{selected=-1;render();}}
 
 let drag=null,suppressDragClick=false,dragCancelledByRightClick=false;
@@ -660,7 +679,7 @@ function renderOutsideCoordinates(){
 }
 let shownResult=null;
 function showGameResult(){
-  if(!config)return;
+  if(!config||analysisMode())return;
   const live=history[cursor],result=finished(live),dialog=$('resultDialog');
   if(!result.done){shownResult=null;if(dialog.open)dialog.close();return;}
   if(shownResult?.position===live&&shownResult.text===result.text)return;
@@ -672,6 +691,7 @@ function showGameResult(){
   dialog.showModal();
 }
 $('resultReview').onclick=()=>$('resultDialog').close();
+$('resultAnalysis').onclick=()=>openAnalysisBoard();
 $('resultNewGame').onclick=()=>{$('resultDialog').close();$('restart').click();};
 function renderSequence(ply,done){
   const first=Math.max(0,ply-3), fragment=document.createDocumentFragment();
@@ -828,15 +848,15 @@ function renderMoveLabel(button,label,player){
   }else move.textContent=san;
   button.append(move,playerName);
 }
-function render(){renderOutsideCoordinates();if(drag&&drag.orientation!==boardOrientation)cancelDrag();const at=displayedCursor(),review=viewingHistory(),s=history[at],moves=legal(s),st=review?status(s,moves):finished(s,moves),highlights=moveHighlights(history,at),targets=new Set(review?[]:moves.filter(m=>m[0]===selected).map(m=>m[1]));$('status').textContent=(review?'Review · ':'')+st.text+(!review&&thinking?' · Thinking…':'');
+function render(){renderOutsideCoordinates();if(drag&&drag.orientation!==boardOrientation)cancelDrag();const at=displayedCursor(),review=viewingHistory(),end=historyEnd(),s=history[at],moves=legal(s),st=review?status(s,moves):finished(s,moves),highlights=moveHighlights(history,at),targets=new Set(review?[]:moves.filter(m=>m[0]===selected).map(m=>m[1]));$('status').textContent=(analysisMode()?'Analysis · ':review?'Review · ':'')+st.text+(!review&&thinking?' · Thinking…':'');
 $('historyFirst').disabled=$('historyPrev').disabled=at===0;
-$('historyNext').disabled=$('historyLive').disabled=at===cursor;
-$('historyPosition').textContent='Ply '+at+' / '+cursor+(review?' · Review':' · Live');
+$('historyNext').disabled=$('historyLive').disabled=at===end;
+$('historyPosition').textContent='Ply '+at+' / '+end+(analysisMode()?' · Analysis':review?' · Review':' · Live');
 $('reviewStatus').hidden=!review;
-$('reviewStatus').textContent=review?'Read-only history. Live game: '+finished(history[cursor]).text+(thinking?' · Thinking…':'')+'. Return to the latest position to play.':'';$('engineCredits').hidden=config?.mode!=='rated';$('engine').textContent=config?.mode==='rated'?'Computer · Level '+config.level+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=review||!paused||!isBotTurn()||st.done;renderSequence(s.n,st.done);renderMaterial(s);
+$('reviewStatus').textContent=review?'Read-only history. Live game: '+finished(history[cursor]).text+(thinking?' · Thinking…':'')+'. Return to the latest position to play.':'';$('engineCredits').hidden=config?.mode!=='rated'&&!analysisMode();$('engine').textContent=config?.mode==='rated'?'Computer · Level '+config.level+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=review||!paused||!isBotTurn()||st.done;renderSequence(s.n,st.done);renderMaterial(s);
 for(const [i,el] of squares){const p=s.b[i];el.className='square '+(((i>>4)+(i&7))%2?'dark':'light')+(highlights.first.includes(i)?' first':'')+(highlights.last.includes(i)?' last':'')+(selected===i?' selected':'')+(targets.has(i)?' target':'')+(targets.has(i)&&p!=='.'?' capture':'');el.disabled=review||isBotTurn()||st.done||onlineBlocked();el.replaceChildren();el.setAttribute('aria-label',sq(i)+(p==='.'?' empty':' '+color(side(p))+' '+({p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'})[p.toLowerCase()]));if(p!=='.')el.append(pieceImage(p));if(drag?.active&&drag.from===i)el.classList.add('drag-source');for(const [show,cl,label] of [[(i&7)===(boardOrientation===-1?7:0),'rank',8-(i>>4)],[(i>>4)===(boardOrientation===-1?0:7),'file',sq(i)[0]]])if(show&&preferences.coordinates==='inside'){const c=document.createElement('span');c.className='coord '+cl;c.textContent=label;el.append(c);}}
 syncAnnotations(s);renderPromotion(s,review,st.done);
-$('undo').disabled=review||cursor===0;$('redo').disabled=review||cursor===history.length-1;$('help').textContent=review?'Use the arrows or select a move to review.':st.done?'Game finished.':onlineBlocked()?(!room?.joined?'Share the invitation link.':!netConnected?'Connection interrupted.':netBusy?'Sending move…':'Waiting for your friend to move.'):isBotTurn()?(paused?'Computer paused. Resume to continue.':'Computer to move.'):pending?'Choose a promotion piece.':selected>=0?'Choose a highlighted destination.':(preferences.input==='click'?'Click':preferences.input==='drag'?'Drag':'Click or drag')+' a '+color(s.t).toLowerCase()+' piece.';$('history').replaceChildren();if(!cursor){$('history').textContent='No moves yet.';}else{const list=document.createElement('ol');for(let i=1;i<=cursor;i++){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className=history[i-1].t===1?'move-white':'move-black';renderMoveLabel(b,history[i].label,history[i-1].t);b.onclick=()=>navigateHistory(i);if(i===at)b.setAttribute('aria-current','step');li.append(b);list.append(li);}$('history').append(list);if(review){const selectedMove=list.querySelector('[aria-current="step"]');const panel=$('history');if(selectedMove){const top=selectedMove.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop;panel.scrollTop=Math.max(0,top-panel.clientHeight/2);}else panel.scrollTop=0;}else $('history').scrollTop=$('history').scrollHeight;}onlineInfo();showGameResult();}
+$('undo').disabled=review||cursor===0;$('redo').disabled=review||cursor===history.length-1;$('help').textContent=review?'Use the arrows or select a move to review.':st.done?'Game finished.':onlineBlocked()?(!room?.joined?'Share the invitation link.':!netConnected?'Connection interrupted.':netBusy?'Sending move…':'Waiting for your friend to move.'):isBotTurn()?(paused?'Computer paused. Resume to continue.':'Computer to move.'):pending?'Choose a promotion piece.':selected>=0?'Choose a highlighted destination.':(preferences.input==='click'?'Click':preferences.input==='drag'?'Drag':'Click or drag')+' a '+color(s.t).toLowerCase()+' piece.';$('history').replaceChildren();if(!end){$('history').textContent='No moves yet.';}else{const list=document.createElement('ol');for(let i=1;i<=end;i++){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className=history[i-1].t===1?'move-white':'move-black';renderMoveLabel(b,history[i].label,history[i-1].t);b.onclick=()=>navigateHistory(i);if(i===at)b.setAttribute('aria-current','step');li.append(b);list.append(li);}$('history').append(list);if(review||analysisMode()){const selectedMove=list.querySelector('[aria-current="step"]');const panel=$('history');if(selectedMove){const top=selectedMove.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop;panel.scrollTop=Math.max(0,top-panel.clientHeight/2);}else panel.scrollTop=0;}else $('history').scrollTop=$('history').scrollHeight;}onlineInfo();$('analysisPanel').hidden=!analysisMode();$('historyTitle').textContent=analysisMode()?'Analysis moves':'Move history';$('openAnalysis').hidden=analysisMode();$('openAnalysis').disabled=online()&&!finished(history[cursor]).done;$('openAnalysis').title=$('openAnalysis').disabled?'Analysis is available after the online game ends':'Open a separate analysis board';if(analysisMode())refreshAnalysis();showGameResult();}
 
 function isBotTurn(){return config&&config.mode==='rated'&&history[cursor].t!==config.human;}
 function cancelBot(){
@@ -861,13 +881,13 @@ function scheduleBot(){
       botTimer=setTimeout(()=>deliver(0),Math.max(0,MIN_BOT_MOVE_MS-(performance.now()-startedAt)));
     }catch{fail();}
   };
-  try{if(!variantWorker)variantWorker=new Worker('/engine/fairy-worker.js',{type:'module'});variantWorker.onmessage=e=>{if(e.data.error){clearTimeout(timeout);fail();}else finish(e.data.moves);};variantWorker.onerror=()=>{clearTimeout(timeout);fail();};variantWorker.postMessage({moves:history.slice(1,cursor+1).map((next,i)=>{const [from,to]=next.last,prev=history[i],promotion=prev.b[from].toLowerCase()==='p'&&next.b[to].toLowerCase()!=='p'?next.b[to].toLowerCase():'';return sq(from)+sq(to)+promotion;}),level:config.level,seed:crypto.getRandomValues(new Uint32Array(1))[0]});}catch{clearTimeout(timeout);fail();}
+  try{if(!variantWorker)variantWorker=new Worker('/engine/fairy-worker.js',{type:'module'});variantWorker.onmessage=e=>{if(e.data.error){clearTimeout(timeout);fail();}else finish(e.data.moves);};variantWorker.onerror=()=>{clearTimeout(timeout);fail();};variantWorker.postMessage({moves:historyMoves(history,cursor),level:config.level,seed:crypto.getRandomValues(new Uint32Array(1))[0]});}catch{clearTimeout(timeout);fail();}
 }
 function setupFields(){
   const mode=$('mode').value, bot=mode==='rated', ratings=getRatings();
   $('colorField').hidden=!(bot||mode==='online');
   $('joinPanel').hidden=mode!=='online';
-  $('begin').textContent=mode==='online'?'Create private game':'Start game';
+  $('begin').textContent=mode==='online'?'Create private game':mode==='analysis'?'Open analysis board':'Start game';
   $('human').disabled=mode==='local';
   $('joinId').disabled=mode!=='online';$('joinRoom').disabled=mode!=='online';
   $('begin').disabled=setupBusy||(bot&&!ratings);
@@ -886,6 +906,7 @@ $('begin').onclick=()=>{
   const profile=mode==='rated'?profileForLevel(level):null;
   if(mode==='rated'&&!profile)return;
   if(mode==='online'){enterRoom();return;}
+  if(mode==='analysis'){startAnalysis([],0,1);return;}
   cancelBot();
   const h=$('human').value;
   config={mode,human:h==='random'?(Math.random()<.5?1:-1):Number(h),level:mode==='rated'?level:null,profile};
@@ -895,7 +916,7 @@ $('begin').onclick=()=>{
 $('undo').onclick=()=>{if(!viewingHistory()&&!online()&&cursor>0){cancelBot();cursor--;paused=config.mode!=='local';resetSelection();render();}};
 $('redo').onclick=()=>{if(!viewingHistory()&&!online()&&cursor<history.length-1){cancelBot();cursor++;paused=config.mode!=='local';resetSelection();render();}};
 $('resume').onclick=()=>{paused=false;render();scheduleBot();};
-$('restart').onclick=()=>{cancelDrag();if(online()){if(!finished(history[cursor]).done&&!confirm('Leave this room? You can reconnect using its invitation link in this tab.'))return;leaveRoom();}cancelBot();config=null;shownResult=null;if($('resultDialog').open)$('resultDialog').close();$('layout').hidden=true;$('setup').hidden=false;setupFields();};
+$('restart').onclick=()=>{cancelDrag();stopAnalysis();if(analysisMode()){window.history.replaceState(null,'',location.pathname+location.search);originalAnalysis=null;}if(online()){if(!finished(history[cursor]).done&&!confirm('Leave this room? You can reconnect using its invitation link in this tab.'))return;leaveRoom();}cancelBot();config=null;shownResult=null;if($('resultDialog').open)$('resultDialog').close();$('layout').hidden=true;$('setup').hidden=false;setupFields();};
 $('homeButton').onclick=()=>{if(!$('layout').hidden)$('restart').click();};
 
 // Paired self-play uses exactly the same node-limited engine as rated games.
@@ -997,6 +1018,140 @@ async function sendOnline(action,move,offerId){
   finally{if(generation===netGeneration){netBusy=false;render();queuePoll(generation,0);}}
 }
 function leaveRoom(){netGeneration++;clearTimeout(pollTimer);room=null;netBusy=false;netConnected=false;netError='';setHash('');$('joinId').value='';$('setupError').textContent='';}
+// ANALYSIS MODE START
+function analysisMode(){return config?.mode==='analysis';}
+function historyEnd(){return analysisMode()?history.length-1:cursor;}
+function historyMoves(states,end=states.length-1){
+  return states.slice(1,end+1).map((next,i)=>{
+    const [from,to]=next.last,prev=states[i];
+    const promotion=prev.b[from].toLowerCase()==='p'&&next.b[to].toLowerCase()!=='p'?next.b[to].toLowerCase():'';
+    return sq(from)+sq(to)+promotion;
+  });
+}
+function replayAnalysisMoves(moves){
+  if(!Array.isArray(moves)||moves.length>4096)throw Error('Invalid move list (maximum 4096 plies).');
+  const states=[start()];
+  for(const [i,text] of moves.entries()){
+    const state=states.at(-1);
+    if(typeof text!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(text)||status(state).done)throw Error('Invalid move at ply '+(i+1)+': '+text);
+    const move=legal(state).find(m=>uci(m)===text);
+    if(!move)throw Error('Illegal move at ply '+(i+1)+': '+text);
+    states.push(apply(state,move));
+  }
+  return states;
+}
+function extendAnalysisLine(states,at,moves){
+  if(!Array.isArray(moves)||!moves.length||at<0||at>=states.length)throw Error('Invalid analysis continuation.');
+  let line=states.slice(),nextAt=at;
+  for(const text of moves){
+    const state=line[nextAt];
+    if(status(state).done)throw Error('The position is terminal.');
+    const move=legal(state).find(m=>uci(m)===text);
+    if(!move)throw Error('Illegal analysis continuation: '+text);
+    if(line[nextAt+1]&&historyMoves(line.slice(nextAt,nextAt+2))[0]===text){nextAt++;continue;}
+    line=line.slice(0,nextAt+1);line.push(apply(state,move));nextAt++;
+  }
+  return {line,at:nextAt};
+}
+let originalAnalysis=null,analysisWorker=null,analysisTimer=null,analysisTimeout=null,analysisToken=0,analysisKey='',analysisRunning=false,analysisResult=null;
+const analysisCache=new Map();
+function stopAnalysis(){
+  analysisToken++;clearTimeout(analysisTimer);clearTimeout(analysisTimeout);analysisTimer=analysisTimeout=null;
+  if(analysisWorker){analysisWorker.terminate();analysisWorker=null;}
+  analysisRunning=false;analysisKey='';analysisResult=null;
+}
+function analysisUrl(states,at,orientation){
+  const url=new URL(location.href);url.hash=new URLSearchParams({analysis:historyMoves(states).join(' '),at:String(at),side:String(orientation)}).toString();return url.href;
+}
+function openAnalysisBoard(){
+  if(!config||analysisMode()||(online()&&!finished(history[cursor]).done))return;
+  window.open(analysisUrl(history.slice(0,cursor+1),displayedCursor(),boardOrientation),'_blank','noopener');
+}
+function startAnalysis(moves,at=moves.length,orientation=1){
+  const states=replayAnalysisMoves(moves);
+  cancelBot();stopAnalysis();analysisCache.clear();
+  config={mode:'analysis',human:0};originalAnalysis=states.slice();history=states;cursor=Math.max(0,Math.min(states.length-1,Number.isInteger(at)?at:states.length-1));
+  reviewCursor=null;paused=false;shownResult=null;engineDetail='';resetSelection();orientBoard(orientation);
+  $('analysisImport').value=moves.join(' ');$('analysisMessage').textContent='';
+  $('setup').hidden=true;$('layout').hidden=false;render();
+}
+function loadAnalysisLink(){
+  const params=new URLSearchParams(location.hash.slice(1));
+  try{const moves=(params.get('analysis')||'').trim().split(/\s+/).filter(Boolean);startAnalysis(moves,params.has('at')?Number(params.get('at')):moves.length,params.get('side')==='-1'?-1:1);}
+  catch(error){$('setupError').textContent=error.message;}
+}
+function playAnalysisMoves(moves){
+  if(!analysisMode())return;
+  try{const next=extendAnalysisLine(history,cursor,moves),before=history[cursor];history=next.line;cursor=next.at;
+    if(moves.length===1){const move=legal(before).find(m=>uci(m)===moves[0]);playMoveSound(before,move,history[cursor]);}
+    resetSelection();$('analysisMessage').textContent='';render();
+  }catch(error){$('analysisMessage').textContent=error.message;}
+}
+function lineLabels(state,moves){
+  const result=[];let probe=state;
+  for(const text of moves){if(status(probe).done)break;const m=legal(probe).find(x=>uci(x)===text);if(!m)break;result.push((probe.n+1)+'. '+notation(probe,m));probe=apply(probe,m,false);}
+  return result;
+}
+function formatEvaluation(score){
+  if(!score)return '—';
+  const value=score.value;
+  if(score.type==='mate')return value>0?'+M'+value:value<0?'−M'+Math.abs(value):'M0';
+  return (value>0?'+':value<0?'−':'')+(Math.abs(value)/100).toFixed(2);
+}
+function paintAnalysis(result,message=''){
+  analysisResult=result;const state=history[cursor];const score=result?.score;
+  $('analysisEvaluation').textContent=formatEvaluation(score);
+  $('evalWhite').style.width=(score?score.type==='mate'?(score.value>0?100:score.value<0?0:50):50+50*Math.tanh(score.value/400):50)+'%';
+  $('analysisDetails').textContent=message||[result?.depth!=null?'Depth '+result.depth:'',result?.nodes!=null?result.nodes.toLocaleString()+' nodes':'',score?score.value>0?'White advantage':score.value<0?'Black advantage':'Equal':''].filter(Boolean).join(' · ');
+  const best=result?.moves??[],pv=result?.pv??[],labels=lineLabels(state,best);
+  $('analysisBest').disabled=!best.length||labels.length!==best.length;
+  $('analysisBest').textContent=labels.length?'Recommended: '+labels.join(' · '):'Recommended turn: —';
+  $('analysisPV').replaceChildren();
+  if(pv.length){const label=document.createElement('span');label.textContent='Search line: ';$('analysisPV').append(label);for(const [i,text] of lineLabels(state,pv).entries()){const b=document.createElement('button');b.type='button';b.textContent=text;b.title='Play this continuation through ply '+(state.n+i+1);b.onclick=()=>playAnalysisMoves(pv.slice(0,i+1));$('analysisPV').append(b);}}
+  $('analysisRetry').hidden=!message.startsWith('Search failed');
+}
+function refreshAnalysis(){
+  const state=history[cursor],moves=historyMoves(history,cursor),budget=Number($('analysisBudget').value),enabled=$('analysisEnabled').checked;
+  const key=JSON.stringify([moves,budget,enabled]);
+  $('analysisMainline').disabled=history.length===originalAnalysis?.length&&history.every((s,i)=>s===originalAnalysis[i]);
+  if(key===analysisKey)return;
+  if(analysisRunning||analysisTimer!==null)stopAnalysis();
+  analysisKey=key;const token=++analysisToken;
+  const end=status(state);
+  if(end.done){const score=end.winner===0?{type:'cp',value:0}:{type:'mate',value:end.winner};paintAnalysis({score},end.text);$('analysisEvaluation').textContent=end.winner===0?'Draw':color(end.winner)+' wins';return;}
+  if(!enabled){paintAnalysis(null,'Engine disabled.');return;}
+  if(analysisCache.has(key)){paintAnalysis(analysisCache.get(key));return;}
+  paintAnalysis(null,'Analysing position…');
+  const fail=message=>{if(token!==analysisToken)return;stopAnalysis();analysisKey=key;paintAnalysis(null,'Search failed: '+message);};
+  analysisTimer=setTimeout(()=>{
+    analysisTimer=null;analysisRunning=true;
+    try{
+      analysisWorker??=new Worker('/engine/fairy-worker.js',{type:'module'});
+      analysisWorker.onmessage=({data})=>{
+        if(token!==analysisToken)return;
+        clearTimeout(analysisTimeout);analysisTimeout=null;analysisRunning=false;
+        if(data.error){fail(data.error);return;}
+        const result=data.analysis;
+        if(!result||!Array.isArray(result.moves)||!Array.isArray(result.pv)){fail('Invalid engine response');return;}
+        analysisCache.set(key,result);if(analysisCache.size>80)analysisCache.delete(analysisCache.keys().next().value);paintAnalysis(result);
+      };
+      analysisWorker.onerror=()=>fail('Engine worker unavailable');
+      analysisTimeout=setTimeout(()=>fail('Timed out'),180000);
+      analysisWorker.postMessage({type:'analysis',moves,nodes:budget});
+    }catch(error){fail(error.message);}
+  },180);
+}
+$('openAnalysis').onclick=openAnalysisBoard;
+$('analysisEnabled').onchange=refreshAnalysis;
+$('analysisBudget').onchange=refreshAnalysis;
+$('analysisRetry').onclick=()=>{stopAnalysis();refreshAnalysis();};
+$('analysisBest').onclick=()=>{if(analysisResult?.moves?.length)playAnalysisMoves(analysisResult.moves);};
+$('analysisMainline').onclick=()=>{if(!analysisMode()||!originalAnalysis)return;history=originalAnalysis.slice();cursor=Math.min(cursor,history.length-1);resetSelection();render();};
+async function copyAnalysis(text){try{await navigator.clipboard.writeText(text);$('analysisMessage').textContent='Copied.';}catch{$('analysisImport').value=text;$('analysisTools').open=true;$('analysisImport').select();$('analysisMessage').textContent='Copy the selected text.';}}
+$('analysisCopy').onclick=()=>copyAnalysis(analysisUrl(history,cursor,boardOrientation));
+$('analysisExport').onclick=()=>copyAnalysis(historyMoves(history).join(' '));
+$('analysisLoad').onclick=()=>{try{startAnalysis($('analysisImport').value.trim().split(/\s+/).filter(Boolean),undefined,boardOrientation);}catch(error){$('analysisMessage').textContent=error.message;}};
+// ANALYSIS MODE END
 function orientBoard(t){
   cancelAnnotation();
   boardOrientation=t===-1?-1:1;
@@ -1006,7 +1161,7 @@ function flipBoard(){if(!config)return;orientBoard(-boardOrientation);render();}
 function handleBoardShortcut(event){
   if(!config||event.target?.closest?.('dialog[open]')||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||event.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
   if(event.key.toLowerCase()==='x'){if(!event.repeat){event.preventDefault();flipBoard();}return;}
-  const destinations={ArrowLeft:()=>displayedCursor()-1,ArrowRight:()=>displayedCursor()+1,ArrowUp:()=>0,ArrowDown:()=>cursor};
+  const destinations={ArrowLeft:()=>displayedCursor()-1,ArrowRight:()=>displayedCursor()+1,ArrowUp:()=>0,ArrowDown:()=>historyEnd()};
   if(Object.hasOwn(destinations,event.key)){event.preventDefault();navigateHistory(destinations[event.key]());}
 }
 $('flip').onclick=()=>{cancelDrag();flipBoard();};
@@ -1019,7 +1174,7 @@ $('declineDraw').onclick=()=>sendOnline('decline-draw',null,room?.drawOffer?.id)
 $('resign').onclick=()=>{if(confirm('Resign this game?'))sendOnline('resign');};
 function loadInvite(){const id=inviteId();if(!id)return;$('mode').value='online';$('joinId').value=id;setupFields();$('setupError').textContent='Invitation detected. Select Join game to enter.';if(storedToken(id))enterRoom(id);}
 
-initSettings();initBoardResize();setupFields();loadInvite();
+initSettings();initBoardResize();setupFields();if(location.hash.startsWith('#analysis=')){loadAnalysisLink();}else loadInvite();
 async function loadPublishedRatings(){
   try{const response=await fetch('/api/fairy-levels',{cache:'no-store'});if(!response.ok)throw Error('Engine unavailable');const data=await response.json();publishedProfiles=data.profiles;$('eloDisclaimer').textContent='Approximate Elo estimates from native skill settings, anchored at 2800; not measured Thue–Morse ratings.';}
   catch{publishedProfiles=null;}finally{ratingsLoading=false;setupFields();}

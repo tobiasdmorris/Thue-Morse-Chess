@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {fixtures} from './fixtures.mjs';
 import {tacticalCases,verifyTactical} from './tactical-tests.mjs';
 import {start,status,legal,uci} from './reference.mjs';
-import {fen,parsePlan,replay} from '../public-engine/transport.mjs';
+import {fen,parsePlan,parseAnalysis,replay} from '../public-engine/transport.mjs';
 import {profiles,skills} from '../public-engine/profiles.mjs';
 assert.equal(skills.length,20);
 assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
@@ -47,3 +47,9 @@ for(let i=0;i<skills.length;i++){
  assert.equal(plan.length,2,`Skill ${skills[i]}`);
  console.log('PASS native skill',skills[i],plan.join(' '));
 }
+
+// Exercise the analysis parser on the actual compiled engine's search output.
+const analysis=parseAnalysis(outputs[fullTurnIndex],skillPosition.state);
+assert.equal(analysis.moves.length,2);assert.ok(analysis.score&&Number.isFinite(analysis.score.value));
+assert.ok(analysis.depth>0);assert.ok(analysis.pv.length>0);
+console.log('PASS analysis score and legal principal variation',analysis.score,analysis.pv.join(' '));
