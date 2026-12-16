@@ -1,1 +1,13 @@
-{"name":"thue-morse-chess","version":"2.0.0","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test server.test.mjs"},"engines":{"node":">=20"}}
+{
+  "name": "thue-morse-chess",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test server.test.mjs strength.test.mjs board.test.mjs rules.test.mjs calibration.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -32,3 +32,19 @@ test('private room, synchronized Thue–Morse turns, auth, refresh, resignation 
  await call(newPath+'/join',outsider,{});const [,resigned]=await call(newPath+'/resign',outsider,{});assert.equal(resigned.result.winner,-1);
  assert.equal((await call(newPath+'/move',outsider,{ply:0,move:move('e2','e4')}))[0],409);
 });
+
+test('online threefold repetition ends the room and prevents further moves',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [,created]=await call('',w,{color:1});const path='/'+created.id;await call(path+'/join',b,{});
+ const {readFileSync}=await import('node:fs');const {createContext,runInContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),ctx=createContext({});
+ runInContext(html.split('// RULES BEGIN')[1].split('// RULES END')[0]+'\nthis.rules={start,legal,apply,status};',ctx);
+ const rules=ctx.rules;let s=rules.start();
+ while(!rules.status(s).done&&s.n<40){const white=s.t===1,from=white?(s.b[ix('g1')]==='N'?'g1':'f3'):(s.b[ix('g8')]==='n'?'g8':'f6'),to=({g1:'f3',f3:'g1',g8:'f6',f6:'g8'})[from];const m=move(from,to);const [code]=await call(path+'/move',white?w:b,{ply:s.n,move:m});assert.equal(code,200);s=rules.apply(s,m);}
+ assert.match(rules.status(s).text,/threefold repetition/);
+ const [rejected]=await call(path+'/move',s.t===1?w:b,{ply:s.n,move:rules.legal(s)[0]});assert.equal(rejected,409);
+ const [,snapshot]=await call(path,s.t===1?w:b);assert.equal(snapshot.moves.length,s.n);
+ assert.equal((await call(path+'/resign',w,{}))[0],409);
+});

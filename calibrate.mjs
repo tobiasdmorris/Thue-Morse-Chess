@@ -1,29 +1,81 @@
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
-import { createContext, runInContext } from 'node:vm';
-import { randomBytes } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-const directory = dirname(fileURLToPath(import.meta.url));
-const target = Number(process.argv[2] ?? 50);
-if (!Number.isSafeInteger(target) || target < 1) throw new Error('Usage: node calibrate.mjs [target pairs per matchup]');
-const html = readFileSync(join(directory,'index.html'),'utf8');
-const js = html.split('<script>')[1].split('</script>')[0];
-const context = createContext({ console });
-runInContext(js.split('// UI')[0]+'\n'+js.slice(js.indexOf('function seeded('),js.indexOf('// Published ratings only.')), context);
-const levels = runInContext('RATED',context);
-const path = join(directory,'ratings.json');
-let samples = Array.from({length:4},()=>[]);
-if (existsSync(path)) {
-  const old = JSON.parse(readFileSync(path,'utf8'));
-  if (old.version !== 1 || JSON.stringify(old.levels) !== JSON.stringify(levels) || !Array.isArray(old.samples) || old.samples.length !== 4) throw new Error('Existing ratings.json is incompatible; archive it first.');
-  samples = old.samples;
+import { Worker } from 'node:worker_threads';
+import { parseArgs } from 'node:util';
+import { anchor, anchorIndex, candidates, order, referenceFor, fingerprint, seedFor, estimate, bestAttempt, nextCandidate, assignProfiles } from './calibration-core.mjs';
+
+const {values,positionals}=parseArgs({allowPositionals:true,options:{'tune-pairs':{type:'string',default:'12'},'workers':{type:'string',default:'2'},'attempts':{type:'string',default:'7'},'tolerance':{type:'string',default:'100'},'publish-only':{type:'boolean',default:false}}});
+function integer(value,min,max){const n=Number(value);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(`Expected an integer in ${min}–${max}: ${value}`);return n;}
+if(positionals.length>1)throw Error('Usage: node calibrate.mjs [validation pairs] [--tune-pairs 12] [--workers 2] [--attempts 7] [--tolerance 100] [--publish-only]');
+const options={validationPairs:integer(positionals[0]??50,1,10000),tunePairs:integer(values['tune-pairs'],1,10000),attempts:integer(values.attempts,1,candidates.length),tolerance:integer(values.tolerance,1,1000)};
+const workerCount=integer(values.workers,1,64);
+const progressPath=new URL('./calibration-progress.json',import.meta.url),ratingsPath=new URL('./ratings.json',import.meta.url);
+function atomic(path,data){const tmp=new URL(path.href+'.tmp');writeFileSync(tmp,JSON.stringify(data,null,2));renameSync(tmp,path);}
+const base={index:anchorIndex,profile:candidates[anchorIndex],estimated:anchor,se:0,withinTolerance:true,reference:null};
+let state={version:1,fingerprint,options,profiles:{[anchor]:base},work:{}};
+if(values['publish-only']&&!existsSync(progressPath))throw Error('No calibration-progress.json to publish.');
+if(existsSync(progressPath)){
+  const old=JSON.parse(readFileSync(progressPath,'utf8'));
+  if(old.version!==1||old.fingerprint!==fingerprint||JSON.stringify(old.options)!==JSON.stringify(options))throw Error('Checkpoint differs in engine or settings. Resume with identical options (workers may change), or archive calibration-progress.json to start a new run.');
+  state=old;
 }
-function save(){const tmp=path+'.tmp';writeFileSync(tmp,JSON.stringify({version:1,anchor:1500,levels,samples},null,2));renameSync(tmp,path);}
-for(let round=0;round<target;round++)for(let low=1;low<=4;low++){
-  if(samples[low-1].length>round)continue;
-  const seed=randomBytes(4).readUInt32LE();
-  const pair=runInContext(`benchmarkPair(${low},${seed})`,context);
-  samples[low-1].push(pair);save();
-  console.log(`Levels ${low}–${low+1}: ${samples[low-1].length}/${target} pairs; stronger-level scores ${pair.map(g=>g.score).join(', ')}${pair.some(g=>g.capped)?' (capped draw)':''}`);
+const save=()=>atomic(progressPath,state);
+save();
+async function collect(pairs,count,reference,candidate,id,label){
+  if(pairs.filter(Boolean).length>=count)return;
+  const missing=Array.from({length:count},(_,i)=>i).filter(i=>!pairs[i]);
+  const workers=[];
+  try{
+    await Promise.all(Array.from({length:Math.min(workerCount,missing.length)},()=>new Promise((resolve,reject)=>{
+      const worker=new Worker(new URL('./calibration-worker.mjs',import.meta.url));workers.push(worker);
+      function dispatch(){const index=missing.shift();if(index===undefined){resolve();return;}worker.postMessage({index,reference,candidate,seed:seedFor(id,index)});}
+      worker.on('error',reject);worker.on('exit',code=>{if(code!==0)reject(Error('Worker exited: '+code));});
+      worker.on('message',({index,pair,error})=>{if(error){reject(Error(error));return;}pairs[index]=pair;save();console.log(`${label}: ${pairs.filter(Boolean).length}/${count} pairs`);dispatch();});dispatch();
+    })));
+  }finally{await Promise.all(workers.map(w=>w.terminate()));}
 }
-console.log('Saved shared calibration to',path);
+// Old checkpoints used the immediately preceding target as a reference.
+// Preserve that reference when resuming an unfinished trial.
+const assigned=()=>assignProfiles(state.profiles,options.tolerance);
+console.log(`Fixed targets 100–3100; reference ${anchor}; ${workerCount} workers.`);
+if(!values['publish-only'])for(const target of order){
+  if(state.profiles[target])continue;
+  const existing=state.work[target];
+  if(!existing&&assigned()[target]){console.log(`${target}: already covered by another validated profile.`);continue;}
+  const ref=existing?.reference??(existing?referenceFor(target):Number(Object.keys(state.profiles).sort((a,b)=>Math.abs(state.profiles[a].estimated-target)-Math.abs(state.profiles[b].estimated-target))[0]));
+  const reference=state.profiles[ref];
+  if(!reference)throw Error(`Missing reference ${ref} for ${target}; checkpoint cannot safely resume.`);
+  const work=state.work[target]??={attempts:[],validation:[],reference:ref};
+  work.reference=ref;
+  // Search the entire appropriate side of the ladder, even if the last
+  // measured profile overshot its intended rating.
+  const min=target<anchor?0:anchorIndex+1;
+  const max=target<anchor?anchorIndex-1:candidates.length-1;
+  save();
+  for(let a=0;!work.validation.some(Boolean)&&a<options.attempts;a++){
+    let attempt=work.attempts[a];
+    if(!attempt){
+      const previous=work.attempts;
+      if(previous.length&&Math.abs(reference.estimated+estimate(bestAttempt(previous,target,reference.estimated).pairs).delta-target)<=options.tolerance/2)break;
+      const excluded=new Set([reference.index,...Object.values(state.profiles).map(p=>p.index)]);
+      const index=nextCandidate(previous,target,reference.estimated,min,max,reference.index+(target<reference.estimated?-3:3),[...excluded]);
+      if(index===null)break;
+      attempt={index,pairs:[]};work.attempts.push(attempt);save();
+    }
+    const candidate=candidates[attempt.index];
+    await collect(attempt.pairs,options.tunePairs,reference.profile,candidate,`tune:${target}:${ref}:${attempt.index}`,`${target} vs ${ref}, candidate ${attempt.index}`);
+    console.log(`  Tuning estimate: ${Math.round(reference.estimated+estimate(attempt.pairs).delta)} Elo`);
+  }
+  if(!work.attempts.length){console.log(`${target}: no untested candidate profiles remain.`);continue;}
+  const best=bestAttempt(work.attempts,target,reference.estimated),candidate=candidates[best.index];
+  await collect(work.validation,options.validationPairs,reference.profile,candidate,`validate:${target}:${ref}:${best.index}`,`${target} validation`);
+  const result=estimate(work.validation),estimated=reference.estimated+result.delta,se=Math.hypot(reference.se,result.se);
+  const withinTolerance=Math.abs(estimated-target)<=options.tolerance;
+  state.profiles[target]={index:best.index,profile:candidate,estimated,se,withinTolerance,reference:ref,validation:result};save();
+  console.log(`${target} target: estimated ${Math.round(estimated)} (approx. 95% interval ${Math.round(estimated-1.96*se)}–${Math.round(estimated+1.96*se)}); ${withinTolerance?'within tolerance':'MISSED TARGET'}; ${result.capped} capped draws`);
+}
+const published={version:4,anchor,fingerprint,tolerance:options.tolerance,profiles:assigned()};
+atomic(ratingsPath,published);
+console.table(Object.entries(published.profiles).map(([target,p])=>({target,originalTarget:p.originalTarget??anchor,estimated:Math.round(p.estimated),nodes:p.profile.nodes,noise:p.profile.noise,blunder:p.profile.blunder,withinTolerance:p.withinTolerance})));
+const available=Object.keys(published.profiles).map(Number);
+console.log(`Unavailable targets: ${order.filter(t=>!published.profiles[t]).sort((a,b)=>a-b).join(', ')||'none'}.`);
+console.log(`Published ratings.json: ${Math.min(...available)}–${Math.max(...available)} Elo (${available.length} settings). Keep calibration-progress.json private.`);

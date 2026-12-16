@@ -1,6 +1,6 @@
 # Thue–Morse Chess — online multiplayer
 
-All previous game modes and Elo calibration remain available. The new online mode uses a dependency-free Node.js server, which validates moves against the same game rules as the browser. No accounts or database are required for casual play.
+The single computer mode uses the calibrated variant-native engine. Local and online two-player modes remain available. The new online mode uses a dependency-free Node.js server, which validates moves against the same game rules as the browser. No accounts or database are required for casual play.
 
 ## Run locally (Node.js 20 or newer)
 
@@ -33,10 +33,46 @@ Rooms expire after 24 hours without requests, and are lost if the server restart
 
 `npm test` runs the server API integration test, covering room creation, guest authentication, turn order, stale moves, illegal moves, reconnecting, king capture and resignation. Browser end-to-end navigation was blocked in the development environment.
 
-## Calibrate
+## Calibrate all 16 fixed Elo targets
 
-Before deploying, run `node calibrate.mjs 100` locally. This runs 800 games (100 pairs per adjacent matchup, four matchups). Results are saved after each pair to ratings.json. Rerunning the same command resumes an interrupted benchmark; increasing the target extends it. Upload ratings.json alongside index.html and server.mjs. The public interface loads only these shared ratings; it has no calibration controls and ignores old local browser calibrations. Rated mode is unavailable if the file is missing, invalid or has no results for any matchup. Other modes remain available. Run the Node server even for local testing of published ratings. Do not run calibration as a hosting build or start command.
+The reference is the original level-3 profile (512 search nodes, noise 35, no random-move probability), assigned 1100 Elo after the requested −400 adjustment. The candidate target labels are fixed: 100, 300, …, 3100. Only independently measured profiles within tolerance of a fixed rating are published; gaps are allowed. The calibration changes the engine's search-node budget, evaluation noise and random-move probability instead. It runs separately from the web server, with no public calibration controls.
 
-Elo differences are calculated from smoothed head-to-head scores: `400 log10(p/(1-p))`, with `p = (score + 0.5)/(games + 1)`. Level 3 is assigned 1500, and adjacent differences are summed outward. Ratings are relative to this engine pool, not conventional chess ratings. The browser reports paired bootstrap intervals after ten or more pairs per matchup. These are approximate sampling intervals and do not quantify uncertainty in the arbitrary anchor, engine model, or opening distribution. Nonmonotonic estimates are retained. The target rating selector picks the nearest measured engine setting, not a continuous exact rating. Calibration uses randomized four-ply openings, paired colours, and a 160-ply draw cap; that cap does not apply to ordinary games.
+For a preliminary run (10 validation pairs and 6 tuning pairs per candidate):
 
-Stockfish-assisted play uses the original external Stockfish 10 CDN and remains uncalibrated. The rated engine does not call Stockfish: it follows the actual Thue–Morse sequence and king-capture rules. No completed full calibration is bundled. A benchmark is necessary before an Elo estimate is available for every level.
+```powershell
+node calibrate.mjs 10 --tune-pairs 6 --workers 4
+```
+
+For a more substantial run:
+
+```powershell
+node calibrate.mjs 100 --tune-pairs 30 --workers 4
+```
+
+Each pair has two games with reversed colours and identical randomized four-ply openings. The 15 non-reference targets are fitted outward from 1100, using the previously measured profile closest to the target as the opponent (unfinished older trials retain their original reference). Candidate selection aims for the target's difference from the neighbour's measured rating. The default maximum is seven candidate profiles per target (`--attempts 7`). The separate validation games use different seeds; they do not influence selection of that profile. Their estimated rating and approximate uncertainty are propagated outward. `--tolerance 100` is the default point-estimate tolerance, not a confidence-interval guarantee. The original game benchmark counts unfinished games at 160 plies as draws; counts of these are included in results. This can bias estimates. The search uses the same engine as the browser. Its budgets are bounded at 262144 nodes, depth 12; a 100% random-move profile is the weakest candidate. Every independently validated profile is eligible for the nearest supported label, regardless of its original tuning target. A profile estimated at 1705 can fill 1700. A profile estimated at 1844 can fill 1900. The label must be within the specified tolerance. If several profiles qualify for the same label, prefer the one with the smallest estimated standard error, then the closest point estimate. Each candidate configuration is published at most once. A miss does not stop testing subsequent targets. A target already filled by an independently measured profile can be skipped; if no unused candidate profiles remain, testing that target is skipped. Gaps and unsupported tails are hidden. This does not prove an absolute ceiling or floor. All trials stay in the private checkpoint.
+
+The first argument is the number of **validation pairs per target**, not total games. With 100 validation pairs, 30 tuning pairs and seven attempts the upper bound is 15 × 2 × (100 + 7 × 30) = 9300 games. Strong profiles can make this very expensive. The number of workers controls parallel games (default 2); choose a value appropriate to available CPU cores. Each completed pair is saved in calibration-progress.json. To resume after interruption, repeat the same command (the number of workers can change). For a different sample size or tolerance, archive calibration-progress.json before starting. The old ratings.json remains untouched until calibration finishes in both directions. The version-4 ratings.json contains the anchor and reassigned validated profiles, including original tuning targets, estimates and tolerance flags. Existing checkpoints remain compatible with identical options; completed results are reused. To regenerate ratings.json immediately from completed independent validation games without running new games, append --publish-only to the original command (for example, `node calibrate.mjs 10 --tune-pairs 6 --workers 4 --publish-only`). Remove that flag to continue testing unattempted targets. Previously attempted targets are not retuned automatically. The 1100 reference is fixed by definition, not an independent measurement. The CLI prints estimated ratings, approximate 95% intervals, and missed targets. Uncertainty in the reference's human-rating equivalence is not included.
+
+Upload ratings.json alongside index.html and server.mjs. Do not publish calibration-progress.json (it is ignored by Git). Do not run calibration as part of deployment. A previous version-1 or version-2 file remains usable as a provisional five-profile interpolation, with the new 1100 anchor. Version-4 files load all accepted profiles, even with gaps. Version-3 files retain the original contiguous-window behaviour until republished from the checkpoint. If no valid file is present, computer mode is unavailable. The website populates the strength selector from the published profiles, preserving 200-Elo increments. Omitted ratings are not selectable. The disclaimer only appears when Computer is selected. Ratings are not equivalent to conventional chess ratings. No full calibration results are bundled.
+
+## Board orientation and move highlights
+
+Computer and online games start with your colour at the bottom; local games start with White at the bottom. Press X or click Flip board to rotate the board at any time during a game. The shortcut does not activate while typing in an input. The orientation is preserved during play and history navigation.
+
+The first move of a consecutive two-ply turn is highlighted blue, and the second move yellow. A shared square is yellow (the second move takes precedence). Single moves are yellow. The highlights are replaced when the next player makes a move and are reconstructed when undoing, redoing or synchronizing online. `board.test.mjs` tests history-based highlights and board orientation/keyboard logic.
+
+## Position history
+
+The four arrows beneath the board jump to the initial position, move back one ply, move forward one ply, or return to the live position. The Up, Left, Right and Down arrow keys provide the same controls. Select any move in the move list to inspect the position after it. History review is read-only and separate from Undo/Redo; the computer and online game continue normally, including while reviewing a past position. Incoming moves extend the history without moving the review cursor. Return to the live position to make a move. Board orientation and first/second-move highlighting are maintained. Keyboard shortcuts are ignored while editing an input or selecting an option.
+
+## Computer move pacing
+
+Each computer ply takes at least 900 ms, including consecutive moves. Search runs immediately in a worker; only a fast result is delayed. Slow searches have no additional delay. Undo, redo and new game cancel any pending computer move. Change `MIN_BOT_MOVE_MS` in index.html to adjust the minimum. Move pacing does not affect offline calibration.
+
+## Castling and automatic draws
+
+The move history uses light entries for White and dark entries for Black, with a blue outline for the viewed move. The title legend has been removed.
+
+Castling is prohibited if the king is attacked on its starting, transit or destination square. All other king-capture rules remain unchanged. The game automatically draws on threefold repetition or after 100 consecutive plies without a pawn move or capture. Repetition compares piece placement, side to move, whether the current player has one or two moves remaining in the consecutive turn, castling rights and actually available en passant. The entire infinite future sequence is not compared: it is aperiodic. This is a variant-specific convention. King capture takes precedence over draw detection.
+
+The browser, worker, self-play benchmark and multiplayer server use these same rules. Older five-profile ratings are provisional. The fixed-target calibration described above measures the current rules and engine; it uses a separate checkpoint and does not mix results from older runs.
