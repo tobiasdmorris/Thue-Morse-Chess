@@ -484,10 +484,10 @@ test('local play flips on turn handover only, including undo; review tools are h
 });
 
 
-test('rules panel documents completed-turn draws and redo is absent while history navigation remains',async()=>{
+test('rules panel defaults to collapsed, documents completed-turn draws, and retains history navigation',async()=>{
  const {readFileSync}=await import('node:fs');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- const rules=html.match(/<details class="rules" open>[\s\S]*?<\/details>/)?.[0];
+ const rules=html.match(/<details class="rules">[\s\S]*?<\/details>/)?.[0];
  assert.ok(rules);
  assert.match(rules,/100 consecutive completed player turns/);
  assert.match(rules,/either ply resets the counter to zero at turn completion/);
@@ -604,4 +604,25 @@ test('Google verification HTML remains available at its exact filename',async t=
  writeFileSync(file,body,{flag:'wx'});t.after(()=>unlinkSync(file));
  const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const res=await fetch(`http://127.0.0.1:${server.address().port}/${filename}`);assert.equal(res.status,200);assert.equal(await res.text(),body);
+});
+
+test('illustrated rules and strategy use labelled, correctly oriented 64-square boards without scripts',async()=>{
+ const {readFileSync}=await import('node:fs');
+ for(const [page,expected] of [['rules',11],['strategy',8]]){
+   const html=readFileSync(new URL(`./pages/${page}.html`,import.meta.url),'utf8');
+   const boards=[...html.matchAll(/<svg class="chess-diagram"[^>]*>([\s\S]*?)<\/svg>/g)];
+   assert.equal(boards.length,expected);
+   for(const [,body] of boards){
+     assert.match(body,/<title id="[^"]+">[^<]+<\/title>/);
+     assert.match(body,/<desc id="[^"]+">[^<]+<\/desc>/);
+     const squares=[...body.matchAll(/<rect x="(\d+)" y="(\d+)" width="48" height="48" fill="(#[a-f0-9]+)"\/>/g)];
+     assert.equal(squares.length,64);
+     for(let i=0;i<64;i++){
+       assert.equal(Number(squares[i][1]),24+48*(i%8));assert.equal(Number(squares[i][2]),12+48*Math.floor(i/8));
+       assert.equal(squares[i][3],(Math.floor(i/8)+i%8)%2?'#b58863':'#f0d9b5');
+     }
+   }
+   assert.match(html,/prefers-reduced-motion:reduce/);
+   assert.doesNotMatch(html,/<script\b/);
+ }
 });
