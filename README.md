@@ -106,6 +106,17 @@ Native Linux verification: 253 positions, 7,166 legal moves, 11 tactical cases (
 
 ## Game layout and local board orientation
 
-Analysis and TPGN export controls under the board are hidden during an active game and in analysis mode. They remain available after a game ends, including in the result dialog. The move history uses one row per numbered White–Black pair, with separate columns for the two players and comma-separated plies within a double turn. Each ply is independently selectable; inline engine PV notation and TPGN are unchanged. Local two-player games automatically orient the board toward the next player on a completed, nonterminal turn; the first ply of a double turn does not rotate the board. Undo/redo follow the same handover rule. History browsing does not change orientation, and computer, online and analysis modes retain their fixed or manually selected orientations.
+Analysis and TPGN export controls under the board are hidden during an active game and in analysis mode. They remain available after a game ends, including in the result dialog. The move history uses one row per numbered White–Black pair, with separate columns for the two players and comma-separated plies within a double turn. Each ply is independently selectable; inline engine PV notation and TPGN are unchanged. Local two-player games automatically orient the board toward the next player on a completed, nonterminal turn; the first ply of a double turn does not rotate the board. Undo follows the same handover rule. History browsing does not change orientation, and computer, online and analysis modes retain their fixed or manually selected orientations.
 
 All 19 Node regression tests passed, including grouped-history DOM logic and turn-handover behaviour. Live browser interaction and WASM compilation were not rerun for this HTML-only change.
+
+
+## Rules panel and controls
+
+The rules panel describes the current Thue–Morse turn order, move numbering, king safety, castling, en passant and turn-based automatic draws. The Redo action has been removed; Undo and the existing history navigation controls remain. No game rules, engine code, or difficulty profiles have changed in this UI update.
+
+## Home screen tabs and board resizing
+
+The new-game screen has four keyboard-accessible tabs in order: Play a friend online (default), Computer, Local two-player, and Analysis board. The shared controls are placed in the active tab panel, with only applicable options visible. Invitation links select the online tab; tab switching is temporarily disabled during a room connection. On narrow screens the tabs use two columns. The Settings board-size slider has been removed, but the board's resize handle, double-click reset, keyboard sizing and saved width remain available.
+
+All 22 Node tests passed. A Chromium DOM test using the actual HTML and a mocked ratings endpoint also passed tab switching, keyboard navigation, local game startup, Settings, keyboard resizing, double-click reset and the mobile tab layout. No engine or server implementation changes were made.

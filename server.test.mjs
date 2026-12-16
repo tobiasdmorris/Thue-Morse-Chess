@@ -366,8 +366,8 @@ test('analysis groups equivalent completed double turns and fills from extra can
 test('home mode order, analysis note removal and coordinate sizes',async()=>{
  const {readFileSync}=await import('node:fs');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- const select=html.match(/<select id="mode">(.*?)<\/select>/s)[1];
- assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]),['online','rated','local','analysis']);
+ const tabs=html.match(/<div class="mode-tabs"[^>]*>(.*?)<\/div>/s)[1];
+ assert.deepEqual([...tabs.matchAll(/id="tab-([^"]+)"/g)].map(x=>x[1]),['online','rated','local','analysis']);
  assert.doesNotMatch(html,/setupImportGame|setupTpgnFile|Scores are from White’s perspective/);
  assert.match(html,/id="analysisTpgnFile"/);
  assert.match(html,/\.coord\{[^}]*font:600 20px/);
@@ -447,7 +447,7 @@ test('history rows group White and Black turns while keeping every ply selectabl
  `,{assert});
 });
 
-test('local play flips on turn handover only, including undo and redo; review tools are hidden during play',async()=>{
+test('local play flips on turn handover only, including undo; review tools are hidden during play',async()=>{
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
@@ -474,11 +474,77 @@ test('local play flips on turn handover only, including undo and redo; review to
  move('f1b5');assert.equal(orientation,-1);
  assert.deepEqual(flips,[-1,1,-1,1,-1]);
  $('undo').onclick();assert.equal(orientation,1);$('undo').onclick();assert.equal(orientation,1);
- $('redo').onclick();assert.equal(orientation,1);$('redo').onclick();assert.equal(orientation,-1);
+ move('b1c3');assert.equal(orientation,1);move('f1b5');assert.equal(orientation,-1);
  config.mode='rated';orientLocalTurn({t:-1},{t:1});assert.equal(orientation,-1);
  config.mode='analysis';orientLocalTurn({t:-1},{t:1});assert.equal(orientation,-1);
  config.mode='local';history=[{...start(),b:start().b.map(p=>p==='k'?'.':p)}];cursor=0;
  controls();assert.equal($('openAnalysis').hidden,false);assert.equal($('exportGame').hidden,false);
  config.mode='analysis';controls();assert.equal($('openAnalysis').hidden,true);assert.equal($('exportGame').hidden,true);
  `,{assert});
+});
+
+
+test('rules panel documents completed-turn draws and redo is absent while history navigation remains',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.match(/<details class="rules" open>[\s\S]*?<\/details>/)?.[0];
+ assert.ok(rules);
+ assert.match(rules,/100 consecutive completed player turns/);
+ assert.match(rules,/either ply resets the counter to zero at turn completion/);
+ assert.match(rules,/intermediate positions within a double turn do not/);
+ assert.doesNotMatch(rules,/100 consecutive plies/);
+ assert.doesNotMatch(html,/id="redo"|\$\('redo'\)/);
+ for(const id of ['undo','historyFirst','historyPrev','historyNext','historyLive']){
+   assert.ok(html.includes('id="'+id+'"'),id);
+   assert.ok(html.includes("$('"+id+"').onclick="),id);
+ }
+});
+
+test('home tabs switch mode-specific controls, preserve selection and handle invitations',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const source=html.slice(html.indexOf('const GAME_MODES='),html.indexOf("$('strength').oninput="));
+ const invite=html.slice(html.indexOf('function loadInvite(){'),html.indexOf('initSettings();initBoardResize();'));
+ assert.match(html,/<input type="hidden" id="mode" value="online">/);
+ runInNewContext(`
+ class Element {
+   constructor(){this.attributes={};this.events={};}
+   setAttribute(key,value){this.attributes[key]=value;}
+   addEventListener(key,fn){this.events[key]=fn;}
+   append(child){child.parentElement=this;}
+   focus(){focused=this;}
+ }
+ const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
+ let setupBusy=false,ratingsLoading=false,ratings={},focused,joined;
+ const getRatings=()=>ratings,updateStrengthOptions=()=>{$('strength').disabled=false;};
+ const inviteId=()=> 'a'.repeat(32),storedToken=()=>null,enterRoom=id=>{joined=id;};
+ $('mode').value='online';$('human').value='-1';
+ `+source+invite+`
+ setupFields();
+ function check(mode,colour,strength,join,label){
+   assert.equal($('mode').value,mode);assert.equal($('modeControls').parentElement,$('panel-'+mode));
+   for(const m of GAME_MODES){assert.equal($('panel-'+m).hidden,m!==mode);assert.equal($('tab-'+m).attributes['aria-selected'],String(m===mode));assert.equal($('tab-'+m).tabIndex,m===mode?0:-1);}
+   assert.equal($('colorField').hidden,!colour);assert.equal($('strengthField').hidden,!strength);assert.equal($('joinPanel').hidden,!join);assert.equal($('begin').textContent,label);
+ }
+ check('online',true,false,true,'Create private game');
+ $('tab-rated').events.click();check('rated',true,true,false,'Start game');assert.equal($('human').value,'-1');
+ $('tab-rated').events.keydown({key:'ArrowRight',preventDefault(){}});check('local',false,false,false,'Start game');assert.equal(focused,$('tab-local'));
+ $('tab-analysis').events.click();check('analysis',false,false,false,'Open analysis board');
+ loadInvite();check('online',true,false,true,'Create private game');assert.equal($('joinId').value,'a'.repeat(32));assert.match($('setupError').textContent,/Invitation detected/);
+ setupBusy=true;setupFields();$('tab-rated').events.click();assert.equal($('mode').value,'online');assert.equal($('joinRoom').disabled,true);assert.equal($('tab-rated').disabled,true);
+ setupBusy=false;setupFields();$('tab-rated').events.click();assert.equal($('setupError').textContent,'');
+ ratings=null;setupFields();assert.equal($('begin').disabled,true);
+ `,{assert});
+});
+
+test('settings has no board-size slider but the resize handle retains persisted width and keyboard controls',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/id="boardSize(?:Value)?"|\$\('boardSize(?:Value)?'\)/);
+ assert.match(html,/id="boardResize"/);
+ assert.match(html,/function setBoardSize\(value,save=true\)/);
+ assert.match(html,/localStorage.setItem\(SETTINGS_KEY,JSON.stringify\(preferences\)\)/);
+ assert.match(html,/handle.addEventListener\('pointermove'/);
+ assert.match(html,/handle.addEventListener\('dblclick'/);
+ assert.match(html,/handle.addEventListener\('keydown'/);
 });
