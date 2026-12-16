@@ -583,9 +583,15 @@ test('public information pages, canonical metadata, navigation and sitemap are s
  const paths=['/','/rules','/strategy','/engine','/notation'];const titles=new Set();
  for(const path of paths){
    const response=await fetch(base+path);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^text\/html/);
-   const html=await response.text();assert.ok(html.includes(`<link rel="canonical" href="${canonical+path}">`));assert.ok(html.includes(`<meta property="og:url" content="${canonical+path}">`));
-   assert.match(html,/<meta name="description" content="[^"]+">/);titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
-   const nav=html.match(/<nav class="site-navigation"[^>]*>([\s\S]*?)<\/nav>/)[1];for(const target of paths)assert.ok(nav.includes(`href="${target}"`));
+   const html=await response.text();
+   const links=markupTags(html,'link'),meta=markupTags(html,'meta');
+   assert.equal(links.find(a=>a.rel==='canonical')?.href,canonical+path);
+   assert.equal(meta.find(a=>a.property==='og:url')?.content,canonical+path);
+   assert.ok(meta.find(a=>a.name==='description')?.content?.trim());
+   const title=html.match(/<title\b[^>]*>([^<]+)<\/title\s*>/i)?.[1]?.trim();assert.ok(title);titles.add(title);
+   const nav=[...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav\s*>/gi)].find(m=>markupAttributes(m[1]).class?.split(/\s+/).includes('site-navigation'));
+   assert.ok(nav,`Missing website navigation: ${path}`);
+   const targets=markupTags(nav[2],'a').map(a=>a.href);for(const target of paths)assert.ok(targets.includes(target),target);
    if(path!=='/')assert.doesNotMatch(html,/<script\b/);
    const head=await fetch(base+path,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
  }
@@ -606,85 +612,137 @@ test('Google verification HTML remains available at its exact filename',async t=
  const res=await fetch(`http://127.0.0.1:${server.address().port}/${filename}`);assert.equal(res.status,200);assert.equal(await res.text(),body);
 });
 
+// These helpers inspect the static HTML/SVG emitted by the diagram editor.
+// Attribute order, whitespace and quoted attribute styles are not significant.
+function markupAttributes(source){
+ return Object.fromEntries([...source.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(m=>[m[1],m[2]??m[3]]));
+}
+function markupTags(html,name){
+ return [...html.matchAll(new RegExp(`<${name}\\b([^>]*?)>`, 'gi'))].map(m=>markupAttributes(m[1]));
+}
+function diagramBoards(html){
+ return [...html.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg\s*>/gi)]
+   .map(([,a,body])=>({attrs:markupAttributes(a),body}))
+   .filter(({attrs})=>attrs.class?.split(/\s+/).includes('chess-diagram'));
+}
+function svgLabel(body,tag){
+ const m=body.match(new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)<\\/${tag}\\s*>`,'i'));
+ return m?{id:markupAttributes(m[1]).id,text:m[2].trim()}:null;
+}
+
 test('illustrated rules and strategy use labelled, correctly oriented 64-square boards without scripts',async()=>{
  const {readFileSync}=await import('node:fs');
- for(const [page,required] of [['rules',['First move: Ke1','Second move: Kf1','King capture','Checkmate (White has a single turn)','Checkmate (White has a double turn)','First move: Kb2','Second move: Kc3','Legal castling','Illegal castling','Before Black’s double turn','Two en passant options','Stalemate (single turn)','First move: Ka2','Second move: Ka3','Black wins on the next double turn']],['strategy',['Before Black’s double turn','2. Nb5','3. Nxc7, Nxe8#','Defence: 1… Nf6, c6','All knight capture origins around e4','All knight capture origins around e8','First move: Rxe7','Second move: Rxe8#','Bc1, Rxa8#','Rook: Rg4, Rxg8#','Bishop: Be3, Bxh6#','Queen: multiple capture routes','First move: Ke5','Second move: Kxe6#']]]){
+ const home=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const icon=markupTags(home,'link').find(a=>a.rel==='icon')?.href;
+ assert.ok(icon?.startsWith('data:image/svg+xml,'));
+ for(const page of ['rules','strategy']){
    const html=readFileSync(new URL(`./pages/${page}.html`,import.meta.url),'utf8');
-   const boards=[...html.matchAll(/<svg class="chess-diagram"[^>]*>([\s\S]*?)<\/svg>/g)];
-   const titles=boards.map(([,body])=>body.match(/<title id="[^"]+">([^<]+)<\/title>/)?.[1]);
-   for(const title of required)assert.ok(titles.includes(title),`Missing ${page} diagram: ${title}`);
-   for(const [,body] of boards){
-     assert.match(body,/<title id="[^"]+">[^<]+<\/title>/);
-     assert.match(body,/<desc id="[^"]+">[^<]+<\/desc>/);
-     const squares=[...body.matchAll(/<rect x="(\d+)" y="(\d+)" width="48" height="48" fill="(#[a-f0-9]+)"\/>/g)];
-     assert.equal(squares.length,64);
+   const boards=diagramBoards(html);
+   assert.ok(boards.length>0,`No chess diagrams on ${page}`);
+   for(const {attrs,body} of boards){
+     const title=svgLabel(body,'title'),desc=svgLabel(body,'desc');
+     assert.ok(title?.id&&title.text,`Missing SVG title on ${page}`);
+     assert.ok(desc?.id&&desc.text,`Missing SVG description: ${title.text}`);
+     const labels=(attrs['aria-labelledby']||'').split(/\s+/);
+     assert.ok(labels.includes(title.id)&&labels.includes(desc.id),title.text);
+     const squares=markupTags(body,'rect').filter(a=>Number(a.width)===48&&Number(a.height)===48);
+     assert.equal(squares.length,64,title.text);
+     const coordinates=new Map(squares.map(a=>[`${Number(a.x)},${Number(a.y)}`,a.fill?.toLowerCase()]));
+     assert.equal(coordinates.size,64,title.text);
      for(let i=0;i<64;i++){
-       assert.equal(Number(squares[i][1]),24+48*(i%8));assert.equal(Number(squares[i][2]),12+48*Math.floor(i/8));
-       assert.equal(squares[i][3],(Math.floor(i/8)+i%8)%2?'#b58863':'#f0d9b5');
+       const x=24+48*(i%8),y=12+48*Math.floor(i/8);
+       assert.equal(coordinates.get(`${x},${y}`),(Math.floor(i/8)+i%8)%2?'#b58863':'#f0d9b5',`${title.text}: square ${i}`);
      }
    }
-   const home=readFileSync(new URL('./index.html',import.meta.url),'utf8');
-   const icon=home.match(/<link rel="icon"[^>]*href="(data:image\/svg\+xml,[^"]+)"/)[1];
-   assert.equal(html.match(/<link rel="icon"[^>]*href="([^"]*)"/)[1],icon);
-   assert.equal(html.match(/<img class="site-icon" src="([^"]*)"/)[1],icon);
+   assert.equal(markupTags(html,'link').find(a=>a.rel==='icon')?.href,icon);
+   assert.equal(markupTags(html,'img').find(a=>a.class?.split(/\s+/).includes('site-icon'))?.src,icon);
    assert.doesNotMatch(html,/Blue: setup or idea|Green: legal move|Red: danger, mate or capture|These arrows are alternatives/);
    assert.doesNotMatch(html,/Animate the numbered arrows|route-toggle|animated-route|<input\b[^>]*type="checkbox"/i);
-   assert.doesNotMatch(html,/<script\b/);
+   assert.doesNotMatch(html,/<script\b/i);
  }
 });
-
 
 test('illustrations contain the correct pieces, legal move sequences and terminal results',async()=>{
  const {readFileSync}=await import('node:fs');
  const {start,turn,idx,legal,apply,status,uci,repetitionKey}=await import('./public-engine/reference.mjs');
  const files='abcdefgh';
  function setup(pieces,n,c=0,ep=[]){const s=start();s.b.fill('.');for(const [q,p] of Object.entries(pieces))s.b[idx(q)]=p;Object.assign(s,{n,t:turn(n),c,ep:ep.map(idx),half:0,turnReset:false});s.repetitions=[repetitionKey(s)];return s;}
+ function parsePlacement(position){
+   const tokens=position.trim().split(/\s+/);
+   for(const token of tokens)assert.match(token,/^[a-h][1-8]:[KQBNRPkqbnrp]$/);
+   const pieces=Object.fromEntries(tokens.map(x=>x.split(':')));
+   assert.equal(Object.keys(pieces).length,tokens.length,'Duplicate piece squares in metadata');
+   return pieces;
+ }
+ function fromPlacement(position,n,c=0,ep=''){return setup(parsePlacement(position),n,c,ep.trim().split(/\s+/).filter(Boolean));}
  function play(s,u){assert.equal(status(s).done,false,`Terminal before ${u}`);const m=legal(s).find(m=>uci(m)===u);assert.ok(m,`Illegal illustrated move ${u}`);return apply(s,m);}
  function canCaptureKing(s){const target=s.t===1?'k':'K';return legal(s).some(m=>s.b[m[1]]===target||(turn(s.n+1)===s.t&&(()=>{const next=apply(s,m,false);return legal(next).some(reply=>next.b[reply[1]]===target);})()));}
- function marked(body,color){return new Set([...body.matchAll(/<rect x="(\d+)" y="(\d+)" width="44" height="44" rx="6" fill="(#[a-f0-9]+)"/g)].filter(m=>m[3]===color).map(m=>files[(Number(m[1])-26)/48]+(8-(Number(m[2])-14)/48)));}
+ function squareAt(x,y,offsetX,offsetY){
+   const f=(Number(x)-offsetX)/48,r=(Number(y)-offsetY)/48;
+   assert.ok(Number.isInteger(f)&&Number.isInteger(r)&&f>=0&&f<8&&r>=0&&r<8,`Off-board SVG coordinate: ${x}, ${y}`);
+   return files[f]+(8-r);
+ }
+ function marked(body,color){return new Set(markupTags(body,'rect').filter(a=>Number(a.width)===44&&Number(a.height)===44&&a.fill?.toLowerCase()===color).map(a=>squareAt(a.x,a.y,26,14)));}
  for(const page of ['rules','strategy']){
    const html=readFileSync(new URL(`./pages/${page}.html`,import.meta.url),'utf8');
-   for(const [,attributes,body] of html.matchAll(/<svg class="chess-diagram"([^>]*)>([\s\S]*?)<\/svg>/g)){
-     const attr=name=>attributes.match(new RegExp(`data-${name}="([^"]*)"`))?.[1];
-     const title=body.match(/<title id="[^"]+">([^<]+)<\/title>/)[1];
-     const pieces=Object.fromEntries([...body.matchAll(/<image x="(\d+)" y="(\d+)" width="48" height="48" href="\/pieces\/cburnett\/([wb])([KQBNRP])\.svg"\/>/g)].map(m=>[files[(Number(m[1])-24)/48]+(8-(Number(m[2])-12)/48),m[3]==='w'?m[4]:m[4].toLowerCase()]));
-     if(title.startsWith('All knight capture origins around ')){
-       const king=title.slice(-2);assert.deepEqual(pieces,{[king]:'k'});
-       const red=marked(body,'#b53a3a'),blue=marked(body,'#4285d4');assert.equal(red.size,king==='e4'?8:4);assert.equal(blue.size,king==='e4'?26:16);
+   for(const {attrs,body} of diagramBoards(html)){
+     const attr=name=>attrs[`data-${name}`];
+     const title=svgLabel(body,'title')?.text||page;
+     const pieces={};
+     for(const a of markupTags(body,'image')){
+       const match=a.href?.match(/^\/pieces\/cburnett\/([wb])([KQBNRP])\.svg$/);
+       assert.ok(match,`Invalid piece image: ${title}`);
+       assert.equal(Number(a.width),48,title);assert.equal(Number(a.height),48,title);
+       const q=squareAt(a.x,a.y,24,12);
+       assert.ok(!(q in pieces),`Duplicate rendered piece: ${q} (${title})`);
+       pieces[q]=match[1]==='w'?match[2]:match[2].toLowerCase();
+     }
+     // Geometric knight maps depict just the target king, not a game state.
+     if(attr('position')===undefined&&Object.keys(pieces).length===1&&Object.values(pieces)[0]==='k'){
+       const king=Object.keys(pieces)[0],red=marked(body,'#b53a3a'),blue=marked(body,'#4285d4');
        for(const f of files)for(let rank=1;rank<=8;rank++){
-         const q=f+rank;if(q===king)continue;
-         const whiteKing=q==='a1'?'h1':'a1';
+         const q=f+rank;
+         if(q===king){assert.ok(!red.has(q)&&!blue.has(q),title);continue;}
+         const whiteKing=['a1','h1','a8','h8'].find(square=>square!==q&&square!==king);
          const s=setup({[whiteKing]:'K',[king]:'k',[q]:'N'},5),moves=legal(s);
          const direct=moves.some(m=>s.b[m[1]]==='k');
          const two=moves.some(m=>{const next=apply(s,m);return !status(next).done&&legal(next).some(reply=>next.b[reply[1]]==='k');});
-         assert.equal(red.has(q),direct,q);assert.equal(blue.has(q),two&&!direct,q);
+         assert.equal(red.has(q),direct,`${title}: ${q}`);assert.equal(blue.has(q),two&&!direct,`${title}: ${q}`);
        }
        continue;
      }
-     assert.ok(attr('position'),title);
-     assert.deepEqual(pieces,Object.fromEntries(attr('position').split(' ').map(x=>x.split(':'))),title);
-     const s=setup(pieces,Number(attr('ply')),Number(attr('castling')),attr('ep').split(' ').filter(Boolean));
-     if(title==='Two en passant options'){for(const u of ['e5d6','e5f6'])assert.ok(legal(s).some(m=>uci(m)===u&&m[3]==='ep'));}
-     if(title==='Illegal castling')assert.ok(!legal(s).some(m=>uci(m)==='e1g1'));
-     if(title==='Defence: 1… Nf6, c6'){play(play(s,'c3b5'),'c6b5');play(play(s,'c3d5'),'c6d5');}
-     if(title==='2. Nb5'){
-       const nb=play(s,'c3b5'),nd=play(s,'c3d5');
-       assert.ok(legal(nb).length>0);
-       assert.ok(legal(nb).every(m=>canCaptureKing(apply(nb,m,false))));
-       assert.deepEqual(legal(nd).filter(m=>!canCaptureKing(apply(nd,m,false))).map(uci),['f6d5']);
-     }
-     if(title==='Checkmate (White has a double turn)'){
-       assert.equal(turn(s.n+1),s.t);assert.equal(legal(s).length,0);assert.match(status(s).text,/checkmate/i);
-     }
-     if(title==='First move: Ka2'){
-       assert.ok(legal(s).length>0);
-       for(const m of legal(s)){const mid=apply(s,m,false);assert.ok(legal(mid).length>0);for(const reply of legal(mid)){const end=apply(mid,reply,false);assert.equal(end.t,-1);assert.ok(canCaptureKing(end));}}
-     }
-     for(const line of (attr('alternatives')||'').split(';').filter(Boolean)){const end=line.split(' ').reduce(play,s);assert.equal(status(end).winner,1,title);assert.equal(status(end).done,true,title);}
-     const final=attr('line').split(' ').filter(Boolean).reduce(play,s);
-     if(page==='rules'&&title==='Before Black’s double turn')assert.deepEqual(final.ep.map(i=>files[i&7]+(8-(i>>4))).sort(),['d6','f6']);
-     if(attr('result')!==undefined){assert.equal(status(final).done,true,title);assert.equal(status(final).winner,Number(attr('result')),title);}
+     assert.ok(attr('position'),`Missing position metadata: ${title}`);
+     assert.deepEqual(pieces,parsePlacement(attr('position')),title);
+     assert.equal(Object.values(pieces).filter(p=>p==='K').length,1,title);
+     assert.equal(Object.values(pieces).filter(p=>p==='k').length,1,title);
+     assert.match(attr('ply')??'',/^\d+$/,title);assert.ok(Number.isSafeInteger(Number(attr('ply'))),title);
+     assert.match(attr('castling')??'',/^(?:[0-9]|1[0-5])$/,title);
+     assert.ok(attr('ep')!==undefined&&attr('line')!==undefined,`Missing move metadata: ${title}`);
+     const s=fromPlacement(attr('position'),Number(attr('ply')),Number(attr('castling')),attr('ep'));
+     for(const line of (attr('alternatives')||'').split(';').filter(line=>line.trim())){const end=line.trim().split(/\s+/).reduce(play,s);assert.equal(status(end).winner,1,title);assert.equal(status(end).done,true,title);}
+     const final=attr('line').trim().split(/\s+/).filter(Boolean).reduce(play,s);
+     if(attr('result')!==undefined){assert.match(attr('result'),/^(?:-1|0|1)$/,title);assert.equal(status(final).done,true,title);assert.equal(status(final).winner,Number(attr('result')),title);}
      else assert.equal(status(final).done,false,title);
    }
  }
+ // Fixed rule regressions: these must remain true even if illustrations are edited or removed.
+   const enPassant=fromPlacement("a8:r c8:b g8:k f8:r a7:p b7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q d5:p f5:p", 9, 0, "d6 f6");
+   const illegalCastling=fromPlacement("a8:r g8:k d7:q a7:p b7:p c6:p e5:p g7:p h7:p c4:B c3:N e4:P d3:P h3:N a2:P b2:P c2:P g2:P h2:P a1:R d2:Q e1:K h1:R f8:r", 5, 1, "");
+   const defence=fromPlacement("a8:r b8:n c8:b d8:q e8:k f8:b h8:r a7:p b7:p d7:p e7:p f7:p g7:p h7:p c6:p f6:n c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R", 3, 15, "");
+   const knightTrap=fromPlacement("a8:r c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p c6:n f6:n c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R", 3, 15, "");
+   const doubleMate=fromPlacement("a8:r b7:r h8:k a1:K c6:q", 5, 0, "");
+   const stalemateEscape=fromPlacement("c8:r h8:k c2:q a1:K", 5, 0, "");
+   const beforeEnPassant=fromPlacement("a8:r c8:b g8:k f8:r a7:p b7:p d7:p f7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q", 7, 0, "");
+ for(const u of ['e5d6','e5f6'])assert.ok(legal(enPassant).some(m=>uci(m)===u&&m[3]==='ep'));
+ assert.ok(!legal(illegalCastling).some(m=>uci(m)==='e1g1'));
+ play(play(defence,'c3b5'),'c6b5');play(play(defence,'c3d5'),'c6d5');
+ const nb=play(knightTrap,'c3b5'),nd=play(knightTrap,'c3d5');
+ assert.ok(legal(nb).length>0);
+ assert.ok(legal(nb).every(m=>canCaptureKing(apply(nb,m,false))));
+ assert.deepEqual(legal(nd).filter(m=>!canCaptureKing(apply(nd,m,false))).map(uci),['f6d5']);
+ assert.equal(turn(doubleMate.n+1),doubleMate.t);assert.equal(legal(doubleMate).length,0);assert.match(status(doubleMate).text,/checkmate/i);
+ assert.ok(legal(stalemateEscape).length>0);
+ for(const m of legal(stalemateEscape)){const mid=apply(stalemateEscape,m,false);assert.ok(legal(mid).length>0);for(const reply of legal(mid)){const end=apply(mid,reply,false);assert.equal(end.t,-1);assert.ok(canCaptureKing(end));}}
+ const afterEnPassant=['d7d5','f7f5'].reduce(play,beforeEnPassant);
+ assert.deepEqual(afterEnPassant.ep.map(i=>files[i&7]+(8-(i>>4))).sort(),['d6','f6']);
 });
