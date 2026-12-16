@@ -1,0 +1,101 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from './server.mjs';
+import { randomBytes } from 'node:crypto';
+const token=()=>randomBytes(16).toString('hex');
+const ix=s=>(8-Number(s[1]))*16+'abcdefgh'.indexOf(s[0]);
+const move=(a,b)=>[ix(a),ix(b),'',''];
+test('private room, synchronized Thue–Morse turns, auth, refresh, resignation and capture',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token(),outsider=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [code,created]=await call('',w,{color:1});assert.equal(code,201);const path='/'+created.id;assert.equal(created.color,1);assert.equal(created.joined,false);
+ assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e4')}))[0],409);
+ const [joined,guest]=await call(path+'/join',b,{});assert.equal(joined,200);assert.equal(guest.color,-1);
+ assert.equal((await call(path+'/join',outsider,{}))[0],409);assert.equal((await call(path,outsider))[0],403);
+ assert.equal((await call(path+'/move',b,{ply:0,move:move('e7','e5')}))[0],403);
+ assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e5')}))[0],400);
+ const sequence=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'a2','a3'],[b,'b8','c6'],[w,'a3','a4'],[w,'a4','a5'],[b,'h4','f2'],[b,'f2','e1']];
+ // Black cannot capture e1 through f2; the two-ply capture is valid later.
+ for(let n=0;n<sequence.length;n++){
+   const [who,a,z]=sequence[n];
+   if(n===4){assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','e1')}))[0],400);assert.equal((await call(path+'/move',b,{ply:3,move:move('h4','f2')}))[0],409);}
+   const [c,s]=await call(path+'/move',who,{ply:n,move:move(a,z)});assert.equal(c,200);assert.equal(s.moves.length,n+1);
+ }
+ const [,reconnected]=await call(path+'/join',w,{});assert.equal(reconnected.moves.length,9);assert.equal(reconnected.color,1);
+ assert.equal((await call(path+'/move',w,{ply:9,move:move('a5','a6')}))[0],409);
+ // A check at the start of a double turn can be ignored temporarily, not at its end.
+ const w2=token(),b2=token(),[,room2]=await call('',w2,{color:1}),path2='/'+room2.id;await call(path2+'/join',b2,{});
+ const checkSeq=[[w2,'e2','e4'],[b2,'e7','e5'],[b2,'d8','h4'],[w2,'a2','a3'],[b2,'h4','f2'],[w2,'a3','a4']];
+ for(let n=0;n<checkSeq.length;n++){const [who,a,z]=checkSeq[n];assert.equal((await call(path2+'/move',who,{ply:n,move:move(a,z)}))[0],200);}
+ assert.equal((await call(path2+'/move',w2,{ply:6,move:move('a4','a5')}))[0],400);
+ assert.equal((await call(path2+'/move',w2,{ply:6,move:move('e1','f2')}))[0],200);
+ const [,other]=await call('',w,{color:1});assert.equal(other.id,created.id); // create retry
+ const [,fresh]=await call('',token(),{color:-1});const newPath='/'+fresh.id;
+ await call(newPath+'/join',outsider,{});const [,resigned]=await call(newPath+'/resign',outsider,{});assert.equal(resigned.result.winner,-1);
+ assert.equal((await call(newPath+'/move',outsider,{ply:0,move:move('e2','e4')}))[0],409);
+});
+
+test('online threefold repetition ends the room and prevents further moves',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [,created]=await call('',w,{color:1});const path='/'+created.id;await call(path+'/join',b,{});
+ const {readFileSync}=await import('node:fs');const {createContext,runInContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),ctx=createContext({});
+ runInContext(html.split('// RULES BEGIN')[1].split('// RULES END')[0]+'\nthis.rules={start,legal,apply,status};',ctx);
+ const rules=ctx.rules;let s=rules.start();
+ while(!rules.status(s).done&&s.n<40){const white=s.t===1,from=white?(s.b[ix('g1')]==='N'?'g1':'f3'):(s.b[ix('g8')]==='n'?'g8':'f6'),to=({g1:'f3',f3:'g1',g8:'f6',f6:'g8'})[from];const m=move(from,to);const [code]=await call(path+'/move',white?w:b,{ply:s.n,move:m});assert.equal(code,200);s=rules.apply(s,m);}
+ assert.match(rules.status(s).text,/threefold repetition/);
+ const [rejected]=await call(path+'/move',s.t===1?w:b,{ply:s.n,move:rules.legal(s)[0]});assert.equal(rejected,409);
+ const [,snapshot]=await call(path,s.t===1?w:b);assert.equal(snapshot.moves.length,s.n);
+ assert.equal((await call(path+'/resign',w,{}))[0],409);
+});
+
+test('draw offers are authenticated, decline on opponent move, and end by agreement only on acceptance',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [,created]=await call('',w,{color:1}),path='/'+created.id;
+ assert.equal((await call(path+'/offer-draw',w,{}))[0],409);
+ await call(path+'/join',b,{});
+ assert.equal((await call(path+'/offer-draw',token(),{}))[0],403);
+ const [,offered]=await call(path+'/offer-draw',w,{}),id=offered.drawOffer.id;
+ assert.equal(offered.drawOffer.by,1);assert.equal(offered.result,null);
+ assert.equal((await call(path+'/accept-draw',w,{offerId:id}))[0],403);
+ assert.equal((await call(path+'/offer-draw',b,{}))[0],409);
+ assert.equal((await call(path,b))[1].drawOffer.id,id);
+ assert.equal((await call(path+'/decline-draw',b,{offerId:id}))[1].drawOffer,null);
+ const [,second]=await call(path+'/offer-draw',w,{});
+ assert.equal((await call(path+'/accept-draw',b,{offerId:id}))[0],409);
+ assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e4')}))[1].drawOffer.id,second.drawOffer.id);
+ assert.equal((await call(path+'/move',b,{ply:1,move:move('e7','e5')}))[1].drawOffer,null);
+ const [,third]=await call(path+'/offer-draw',b,{});
+ const [,accepted]=await call(path+'/accept-draw',w,{offerId:third.drawOffer.id});
+ assert.deepEqual(accepted.result,{winner:0,reason:'agreement'});assert.equal(accepted.drawOffer,null);
+ assert.deepEqual((await call(path,b))[1].result,accepted.result);
+ assert.equal((await call(path+'/move',b,{ply:2,move:move('d7','d5')}))[0],409);
+});
+
+
+test('online king capture wins even while the capturing king is attacked',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [,created]=await call('',w,{color:1}),path='/'+created.id;await call(path+'/join',b,{});
+ const seq=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'f1','c4'],[b,'h4','f2'],[w,'c4','f7'],[w,'f7','e8']];
+ for(const [n,[who,a,z]] of seq.entries()){
+   const [code,snapshot]=await call(path+'/move',who,{ply:n,move:move(a,z)});
+   assert.equal(code,200,JSON.stringify(snapshot));
+   assert.equal(snapshot.moves.length,n+1);
+ }
+ // Board-derived results are reconstructed from the synchronized move list;
+ // the separate result field is reserved for resignation and draw agreement.
+ const [,result]=await call(path,b);
+ const {readFileSync}=await import('node:fs'),{createContext,runInContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),ctx=createContext({moves:result.moves});
+ runInContext(html.split('// RULES BEGIN')[1].split('// RULES END')[0],ctx);
+ assert.equal(runInContext('status(moves.reduce((s,m)=>apply(s,m),start())).winner',ctx),1);
+ assert.equal(runInContext('kingAttacked(moves.reduce((s,m)=>apply(s,m),start()),1)',ctx),true);
+ assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],409);
+});

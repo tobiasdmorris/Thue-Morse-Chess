@@ -1,0 +1,2 @@
+export function pack(state,profile,seed){return [state.b.join(''),state.t,state.n,state.c,state.half,state.ep.length,...state.ep,state.repetitions.length,...state.repetitions,profile.nodes,profile.depth,profile.noise,profile.blunder,seed>>>0].join(' ');}
+export function decode(line){const [tag,...moves]=line.trim().split(/\s+/);if(tag!=='turn'||moves.length>2||!moves.every(m=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)))throw Error('Invalid engine response');return moves;}

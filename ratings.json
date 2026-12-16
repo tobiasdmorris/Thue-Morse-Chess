@@ -1,0 +1,169 @@
+{
+  "version": 4,
+  "rulesVersion": "turn-king-capture-3",
+  "anchor": 1100,
+  "fingerprint": "20359d4ebe8e4dcc5b35bb299c1b06a66a27ca1dd5a24c11e042571ca61ed43c",
+  "tolerance": 100,
+  "profiles": {
+    "300": {
+      "index": 3,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.94
+      },
+      "estimated": 324.78518354610804,
+      "se": 25.848728952322045,
+      "withinTolerance": true,
+      "reference": 500,
+      "validation": {
+        "delta": -188.3124306754574,
+        "se": 12.640589285662903,
+        "score": 0.2525,
+        "games": 1000,
+        "capped": 189
+      },
+      "originalTarget": 300
+    },
+    "500": {
+      "index": 6,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.78
+      },
+      "estimated": 513.0976142215654,
+      "se": 22.54711269679105,
+      "withinTolerance": true,
+      "reference": 700,
+      "validation": {
+        "delta": -259.5406770976862,
+        "se": 14.197649980083018,
+        "score": 0.183,
+        "games": 1000,
+        "capped": 2
+      },
+      "originalTarget": 500
+    },
+    "700": {
+      "index": 9,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.5
+      },
+      "estimated": 772.6382913192517,
+      "se": 17.51567943314917,
+      "withinTolerance": true,
+      "reference": 900,
+      "validation": {
+        "delta": -112.78760630649049,
+        "se": 11.570899748512907,
+        "score": 0.343,
+        "games": 1000,
+        "capped": 0
+      },
+      "originalTarget": 700
+    },
+    "900": {
+      "index": 11,
+      "profile": {
+        "depth": 12,
+        "nodes": 1,
+        "noise": 650,
+        "blunder": 0.3
+      },
+      "estimated": 885.4258976257422,
+      "se": 13.14965037613962,
+      "withinTolerance": true,
+      "reference": 1100,
+      "validation": {
+        "delta": -214.5741023742578,
+        "se": 13.14965037613962,
+        "score": 0.225,
+        "games": 1000,
+        "capped": 0
+      },
+      "originalTarget": 900
+    },
+    "1100": {
+      "index": 22,
+      "profile": {
+        "depth": 12,
+        "nodes": 512,
+        "noise": 35,
+        "blunder": 0
+      },
+      "estimated": 1100,
+      "se": 0,
+      "withinTolerance": true,
+      "reference": null
+    },
+    "1300": {
+      "index": 23,
+      "profile": {
+        "depth": 12,
+        "nodes": 768,
+        "noise": 20,
+        "blunder": 0
+      },
+      "estimated": 1252.4288333538968,
+      "se": 12.061324667981495,
+      "withinTolerance": true,
+      "reference": 1100,
+      "validation": {
+        "delta": 152.4288333538968,
+        "se": 12.061324667981495,
+        "score": 0.7065,
+        "games": 1000,
+        "capped": 1
+      },
+      "originalTarget": 1300
+    },
+    "1500": {
+      "index": 26,
+      "profile": {
+        "depth": 12,
+        "nodes": 2048,
+        "noise": 8,
+        "blunder": 0
+      },
+      "estimated": 1449.5823020033727,
+      "se": 17.590106978671653,
+      "withinTolerance": true,
+      "reference": 1300,
+      "validation": {
+        "delta": 197.15346864947577,
+        "se": 12.803761586918679,
+        "score": 0.757,
+        "games": 1000,
+        "capped": 5
+      },
+      "originalTarget": 1500
+    },
+    "1700": {
+      "index": 31,
+      "profile": {
+        "depth": 12,
+        "nodes": 16384,
+        "noise": 0,
+        "blunder": 0
+      },
+      "estimated": 1662.6683433992807,
+      "se": 21.94346049667836,
+      "withinTolerance": true,
+      "reference": 1500,
+      "validation": {
+        "delta": 213.08604139590796,
+        "se": 13.118825978271476,
+        "score": 0.7735,
+        "games": 1000,
+        "capped": 1
+      },
+      "originalTarget": 1700
+    }
+  }
+}

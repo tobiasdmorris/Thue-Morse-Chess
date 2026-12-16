@@ -1,0 +1,10 @@
+.git
+node_modules
+**/*.o
+**/*.exe
+**/*.tmp
+**/calibration-progress*.json
+**/fairy-tuning-*
+public-engine/fairy-engine.mjs
+public-engine/fairy-engine.wasm
+public-engine/source.tar.gz
