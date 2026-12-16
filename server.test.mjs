@@ -411,3 +411,74 @@ test('repetition history records completed turns only',async()=>{
  const middle=play(repeated,'h8g7');assert.equal(status(middle).done,false);
  assert.match(status(play(middle,'g8f6')).text,/threefold repetition/);
 });
+
+test('history rows group White and Black turns while keeping every ply selectable',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const source=html.slice(html.indexOf('const moveNumbers='),html.indexOf('function render(){'));
+ runInNewContext(rules+`
+ class Element {
+   constructor(){this.childNodes=[];this.attributes={};this.value='';this.scrollTop=0;this.scrollHeight=100;this.clientHeight=50;}
+   append(...nodes){this.childNodes.push(...nodes);}
+   replaceChildren(...nodes){this.childNodes=nodes;this.value='';}
+   set textContent(text){this.value=text;this.childNodes=[];}
+   get textContent(){return this.value+this.childNodes.map(node=>node.textContent).join('');}
+   setAttribute(key,value){this.attributes[key]=value;}
+   querySelector(){if(this.attributes['aria-current']==='step')return this;for(const node of this.childNodes){const result=node.querySelector?.();if(result)return result;}return null;}
+   getBoundingClientRect(){return {top:0};}
+ }
+ const panel=new Element(),document={createElement:()=>new Element(),createTextNode:text=>({textContent:text})};
+ const $=()=>panel,preferences={notation:'algebraic'},analysisMode=()=>false;
+ let selectedAt=null;const navigateHistory=at=>{selectedAt=at;};
+ const history=[start()];
+ for(const text of ['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6']){
+   const s=history.at(-1),move=legal(s).find(m=>sq(m[0])+sq(m[1])+m[2]===text);assert.ok(move);history.push(apply(s,move));
+ }
+ `+source+`
+ renderHistory(2,9,true);
+ assert.deepEqual(panel.childNodes.map(row=>row.childNodes.map(cell=>cell.textContent)),[['1.','e4','e5, d5'],['2.','Nf3','Nc6'],['3.','Nc3, Bb5','Nf6, Bd6']]);
+ const black=panel.childNodes[0].childNodes[2];
+ assert.equal(black.childNodes[0].attributes['aria-current'],'step');
+ black.childNodes[2].onclick();assert.equal(selectedAt,3);
+ panel.childNodes[2].childNodes[1].childNodes[2].onclick();assert.equal(selectedAt,7);
+ renderHistory(2,2,false);assert.equal(panel.childNodes.length,1);assert.equal(panel.childNodes[0].childNodes[2].textContent,'e5');
+ renderHistory(0,0,false);assert.equal(panel.textContent,'No moves yet.');
+ `,{assert});
+});
+
+test('local play flips on turn handover only, including undo and redo; review tools are hidden during play',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const play=html.slice(html.indexOf('function orientLocalTurn('),html.indexOf('function choose('));
+ const undo=html.slice(html.indexOf("$('undo').onclick="),html.indexOf("$('resume').onclick="));
+ const reviewTools=html.slice(html.indexOf('const showReviewTools='),html.indexOf('if(analysisMode())refreshAnalysis()'));
+ assert.match(html,/<button id="openAnalysis" hidden>/);assert.match(html,/<button id="exportGame" type="button" hidden>/);
+ runInNewContext(rules+`
+ let config={mode:'local'},history=[start()],cursor=0,paused=false,orientation=1;
+ const flips=[],buttons=new Map(),$=id=>{if(!buttons.has(id))buttons.set(id,{});return buttons.get(id);};
+ const analysisMode=()=>config.mode==='analysis',online=()=>false,viewingHistory=()=>false;
+ const orientBoard=t=>{orientation=t;flips.push(t);};
+ const finished=s=>status(s),playMoveSound=()=>{},resetSelection=()=>{},render=()=>{},scheduleBot=()=>{},cancelBot=()=>{};
+ `+play+undo+`
+ function controls(){${reviewTools}}
+ function move(text){const s=history[cursor],m=legal(s).find(m=>sq(m[0])+sq(m[1])+m[2]===text);assert.ok(m,text);play(m);}
+ controls();assert.equal($('openAnalysis').hidden,true);assert.equal($('exportGame').hidden,true);
+ move('e2e4');assert.equal(orientation,-1);
+ move('e7e5');assert.equal(orientation,-1);
+ move('d7d5');assert.equal(orientation,1);
+ move('g1f3');assert.equal(orientation,-1);
+ move('b8c6');assert.equal(orientation,1);
+ move('b1c3');assert.equal(orientation,1);
+ move('f1b5');assert.equal(orientation,-1);
+ assert.deepEqual(flips,[-1,1,-1,1,-1]);
+ $('undo').onclick();assert.equal(orientation,1);$('undo').onclick();assert.equal(orientation,1);
+ $('redo').onclick();assert.equal(orientation,1);$('redo').onclick();assert.equal(orientation,-1);
+ config.mode='rated';orientLocalTurn({t:-1},{t:1});assert.equal(orientation,-1);
+ config.mode='analysis';orientLocalTurn({t:-1},{t:1});assert.equal(orientation,-1);
+ config.mode='local';history=[{...start(),b:start().b.map(p=>p==='k'?'.':p)}];cursor=0;
+ controls();assert.equal($('openAnalysis').hidden,false);assert.equal($('exportGame').hidden,false);
+ config.mode='analysis';controls();assert.equal($('openAnalysis').hidden,true);assert.equal($('exportGame').hidden,true);
+ `,{assert});
+});
