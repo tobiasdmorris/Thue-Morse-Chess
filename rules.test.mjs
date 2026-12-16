@@ -29,8 +29,8 @@ test('position identity includes turn phase, castling rights and only usable en 
   assert.equal(run(`repetitionKey({...start(),n:0})===repetitionKey({...start(),n:5})`),false);
   assert.equal(run(`repetitionKey({...start(),n:0})===repetitionKey({...start(),n:3})`),true);
   assert.equal(run(`repetitionKey({...start(),c:0})===repetitionKey(start())`),false);
-  assert.equal(run(`repetitionKey({...start(),ep:idx('d6')})===repetitionKey(start())`),true);
-  assert.equal(run(`(()=>{const s=position({a1:'K',h8:'k',e5:'P',d5:'p'});return repetitionKey({...s,ep:idx('d6')})===repetitionKey(s)})()`),false);
+  assert.equal(run(`repetitionKey({...start(),ep:[idx('d6')]})===repetitionKey(start())`),true);
+  assert.equal(run(`(()=>{const s=position({a1:'K',h8:'k',e5:'P',d5:'p'});return repetitionKey({...s,ep:[idx('d6')]})===repetitionKey(s)})()`),false);
 });
 test('threefold repetition is automatic and survives immutable history and worker serialization',()=>{
   run(`var h=[start()];while(!status(h.at(-1)).done&&h.length<40){const s=h.at(-1),white=s.t===1;const from=white?(s.b[idx('g1')]==='N'?'g1':'f3'):(s.b[idx('g8')]==='n'?'g8':'f6');const to=({g1:'f3',f3:'g1',g8:'f6',f6:'g8'})[from];h.push(move(s,from,to));}`);
@@ -44,7 +44,7 @@ test('50-move rule counts 100 plies; pawn moves and captures reset it; king capt
   assert.match(run(`status(move({...position({a1:'K',h8:'k',g1:'N'}),half:99},'g1','f3')).text`),/50-move rule/);
   assert.equal(run(`move({...start(),half:99},'e2','e4').half`),0);
   assert.equal(run(`move({...position({a1:'K',h8:'k',g1:'N',f3:'p'}),half:99},'g1','f3').half`),0);
-  assert.equal(run(`move({...position({a1:'K',h8:'k',e5:'P',d5:'p'}),ep:idx('d6'),half:99},'e5','d6').half`),0);
+  assert.equal(run(`move({...position({a1:'K',h8:'k',e5:'P',d5:'p'}),ep:[idx('d6')],half:99},'e5','d6').half`),0);
   assert.match(run(`status(move({...position({a1:'K',h8:'k',h7:'Q'}),half:99},'h7','h8')).text`),/White wins/);
 });
 test('history styling and rules legend',()=>{
@@ -90,13 +90,33 @@ test('castling is still restricted during the first ply of a double turn',()=>{
   assert.equal(run(`find(position({e1:'K',h1:'R',a8:'k'},5,1),'e1','g1')[3]`),'castle');
 });
 test('en passant exposing the king is illegal on a final move and excluded from repetition identity',()=>{
-  run(`var epPosition={...position({e1:'K',a8:'k',e8:'r',e5:'P',d5:'p'},0),ep:idx('d6')}`);
+  run(`var epPosition={...position({e1:'K',a8:'k',e8:'r',e5:'P',d5:'p'},0),ep:[idx('d6')]}`);
   assert.equal(run(`!!find(epPosition,'e5','d6')`),false);
-  assert.equal(run(`repetitionKey(epPosition)===repetitionKey({...epPosition,ep:-1})`),true);
+  assert.equal(run(`repetitionKey(epPosition)===repetitionKey({...epPosition,ep:[]})`),true);
   assert.equal(run(`!!find({...epPosition,n:5},'e5','d6')`),true);
 });
 test('self-play scores terminal checkmate as a win for the correct side',()=>{
   runInContext(js.slice(js.indexOf('function seeded('),js.indexOf('// Published ratings only.')),ctx);
   assert.equal(run(`benchmarkGame(position({a1:'K',c2:'k',b2:'q'}),1,1,-1,7).score`),1);
   assert.equal(run(`benchmarkGame(position({a1:'K',c2:'k',b2:'q'}),1,1,1,7).score`),0);
+});
+
+test('two pawn double pushes retain both en passant targets through the next turn',()=>{
+  run(`var epDouble=move(move(position({a1:'K',h8:'k',e5:'P',d7:'p',f7:'p'},1),'d7','d5'),'f7','f5')`);
+  for(const dest of ['d6','f6'])assert.equal(run(`find(epDouble,'e5','${dest}')[3]`),'ep');
+  assert.equal(run(`move(epDouble,'e5','d6').b[idx('d5')]`),'.');
+  assert.equal(run(`move(epDouble,'e5','f6').b[idx('f5')]`),'.');
+  assert.equal(run(`move(epDouble,'a1','b1').ep.length`),0);
+});
+test('en passant remains available on the second ply; two captures are possible',()=>{
+  run(`var epTwo=move(position({a1:'K',h8:'k',e5:'P',d7:'p'},4),'d7','d5')`);
+  assert.equal(run(`find(move(epTwo,'a1','b1'),'e5','d6')[3]`),'ep');
+  run(`var epBoth={...position({a1:'K',h8:'k',b5:'P',e5:'P',c5:'p',d5:'p'},5),ep:[idx('c6'),idx('d6')]}`);
+  assert.equal(run(`move(move(epBoth,'b5','c6'),'e5','d6').b[idx('d5')]`),'.');
+  assert.equal(run(`move(move(epBoth,'a1','b1'),'b1','a1').ep.length`),0);
+});
+test('moving the eligible pawn again invalidates the right; black captures symmetrically',()=>{
+  assert.equal(run(`move(move(position({a1:'K',h8:'k',e5:'P',d7:'p'},1),'d7','d5'),'d5','d4').ep.length`),0);
+  run(`var blackEp=move(move(position({a1:'K',h8:'k',d2:'P',f2:'P',e4:'p'},5),'d2','d4'),'f2','f4')`);
+  for(const dest of ['d3','f3'])assert.equal(run(`find(blackEp,'e4','${dest}')[3]`),'ep');
 });

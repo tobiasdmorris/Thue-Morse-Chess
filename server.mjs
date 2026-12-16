@@ -40,7 +40,7 @@ function snapshot(room, player) {
   player.seen = now;
   room.updated = now;
   const opponent = room.players.find(p => p !== player);
-  return {id:room.id, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result};
+  return {id:room.id, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result, drawOffer:room.drawOffer};
 }
 export function createApp() {
   return createServer(async (req,res) => {
@@ -68,10 +68,10 @@ export function createApp() {
         if(existing){send(res,200,snapshot(existing,existing.players[0]));return;}
         if(rooms.size>=1000)throw error(503,'Room capacity reached.');
         const player={token,color:data.color==='random'?(randomBytes(1)[0]%2?1:-1):data.color,seen:Date.now()};
-        const room={id:secret(),players:[player],moves:[],position:start(),result:null,updated:Date.now()};
+        const room={id:secret(),players:[player],moves:[],position:start(),result:null,drawOffer:null,updated:Date.now()};
         rooms.set(room.id,room);send(res,201,snapshot(room,player));return;
       }
-      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|move|resign))?$/);
+      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|move|resign|offer-draw|accept-draw|decline-draw))?$/);
       if(!match)throw error(404,'Not found.');
       cleanRooms();
       const room=rooms.get(match[1]);if(!room)throw error(404,'Room expired or does not exist.');
@@ -83,17 +83,29 @@ export function createApp() {
       }
       const player=room.players.find(p=>p.token===token);if(!player)throw error(403,'Not a player in this room.');
       if(!action && req.method==='GET'){send(res,200,snapshot(room,player));return;}
-      if(req.method!=='POST'||!['move','resign'].includes(action))throw error(405,'Method not allowed.');
+      if(req.method!=='POST'||!['move','resign','offer-draw','accept-draw','decline-draw'].includes(action))throw error(405,'Method not allowed.');
       const data=await body(req);
       if(room.players.length!==2)throw error(409,'Waiting for the second player.');
       if(room.result || status(room.position).done)throw error(409,'Game finished.');
-      if(action==='resign') {room.result={winner:-player.color,reason:'resignation'};send(res,200,snapshot(room,player));return;}
+      if(action==='resign') {room.result={winner:-player.color,reason:'resignation'};room.drawOffer=null;send(res,200,snapshot(room,player));return;}
+      if(action==='offer-draw') {
+        if(room.drawOffer)throw error(409,'A draw offer is already pending.');
+        room.drawOffer={by:player.color,id:secret()};
+        send(res,200,snapshot(room,player));return;
+      }
+      if(action==='accept-draw'||action==='decline-draw') {
+        if(!room.drawOffer||room.drawOffer.id!==data?.offerId)throw error(409,'Draw offer is no longer available.');
+        if(room.drawOffer.by===player.color)throw error(403,'Only the other player may respond.');
+        if(action==='accept-draw')room.result={winner:0,reason:'agreement'};
+        room.drawOffer=null;send(res,200,snapshot(room,player));return;
+      }
       if(!data || data.ply!==room.position.n)throw error(409,'Position changed. Refresh and retry.');
       if(room.position.t!==player.color)throw error(403,'It is not your turn.');
       if(!Array.isArray(data.move)||data.move.length!==4)throw error(400,'Invalid move.');
       const move=legal(room.position).find(m=>m.every((v,i)=>v===data.move[i]));
       if(!move)throw error(400,'Illegal move.');
       room.position=apply(room.position,move);room.moves.push(move);
+      if(room.drawOffer?.by===-player.color||status(room.position).done)room.drawOffer=null;
       send(res,200,snapshot(room,player));
     }catch(e){if(!res.headersSent)send(res,e.code && Number.isInteger(e.code)?e.code:500,{error:e.code && Number.isInteger(e.code)?e.message:'Server error.'});else res.end();}
   });

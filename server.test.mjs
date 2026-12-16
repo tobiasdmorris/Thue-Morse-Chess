@@ -51,3 +51,28 @@ test('online threefold repetition ends the room and prevents further moves',asyn
  const [,snapshot]=await call(path,s.t===1?w:b);assert.equal(snapshot.moves.length,s.n);
  assert.equal((await call(path+'/resign',w,{}))[0],409);
 });
+
+test('draw offers are authenticated, decline on opponent move, and end by agreement only on acceptance',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
+ async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
+ const [,created]=await call('',w,{color:1}),path='/'+created.id;
+ assert.equal((await call(path+'/offer-draw',w,{}))[0],409);
+ await call(path+'/join',b,{});
+ assert.equal((await call(path+'/offer-draw',token(),{}))[0],403);
+ const [,offered]=await call(path+'/offer-draw',w,{}),id=offered.drawOffer.id;
+ assert.equal(offered.drawOffer.by,1);assert.equal(offered.result,null);
+ assert.equal((await call(path+'/accept-draw',w,{offerId:id}))[0],403);
+ assert.equal((await call(path+'/offer-draw',b,{}))[0],409);
+ assert.equal((await call(path,b))[1].drawOffer.id,id);
+ assert.equal((await call(path+'/decline-draw',b,{offerId:id}))[1].drawOffer,null);
+ const [,second]=await call(path+'/offer-draw',w,{});
+ assert.equal((await call(path+'/accept-draw',b,{offerId:id}))[0],409);
+ assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e4')}))[1].drawOffer.id,second.drawOffer.id);
+ assert.equal((await call(path+'/move',b,{ply:1,move:move('e7','e5')}))[1].drawOffer,null);
+ const [,third]=await call(path+'/offer-draw',b,{});
+ const [,accepted]=await call(path+'/accept-draw',w,{offerId:third.drawOffer.id});
+ assert.deepEqual(accepted.result,{winner:0,reason:'agreement'});assert.equal(accepted.drawOffer,null);
+ assert.deepEqual((await call(path,b))[1].result,accepted.result);
+ assert.equal((await call(path+'/move',b,{ply:2,move:move('d7','d5')}))[0],409);
+});

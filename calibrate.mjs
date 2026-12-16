@@ -9,7 +9,26 @@ if(positionals.length>1)throw Error('Usage: node calibrate.mjs [validation pairs
 const options={validationPairs:integer(positionals[0]??50,1,10000),tunePairs:integer(values['tune-pairs'],1,10000),attempts:integer(values.attempts,1,candidates.length),tolerance:integer(values.tolerance,1,1000)};
 const workerCount=integer(values.workers,1,64);
 const progressPath=new URL('./calibration-progress.json',import.meta.url),ratingsPath=new URL('./ratings.json',import.meta.url);
-function atomic(path,data){const tmp=new URL(path.href+'.tmp');writeFileSync(tmp,JSON.stringify(data,null,2));renameSync(tmp,path);}
+const retryableFileErrors=new Set(['EPERM','EACCES','EBUSY']);
+const retrySignal=new Int32Array(new SharedArrayBuffer(4));
+function retryFileOperation(operation,description){
+  const deadline=Date.now()+60000;
+  let delay=100, warned=false;
+  for(;;){
+    try{return operation();}
+    catch(error){
+      if(!retryableFileErrors.has(error.code)||Date.now()>=deadline)throw error;
+      if(!warned){console.warn(`${description}: file temporarily locked; retrying for up to 60 seconds.`);warned=true;}
+      Atomics.wait(retrySignal,0,0,Math.min(delay,Math.max(0,deadline-Date.now())));
+      delay=Math.min(delay*2,1000);
+    }
+  }
+}
+function atomic(path,data){
+  const tmp=new URL(path.href+'.tmp'),json=JSON.stringify(data,null,2);
+  retryFileOperation(()=>writeFileSync(tmp,json),`Writing ${tmp.pathname}`);
+  retryFileOperation(()=>renameSync(tmp,path),`Replacing ${path.pathname}`);
+}
 const base={index:anchorIndex,profile:candidates[anchorIndex],estimated:anchor,se:0,withinTolerance:true,reference:null};
 let state={version:1,fingerprint,options,profiles:{[anchor]:base},work:{}};
 if(values['publish-only']&&!existsSync(progressPath))throw Error('No calibration-progress.json to publish.');
@@ -29,7 +48,11 @@ async function collect(pairs,count,reference,candidate,id,label){
       const worker=new Worker(new URL('./calibration-worker.mjs',import.meta.url));workers.push(worker);
       function dispatch(){const index=missing.shift();if(index===undefined){resolve();return;}worker.postMessage({index,reference,candidate,seed:seedFor(id,index)});}
       worker.on('error',reject);worker.on('exit',code=>{if(code!==0)reject(Error('Worker exited: '+code));});
-      worker.on('message',({index,pair,error})=>{if(error){reject(Error(error));return;}pairs[index]=pair;save();console.log(`${label}: ${pairs.filter(Boolean).length}/${count} pairs`);dispatch();});dispatch();
+      worker.on('message',({index,pair,error})=>{
+        if(error){reject(Error(error));return;}
+        try{pairs[index]=pair;save();console.log(`${label}: ${pairs.filter(Boolean).length}/${count} pairs`);dispatch();}
+        catch(error){reject(error);}
+      });dispatch();
     })));
   }finally{await Promise.all(workers.map(w=>w.terminate()));}
 }
@@ -73,7 +96,7 @@ if(!values['publish-only'])for(const target of order){
   state.profiles[target]={index:best.index,profile:candidate,estimated,se,withinTolerance,reference:ref,validation:result};save();
   console.log(`${target} target: estimated ${Math.round(estimated)} (approx. 95% interval ${Math.round(estimated-1.96*se)}–${Math.round(estimated+1.96*se)}); ${withinTolerance?'within tolerance':'MISSED TARGET'}; ${result.capped} capped draws`);
 }
-const published={version:4,rulesVersion:'turn-safety-1',anchor,fingerprint,tolerance:options.tolerance,profiles:assigned()};
+const published={version:4,rulesVersion:'turn-en-passant-2',anchor,fingerprint,tolerance:options.tolerance,profiles:assigned()};
 atomic(ratingsPath,published);
 console.table(Object.entries(published.profiles).map(([target,p])=>({target,originalTarget:p.originalTarget??anchor,estimated:Math.round(p.estimated),nodes:p.profile.nodes,noise:p.profile.noise,blunder:p.profile.blunder,withinTolerance:p.withinTolerance})));
 const available=Object.keys(published.profiles).map(Number);

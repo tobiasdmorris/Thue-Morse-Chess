@@ -75,7 +75,7 @@ test('browser hides unvalidated tails of old and new fixed-target files',()=>{
   runInContext('publishedProfiles=validatedProfiles(data);updateStrengthOptions(getRatings())',c);
   assert.equal(get('strength').value,'0');
   assert.equal(get('strength').disabled,true);
-  assert.equal(get('strengthValue').textContent,'1100 Elo');
+  assert.equal(get('strengthValue').textContent,'Level 1');
   assert.equal(runInContext('selectedStrength()',c),1100);
 });
 
@@ -107,10 +107,12 @@ test('strength slider skips gaps, preserves choice, and handles no ratings',()=>
   assert.equal(runInContext('selectedStrength()',c),null);
   runInContext('updateStrengthOptions({1100:{},1700:{},1900:{}})',c);
   assert.equal(get('strength').max,'2');
+  assert.equal(get('strengthMin').textContent,'Level 1');
+  assert.equal(get('strengthMax').textContent,'Level 3');
   assert.equal(get('strength').value,'1');
-  assert.equal(get('strengthValue').textContent,'1700 Elo');
+  assert.equal(get('strengthValue').textContent,'Level 2');
   get('strength').value='2';runInContext('updateStrengthLabel()',c);
-  assert.equal(get('strength')['aria-valuetext'],'1900 Elo');
+  assert.equal(get('strength')['aria-valuetext'],'Level 3');
   runInContext('updateStrengthOptions({1100:{},1700:{},1900:{}})',c);
   assert.equal(runInContext('selectedStrength()',c),1900);
   get('strength').value='0';runInContext('updateStrengthLabel()',c);

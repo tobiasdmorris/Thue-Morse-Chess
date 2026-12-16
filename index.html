@@ -17,7 +17,8 @@
 #openSettings{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;border-radius:8px;color:CanvasText}#openSettings:hover{background:color-mix(in srgb,CanvasText 9%,transparent)}#openSettings:focus-visible{outline:2px solid Highlight}#openSettings svg{width:24px;height:24px;display:block}
 .board-frame{position:relative;width:100%;--coord-gutter:20px}.board-frame[data-coordinates="outside"]{padding-left:var(--coord-gutter);padding-bottom:var(--coord-gutter)}.outside-ranks,.outside-files{display:none;position:absolute;pointer-events:none;font:600 12px system-ui;color:CanvasText}.board-frame[data-coordinates="outside"] .outside-ranks{display:grid;grid-template-rows:repeat(8,1fr);left:0;top:1px;bottom:calc(var(--coord-gutter) + 1px);width:var(--coord-gutter)}.board-frame[data-coordinates="outside"] .outside-files{display:grid;grid-template-columns:repeat(8,1fr);left:calc(var(--coord-gutter) + 1px);right:1px;bottom:0;height:var(--coord-gutter)}.outside-ranks span,.outside-files span{display:grid;place-items:center}.square.light .coord{color:#29231e}.square.dark .coord{color:#fffaf0;text-shadow:0 1px 2px #0008}
 .result-dialog{width:min(400px,calc(100% - 24px));padding:24px;border:1px solid #8888;border-radius:12px;background:Canvas;color:CanvasText;text-align:center}.result-dialog::backdrop{background:#0008}.result-dialog h2{font-size:1.55rem;margin:0 0 8px}.result-dialog p{margin:0 0 20px}.result-dialog .actions{justify-content:center;margin:0}.result-dialog #resultNewGame{background:#346d55;color:white;border-color:transparent}
-</style></head><body><main><header class="app-header"><h1>Thue–Morse Chess</h1><button id="openSettings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.8a8 8 0 0 1 1.6.9L19 4.8l2 3.5-2.1 1.9a8 8 0 0 1 0 1.8l2.1 1.9-2 3.5-2.8-.9a8 8 0 0 1-1.6.9L14 20h-4l-.6-2.8a8 8 0 0 1-1.6-.9l-2.8.9-2-3.5L5.1 12a8 8 0 0 1 0-1.8L3 8.3l2-3.5 2.8.9a8 8 0 0 1 1.6-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField"><span class="strength-heading"><span id="strengthLabel">Computer strength</span><output id="strengthValue" for="strength">—</output></span><input type="range" id="strength" min="0" max="0" step="1" value="0" aria-labelledby="strengthLabel" aria-valuetext="Unavailable" disabled><span class="strength-endpoints" aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div><div class="setup-notice"><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Higher levels are stronger. Difficulty is estimated from engine self-play.</p></div><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div id="boardFrame" class="board-frame" data-coordinates="inside"><div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div><div id="board" class="board" aria-label="Chessboard"></div><div id="outsideFiles" class="outside-files" aria-hidden="true"></div></div><nav class="history-nav" aria-label="Position history"><button id="historyFirst" title="Starting position (Up arrow)" aria-label="Starting position" aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)" aria-label="Previous position" aria-keyshortcuts="ArrowLeft">‹</button><span id="historyPosition" class="history-position" aria-live="polite"></span><button id="historyNext" title="Next position (Right arrow)" aria-label="Next position" aria-keyshortcuts="ArrowRight">›</button><button id="historyLive" title="Latest position (Down arrow)" aria-label="Latest position" aria-keyshortcuts="ArrowDown">›|</button></nav><p id="reviewStatus" class="review-status muted" hidden></p><div id="promotion" class="promotion" hidden><p>Promote to:</p><div id="choices" class="actions"></div></div><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="resign" hidden>Resign</button><button id="flip" title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="help" class="muted" aria-live="polite"></p></section><aside><h2>Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, with king safety enforced at the end of each complete turn. During the first move of a double turn the king may be temporarily exposed, provided a legal safe continuation exists. A legal king capture or checkmate wins. Castling is forbidden while the king is attacked, through an attacked square, or onto an attacked square. Normal castling rights and empty-square requirements remain.</p><p>En passant is available only on the immediately following ply, if played by the opponent. A player with no legal move loses if in check, otherwise draws. The game automatically draws on the third occurrence of the same position (including side to move, one or two moves remaining in its turn, castling rights and available en passant), or after 100 consecutive plies without a pawn move or capture. There is no insufficient-material draw.</p></details></aside></div></main>
+#drawResponse[hidden]{display:none}
+</style></head><body><main><header class="app-header"><h1>Thue–Morse Chess</h1><button id="openSettings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.8a8 8 0 0 1 1.6.9L19 4.8l2 3.5-2.1 1.9a8 8 0 0 1 0 1.8l2.1 1.9-2 3.5-2.8-.9a8 8 0 0 1-1.6.9L14 20h-4l-.6-2.8a8 8 0 0 1-1.6-.9l-2.8.9-2-3.5L5.1 12a8 8 0 0 1 0-1.8L3 8.3l2-3.5 2.8.9a8 8 0 0 1 1.6-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><section id="setup" class="setup"><h2>New game</h2><div class="setup-fields"><label>Opponent<select id="mode"><option value="rated">Computer</option><option value="local">Local two-player</option><option value="online">Play a friend online</option></select></label><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField"><span class="strength-heading"><span id="strengthLabel">Computer strength</span><output id="strengthValue" for="strength">—</output></span><input type="range" id="strength" min="0" max="0" step="1" value="0" aria-labelledby="strengthLabel" aria-valuetext="Unavailable" disabled><span class="strength-endpoints" aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div><div class="setup-notice"><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Higher levels are stronger. Difficulty is estimated from engine self-play.</p></div><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div id="boardFrame" class="board-frame" data-coordinates="inside"><div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div><div id="board" class="board" aria-label="Chessboard"></div><div id="outsideFiles" class="outside-files" aria-hidden="true"></div></div><nav class="history-nav" aria-label="Position history"><button id="historyFirst" title="Starting position (Up arrow)" aria-label="Starting position" aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)" aria-label="Previous position" aria-keyshortcuts="ArrowLeft">‹</button><span id="historyPosition" class="history-position" aria-live="polite"></span><button id="historyNext" title="Next position (Right arrow)" aria-label="Next position" aria-keyshortcuts="ArrowRight">›</button><button id="historyLive" title="Latest position (Down arrow)" aria-label="Latest position" aria-keyshortcuts="ArrowDown">›|</button></nav><p id="reviewStatus" class="review-status muted" hidden></p><div id="promotion" class="promotion" hidden><p>Promote to:</p><div id="choices" class="actions"></div></div><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="resume" hidden>Resume computer</button><button id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip" title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="drawStatus" aria-live="polite" hidden></p><div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button id="declineDraw">Decline draw</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="help" class="muted" aria-live="polite"></p></section><aside><h2>Move history</h2><div id="history" class="history"></div><details class="rules" open><summary>Rules</summary><p>At zero-indexed ply n, the parity of the number of 1s in binary n determines the player. White moves for even parity; Black for odd parity.</p><p>Standard piece movement, with king safety enforced at the end of each complete turn. During the first move of a double turn the king may be temporarily exposed, provided a legal safe continuation exists. A legal king capture or checkmate wins. Castling is forbidden while the king is attacked, through an attacked square, or onto an attacked square. Normal castling rights and empty-square requirements remain.</p><p>En passant is available only on the immediately following ply, if played by the opponent. A player with no legal move loses if in check, otherwise draws. The game automatically draws on the third occurrence of the same position (including side to move, one or two moves remaining in its turn, castling rights and available en passant), or after 100 consecutive plies without a pawn move or capture. There is no insufficient-material draw.</p></details></aside></div></main>
 <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-heading"><h2 id="settingsTitle">Settings</h2><button id="closeSettings" aria-label="Close settings">Close</button></div><div class="settings-fields"><label>Piece style<select id="pieceStyle"><option value="cburnett">CBurnett</option><option value="merida">Merida</option><option value="staunty">Staunty</option><option value="maestro">Maestro</option><option value="chessnut">Chessnut</option><option value="cardinal">Cardinal</option><option value="gioco">Gioco</option><option value="tatiana">Tatiana</option><option value="spatial">Spatial</option><option value="fantasy">Fantasy</option><option value="celtic">Celtic</option><option value="rhosgfx">RhosGFX</option></select></label><label>Board colour<select id="boardTheme"><option value="brown">Brown</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="sand">Sand</option><option value="purple">Purple</option><option value="olive">Olive</option><option value="rose">Rose</option></select></label><div id="settingsPreview" class="settings-preview" aria-label="Piece and board preview"></div><label>Board coordinates<select id="coordinateStyle"><option value="inside">Inside the board</option><option value="outside">Outside the board</option><option value="off">Off</option></select></label><label>Move input<select id="moveInput"><option value="both">Drag and click</option><option value="drag">Drag-to-move only</option><option value="click">Click-to-move only</option></select></label></div><p id="settingsCredits" class="settings-credits"></p><p id="pieceLoadNotice" class="muted" hidden>Some artwork could not load. Built-in vector pieces are shown instead.</p><div class="actions"><button id="resetSettings">Restore defaults</button><button id="doneSettings">Done</button></div><p class="muted">Settings are saved on this browser.</p></dialog><dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle" aria-describedby="resultReason"><h2 id="resultTitle">Game over</h2><p id="resultReason"></p><div class="actions"><button id="resultReview" autofocus>Review board</button><button id="resultNewGame">New game</button></div></dialog><script>
 // RULES BEGIN
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'\u265F\uFE0E','.':''};
@@ -42,12 +43,39 @@ function attacks(s,target,by){
   return false;
 }
 function kingAttacked(s,color=s.t){return attacks(s,s.b.indexOf(color===1?'K':'k'),-color);}
+// Each target belongs to the colour that can capture there: rank 6 for White,
+// rank 3 for Black. A target survives until that colour finishes its turn.
+function epColor(target){return (target>>4)===2?1:-1;}
+function epTargets(s){return (Array.isArray(s.ep)?s.ep:[]).filter(target=>on(target)&&((target>>4)===2||(target>>4)===5)&&s.b[target+16*epColor(target)]===(epColor(target)===1?'p':'P'));}
+function enPassantMoves(s,targets=epTargets(s)){
+  const out=[];
+  for(const t of targets){
+    if(epColor(t)!==s.t||s.b[t]!=='.')continue;
+    for(const d of [-1,1]){const f=t+16*s.t+d;if(on(f)&&s.b[f]===(s.t===1?'P':'p'))out.push([f,t,'','ep']);}
+  }
+  return out;
+}
 function repetitionKey(s){
-  // Only an actually available en passant capture changes the position identity.
-  const ep=s.ep>=0&&pseudo(s).some(m=>m[3]==='ep'&&(
-    turn(s.n+1)!==s.t?safeAfter(s,m):pseudo({...s,b:moveBoard(s,m),n:s.n+1,ep:-1}).some(reply=>safeAfter({...s,b:moveBoard(s,m),n:s.n+1,ep:-1},reply))
-  ))?s.ep:-1;
-  return s.b.join('')+':'+s.t+':'+(turn(s.n+1)===s.t?2:1)+':'+s.c+':'+ep;
+  const targets=epTargets(s),double=turn(s.n+1)===s.t;
+  // Pending rights created by the current player must survive until handover.
+  const relevant=new Set(targets.filter(t=>epColor(t)!==s.t));
+  const active=targets.filter(t=>epColor(t)===s.t);
+  if(active.length){
+    const immediate=enPassantMoves(s,active);
+    if(!double){for(const m of immediate)if(safeAfter(s,m))relevant.add(m[1]);}
+    else{
+      // A capture may be prepared by the first move or made on that move,
+      // provided the complete turn can finish with a safe king.
+      for(const m of pseudo(s)){
+        if(s.b[m[1]].toLowerCase()==='k')continue;
+        const next=advance(s,m);
+        if(m[3]==='ep'&&pseudo(next).some(reply=>safeAfter(next,reply)))relevant.add(m[1]);
+        for(const reply of enPassantMoves(next))if(safeAfter(next,reply))relevant.add(reply[1]);
+        if(active.every(t=>relevant.has(t)))break;
+      }
+    }
+  }
+  return s.b.join('')+':'+s.t+':'+(double?2:1)+':'+s.c+':'+[...relevant].sort((a,b)=>a-b).join(',');
 }
 function drawReason(s){
   // A draw cannot terminate a double turn while its moving king is exposed.
@@ -66,8 +94,8 @@ function castleSafe(s,f,t){
   const rf=step===1?f+3:f-4;b[f+step]=b[rf];b[rf]='.';
   return !attacks({b},t,enemy);
 }
-function start(){const b=Array(128).fill('.');['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'].forEach((r,y)=>[...r].forEach((p,x)=>b[y*16+x]=p));const s={b,t:1,n:0,c:15,ep:-1,last:null,label:'',half:0};s.repetitions=[repetitionKey(s)];return s;}
-function pseudo(s){if(!s.b.includes('K')||!s.b.includes('k'))return [];const out=[];for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;const p=s.b[f].toLowerCase();const add=(t,flag='')=>{if(p==='p'&&((t>>4)===0||(t>>4)===7)){for(const q of ['q','r','b','n'])out.push([f,t,q,flag]);}else out.push([f,t,'',flag]);};if(p==='p'){const t=f-16*s.t;if(on(t)&&s.b[t]==='.'){add(t);const u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&s.b[u]==='.')add(u);}for(const d of [-1,1]){const u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);else if(u===s.ep&&s.b[u]==='.'&&s.b[u+16*s.t]===(s.t===1?'p':'P'))add(u,'ep');}}else{for(const d of (dirs[p]||dirs.k))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=='.'||p==='n'||p==='k')break;}const home=s.t===1?116:4,rook=s.t===1?'R':'r',bits=s.t===1?[1,2]:[4,8];if(p==='k'&&f===home){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==='.'&&s.b[f+2]==='.'&&castleSafe(s,f,f+2))add(f+2,'castle');if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==='.'&&s.b[f-2]==='.'&&s.b[f-3]==='.'&&castleSafe(s,f,f-2))add(f-2,'castle');}}}return out;}
+function start(){const b=Array(128).fill('.');['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'].forEach((r,y)=>[...r].forEach((p,x)=>b[y*16+x]=p));const s={b,t:1,n:0,c:15,ep:[],last:null,label:'',half:0};s.repetitions=[repetitionKey(s)];return s;}
+function pseudo(s){if(!s.b.includes('K')||!s.b.includes('k'))return [];const out=enPassantMoves(s);for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;const p=s.b[f].toLowerCase();const add=(t,flag='')=>{if(p==='p'&&((t>>4)===0||(t>>4)===7)){for(const q of ['q','r','b','n'])out.push([f,t,q,flag]);}else out.push([f,t,'',flag]);};if(p==='p'){const t=f-16*s.t;if(on(t)&&s.b[t]==='.'){add(t);const u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&s.b[u]==='.')add(u);}for(const d of [-1,1]){const u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);}}else{for(const d of (dirs[p]||dirs.k))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=='.'||p==='n'||p==='k')break;}const home=s.t===1?116:4,rook=s.t===1?'R':'r',bits=s.t===1?[1,2]:[4,8];if(p==='k'&&f===home){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==='.'&&s.b[f+2]==='.'&&castleSafe(s,f,f+2))add(f+2,'castle');if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==='.'&&s.b[f-2]==='.'&&s.b[f-3]==='.'&&castleSafe(s,f,f-2))add(f-2,'castle');}}}return out;}
 function notation(s,m){const [f,t,promo,flag]=m,p=s.b[f].toUpperCase(),cap=s.b[t]!=='.'||flag==='ep';if(flag==='castle')return t>f?'O-O':'O-O-O';let text='';if(p!=='P'){text=p;const other=legal(s).filter(x=>x[0]!==f&&x[1]===t&&s.b[x[0]]===s.b[f]);if(other.length)text+=!other.some(x=>(x[0]&7)===(f&7))?sq(f)[0]:!other.some(x=>(x[0]>>4)===(f>>4))?sq(f)[1]:sq(f);}else if(cap)text=sq(f)[0];return text+(cap?'x':'')+sq(t)+(promo?'='+promo.toUpperCase():'')+(s.b[t].toLowerCase()==='k'?'#':'');}
 function moveBoard(s,m){
   const [f,t,promo,flag]=m,b=s.b.slice(),piece=b[f];
@@ -91,7 +119,28 @@ function legal(s,firstOnly=false){
   }
   return out;
 }
-function apply(s,m,withNotation=true){const [f,t,promo,flag]=m,b=moveBoard(s,m),piece=s.b[f],captured=s.b[t];let c=s.c;if(piece==='K'||captured==='K')c&=~3;if(piece==='k'||captured==='k')c&=~12;const rookBit={119:1,112:2,7:4,0:8};if(piece.toLowerCase()==='r')c&=~(rookBit[f]||0);if(captured.toLowerCase()==='r')c&=~(rookBit[t]||0);const n=s.n+1,next=turn(n);const irreversible=piece.toLowerCase()==='p'||captured!=='.'||flag==='ep';const result={b,t:next,n,c,half:irreversible?0:(s.half??0)+1,ep:next!==s.t&&piece.toLowerCase()==='p'&&Math.abs(t-f)===32?(t+f)/2:-1,last:[f,t],label:withNotation?color(s.t)+' · '+notation(s,m):''};result.repetitions=[...(irreversible||c!==s.c?[]:(s.repetitions??[repetitionKey(s)])),repetitionKey(result)];return result;}
+function advance(s,m){
+  const [f,t,promo,flag]=m,b=moveBoard(s,m),piece=s.b[f],captured=s.b[t];let c=s.c;
+  if(piece==='K'||captured==='K')c&=~3;if(piece==='k'||captured==='k')c&=~12;
+  const rookBit={119:1,112:2,7:4,0:8};
+  if(piece.toLowerCase()==='r')c&=~(rookBit[f]||0);if(captured.toLowerCase()==='r')c&=~(rookBit[t]||0);
+  const n=s.n+1,next=turn(n),irreversible=piece.toLowerCase()==='p'||captured!=='.'||flag==='ep';
+  // Expire the capturing player's rights only at the end of their full turn.
+  // Moving or capturing the eligible pawn invalidates its right immediately.
+  const ep=epTargets(s).filter(target=>{
+    const owner=epColor(target),victim=target+16*owner;
+    return !(owner===s.t&&next!==s.t)&&f!==victim&&b[victim]===(owner===1?'p':'P');
+  });
+  if(piece.toLowerCase()==='p'&&Math.abs(t-f)===32)ep.push((t+f)/2);
+  return {b,t:next,n,c,half:irreversible?0:(s.half??0)+1,ep,last:[f,t],label:''};
+}
+function apply(s,m,withNotation=true){
+  const result=advance(s,m);
+  const irreversible=result.half===0||result.c!==s.c;
+  result.label=withNotation?color(s.t)+' · '+notation(s,m):'';
+  result.repetitions=[...(irreversible?[]:(s.repetitions??[repetitionKey(s)])),repetitionKey(result)];
+  return result;
+}
 function status(s,moves){
   if(!s.b.includes('K'))return {done:true,winner:-1,text:'Black wins — king captured.'};
   if(!s.b.includes('k'))return {done:true,winner:1,text:'White wins — king captured.'};
@@ -178,7 +227,7 @@ function searchVariant(root,level,hint='',rated=false,rng=Math.random){
   }
   return {move:ranked[0].m,depth:completed,nodes};
 }
-const variantSource=[`const dirs=${JSON.stringify({'n':[-33,-31,-18,-14,14,18,31,33],'b':[-17,-15,15,17],'r':[-16,-1,1,16],'k':[-17,-16,-15,-1,1,15,16,17]})};`, `const on=${on.toString()},side=${side.toString()},sq=${sq.toString()},color=${color.toString()};`,turn,repetitionKey,drawReason,castleSafe,kingAttacked,pseudo,moveBoard,safeAfter,legal,apply,notation,status,`const LEVELS=${JSON.stringify(LEVELS)},RATED=${JSON.stringify(RATED)},VALUE=${JSON.stringify(VALUE)},MATE=${MATE};`,attacks,evaluate,`const uci=${uci.toString()};`,orderScore,searchVariant,`onmessage=e=>{try{postMessage({result:searchVariant(e.data.s,e.data.level,e.data.hint,e.data.rated)});}catch(error){postMessage({error:String(error)});}};`].map(String).join('\n');
+const variantSource=[`const dirs=${JSON.stringify({'n':[-33,-31,-18,-14,14,18,31,33],'b':[-17,-15,15,17],'r':[-16,-1,1,16],'k':[-17,-16,-15,-1,1,15,16,17]})};`, `const on=${on.toString()},side=${side.toString()},sq=${sq.toString()},color=${color.toString()};`,turn,epColor,epTargets,enPassantMoves,repetitionKey,drawReason,castleSafe,kingAttacked,pseudo,moveBoard,safeAfter,legal,advance,apply,notation,status,`const LEVELS=${JSON.stringify(LEVELS)},RATED=${JSON.stringify(RATED)},VALUE=${JSON.stringify(VALUE)},MATE=${MATE};`,attacks,evaluate,`const uci=${uci.toString()};`,orderScore,searchVariant,`onmessage=e=>{try{postMessage({result:searchVariant(e.data.s,e.data.level,e.data.hint,e.data.rated)});}catch(error){postMessage({error:String(error)});}};`].map(String).join('\n');
 
 // UI
 const $=id=>document.getElementById(id);let history=[start()],cursor=0,reviewCursor=null,selected=-1,pending=null;let config=null,paused=false,thinking=false,job=0,variantWorker=null,engineDetail="";let boardOrientation=1;const squares=[];
@@ -565,14 +614,21 @@ async function api(path,token,data){
 }
 function online(){return config?.mode==='online';}
 function onlineBlocked(){return online()&&(!room?.joined||!netConnected||netBusy||!!room.result||history[cursor].t!==config.human);}
-function finished(s,moves){return online()&&room?.result?{done:true,text:color(room.result.winner)+' wins — resignation.'}:status(s,moves);}
+function finished(s,moves){return online()&&room?.result?{done:true,winner:room.result.winner,text:room.result.winner===0?'Draw — agreement.':color(room.result.winner)+' wins — resignation.'}:status(s,moves);}
 function onlineInfo(){
-  $('roomPanel').hidden=!online();$('undo').hidden=online();$('redo').hidden=online();$('resign').hidden=!online();
+  $('roomPanel').hidden=!online();$('undo').hidden=online();$('redo').hidden=online();$('resign').hidden=!online();$('offerDraw').hidden=!online();
   if(!online()||!room)return;
   $('inviteLink').value=roomUrl(room.id);
   $('roomInfo').textContent='You are '+color(room.color)+' · '+(!netConnected?'Reconnecting…':!room.joined?'Waiting for your friend to join':room.opponentOnline?'Friend connected':'Friend disconnected');
   $('netError').textContent=netError;
-  $('resign').disabled=!room.joined||netBusy||!netConnected||finished(history[cursor]).done;
+  const unavailable=!room.joined||netBusy||!netConnected||finished(history[cursor]).done;
+  $('resign').disabled=unavailable;
+  const offer=finished(history[cursor]).done?null:room.drawOffer;
+  $('offerDraw').disabled=unavailable||!!offer;
+  $('drawStatus').hidden=!offer;
+  $('drawStatus').textContent=!offer?'':offer.by===room.color?'Draw offer sent.':'Your friend offers a draw.';
+  $('drawResponse').hidden=!offer||offer.by===room.color;
+  $('acceptDraw').disabled=unavailable;$('declineDraw').disabled=unavailable;
 }
 function acceptSnapshot(data){
   if(!room||data.id!==room.id||data.moves.length<cursor)return;
@@ -610,10 +666,10 @@ async function enterRoom(joinId=''){
   }catch(e){$('setupError').textContent=e.message;}
   finally{setupBusy=false;setupFields();}
 }
-async function sendOnline(action,move){
+async function sendOnline(action,move,offerId){
   if(!room||netBusy||!netConnected)return;
   const generation=netGeneration,{id,token}=room;netBusy=true;netRevision++;netError='';resetSelection();render();
-  try{const data=await api('/'+id+'/'+action,token,action==='move'?{ply:history[cursor].n,move}:{});if(generation===netGeneration)acceptSnapshot(data);}
+  try{const data=await api('/'+id+'/'+action,token,action==='move'?{ply:history[cursor].n,move}:offerId?{offerId}:{});if(generation===netGeneration)acceptSnapshot(data);}
   catch(e){if(generation===netGeneration){netError=e.message;netConnected=false;}}
   finally{if(generation===netGeneration){netBusy=false;render();queuePoll(generation,0);}}
 }
@@ -633,6 +689,9 @@ $('flip').onclick=()=>{cancelDrag();flipBoard();};
 document.addEventListener('keydown',handleBoardShortcut);
 $('joinRoom').onclick=()=>{const raw=$('joinId').value.trim();const id=raw.match(/#room=([a-f0-9]{32})$/)?.[1]||raw;enterRoom(id||inviteId()||'invalid');};
 $('copyInvite').onclick=async()=>{try{await navigator.clipboard.writeText($('inviteLink').value);$('netError').textContent='Invitation copied.';}catch{$('inviteLink').select();$('netError').textContent='Copy the selected invitation link.';}};
+$('offerDraw').onclick=()=>sendOnline('offer-draw');
+$('acceptDraw').onclick=()=>sendOnline('accept-draw',null,room?.drawOffer?.id);
+$('declineDraw').onclick=()=>sendOnline('decline-draw',null,room?.drawOffer?.id);
 $('resign').onclick=()=>{if(confirm('Resign this game?'))sendOnline('resign');};
 function loadInvite(){const id=inviteId();if(!id)return;$('mode').value='online';$('joinId').value=id;setupFields();$('setupError').textContent='Invitation detected. Select Join game to enter.';if(storedToken(id))enterRoom(id);}
 
@@ -643,7 +702,7 @@ async function loadPublishedRatings(){
     const response=await fetch('ratings.json',{cache:'no-store'});
     if(!response.ok)return;
     const data=await response.json();
-    if(validPublished(data)){publishedProfiles=validatedProfiles(data);if(data.rulesVersion!=='turn-safety-1')$('eloDisclaimer').textContent+=' Difficulty estimates predate the current king-safety rules and are provisional.';}
+    if(validPublished(data)){publishedProfiles=validatedProfiles(data);if(data.rulesVersion!=='turn-en-passant-2')$('eloDisclaimer').textContent+=' Difficulty estimates predate the current game rules and are provisional.';}
     else if([1,2].includes(data?.version)&&data.anchor===1500&&JSON.stringify(data.levels)===JSON.stringify(RATED)&&validSamples(data.samples)){samples=data.samples;$('eloDisclaimer').textContent+=' Some difficulty levels are interpolated from an earlier calibration and are provisional.';}
   }catch{}finally{ratingsLoading=false;setupFields();}
 }

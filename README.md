@@ -53,7 +53,7 @@ Each pair has two games with reversed colours and identical randomized four-ply 
 
 The first argument is the number of **validation pairs per target**, not total games. With 100 validation pairs, 30 tuning pairs and seven attempts the upper bound is 15 × 2 × (100 + 7 × 30) = 9300 games. Strong profiles can make this very expensive. The number of workers controls parallel games (default 2); choose a value appropriate to available CPU cores. Each completed pair is saved in calibration-progress.json. To resume after interruption, repeat the same command (the number of workers can change). For a different sample size or tolerance, archive calibration-progress.json before starting. The old ratings.json remains untouched until calibration finishes in both directions. The version-4 ratings.json contains the anchor and reassigned validated profiles, including original tuning targets, estimates and tolerance flags. Existing checkpoints remain compatible with identical options; completed results are reused. To regenerate ratings.json immediately from completed independent validation games without running new games, append --publish-only to the original command (for example, `node calibrate.mjs 10 --tune-pairs 6 --workers 4 --publish-only`). Remove that flag to continue testing unattempted targets. Previously attempted targets are not retuned automatically. The 1100 reference is fixed by definition, not an independent measurement. The CLI prints estimated ratings, approximate 95% intervals, and missed targets. Uncertainty in the reference's human-rating equivalence is not included.
 
-Upload ratings.json alongside index.html and server.mjs. Do not publish calibration-progress.json (it is ignored by Git). Do not run calibration as part of deployment. A previous version-1 or version-2 file remains usable as a provisional five-profile interpolation, with the new 1100 anchor. Version-4 files load all accepted profiles, even with gaps. Version-3 files retain the original contiguous-window behaviour until republished from the checkpoint. If no valid file is present, computer mode is unavailable. The website populates the strength selector from the published profiles, preserving 200-Elo increments. Omitted ratings are not selectable. The disclaimer only appears when Computer is selected. Ratings are not equivalent to conventional chess ratings. No full calibration results are bundled.
+Upload ratings.json alongside index.html and server.mjs. Do not publish calibration-progress.json (it is ignored by Git). Do not run calibration as part of deployment. A previous version-1 or version-2 file remains usable as a provisional five-profile interpolation, with the new 1100 anchor. Version-4 files load all accepted profiles, even with gaps. Version-3 files retain the original contiguous-window behaviour until republished from the checkpoint. If no valid file is present, computer mode is unavailable. The website populates the strength selector from the published profiles, preserving 200-Elo increments. Omitted ratings are not selectable. The difficulty notice only appears when Computer is selected. Internal ratings are not equivalent to conventional chess ratings. No full calibration results are bundled.
 
 ## Board orientation and move highlights
 
@@ -85,7 +85,7 @@ This is a UI-only update. The calibration checkpoint, published ratings file, ru
 
 ### Strength slider
 
-The computer strength selector is a discrete slider. Each stop corresponds to an available published Elo profile; uncalibrated gaps are skipped rather than interpolated. The selected rating and the range endpoints are displayed. A single available profile disables the slider but still permits computer play. Existing calibration data is unchanged.
+The computer strength selector is a discrete slider. Each stop corresponds to an available published Elo profile; uncalibrated gaps are skipped rather than interpolated. The selected level and range endpoints are displayed as Level 1 through Level N, ordered by ascending underlying Elo. Numerical Elo targets remain unchanged internally, and gaps are skipped. The in-game computer label also displays the selected level. A single available profile disables the slider but still permits computer play. Existing calibration data is unchanged.
 
 ### Turn-end king safety (current release)
 
@@ -104,4 +104,19 @@ Settings are available from the header before and during a game. Changes are app
 
 The SVG artwork loads from GitHub by default. To make the game independent of remote image loading, run `node download-pieces.mjs` from the project directory, then include the generated `pieces/` directory in the deployed website. The script downloads 144 unmodified SVG files and Lichess's artwork credits. The server serves only the known artwork paths. Keep the original source, credits and licence notices when redistributing. Several sets (Staunty, Maestro, Cardinal, Gioco and Tatiana) are licensed CC BY-NC-SA 4.0 and are restricted to non-commercial use; obtain permission or remove those sets for a commercial deployment. See https://github.com/lichess-org/lila/blob/master/COPYING.md for original licence links. If an image fails to load, the existing embedded custom vector is used as a fallback and a notice is shown in Settings.
 
-The new-game form reserves the same space for colour, strength, rating notice and invitations across opponent modes; irrelevant fields are hidden and cannot be used. Only computer mode displays the Elo disclaimer. No recalibration is required for this UI-only update.
+The new-game form uses consistent spacing and shrinks to fit the visible fields; irrelevant controls are hidden without reserving space. Only computer mode displays the difficulty notice. No recalibration is required for this UI-only update.
+
+### Board coordinates and game results
+The gear icon opens Settings. Choose inside, outside or off for board coordinates; this preference persists locally and follows board orientation. Completed games show a result dialog once, including online resignations, with Review board and New game actions. Review board dismisses the dialog without changing the position. No rule or calibration changes.
+
+### Fixed turn-sequence layout
+The turn display always contains 16 plies in two rows of eight, with up to three previous plies. Fixed row heights prevent wrapping or board movement as ply numbers grow. The turn rules and calibration are unchanged.
+
+
+### Turn-wide en passant and draw offers
+
+A double pawn push creates a capture right for the opponent that lasts through their entire next turn, including the second ply if they have one. Both double pushes in a two-ply turn may create independent rights. Moving or capturing an eligible pawn removes its right; an en passant destination must be empty and the usual end-of-turn king-safety restrictions apply. Remaining rights expire when the opponent hands over the turn. Repetition identity accounts for multiple rights and captures that can be prepared during a double turn.
+
+In online games, either player can select **Offer draw** after both have joined. The other player can accept or decline in the private-room panel; making a legal move also declines an incoming offer. Acceptance ends the game for both players and opens the draw-by-agreement result dialog. The server validates offer identity, player authentication and game status.
+
+This rule update changes the engine fingerprint (`turn-en-passant-2`). Old `ratings.json` files remain usable but provisional. Archive old `calibration-progress.json` before recalibrating: earlier match results are not compatible with the revised rules. A full updated package, rather than just index.html, is required for multiplayer.
