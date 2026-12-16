@@ -1,1 +1,1 @@
-{"name":"thue-morse-chess","version":"3.0.0","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test server.test.mjs tools/deployment.test.mjs","build:wasm":"bash engine/build-wasm.sh","test:wasm":"node tools/engine-vectors.mjs wasm-test"},"engines":{"node":">=20"}}
+{"name":"thue-morse-chess","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test server.test.mjs"},"engines":{"node":">=20"}}

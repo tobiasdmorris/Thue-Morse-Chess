@@ -1,7 +1,13 @@
 import createEngine from './fairy-engine.mjs';
-import {pack,decode} from './protocol.mjs';
-const ready=createEngine();
-self.onmessage=async({data:{state,profile,seed}})=>{
-  try{const engine=await ready;self.postMessage({moves:decode(engine.chooseTurn(pack(state,profile,seed)))});}
-  catch(error){self.postMessage({error:String(error)});}
+import {profiles} from './profiles.mjs';
+import {chooseTurn} from './transport.mjs';
+let engine;
+self.onmessage=async ({data})=>{
+  try {
+    const profile=profiles[data.level]?.profile;
+    if(!profile||!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)throw Error('Invalid level or seed');
+    engine??=createEngine();
+    const moves=chooseTurn(await engine,data.moves,profile,data.seed);
+    self.postMessage({moves});
+  }catch(error){engine=null;self.postMessage({error:String(error)});}
 };

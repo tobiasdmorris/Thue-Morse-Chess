@@ -8,3 +8,7 @@ node_modules
 public-engine/fairy-engine.mjs
 public-engine/fairy-engine.wasm
 public-engine/source.tar.gz
+
+engine/Fairy-Stockfish-master/
+public-engine/source.zip
+public-engine/source.tar.gz

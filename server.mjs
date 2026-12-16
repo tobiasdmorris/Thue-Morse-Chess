@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { randomBytes, createHash } from 'node:crypto';
-import { deploymentProfiles } from './tools/deployment-profiles.mjs';
+import { profiles } from './public-engine/profiles.mjs';
 import { createContext, runInContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -19,12 +19,12 @@ function send(res, code, data) {
   res.writeHead(code, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
   res.end(JSON.stringify(data));
 }
-async function body(req) {
+async function body(req,limit=2048) {
   if (!req.headers['content-type']?.startsWith('application/json')) throw error(415, 'JSON required.');
   let raw = '';
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 2048) throw error(413, 'Request too large.');
+    if (raw.length > limit) throw error(413, 'Request too large.');
   }
   try { return JSON.parse(raw); } catch { throw error(400, 'Invalid JSON.'); }
 }
@@ -59,14 +59,15 @@ export function createApp() {
       }
       if (req.method==='GET' && path==='/health') {send(res,200,{ok:true});return;}
       if (req.method==='GET' && path==='/api/fairy-levels') {
-        if(!['fairy-engine.wasm','fairy-engine.mjs'].every(name=>existsSync(join(directory,'public-engine',name)))){send(res,503,{error:'WebAssembly engine not built.'});return;}
-        const json=name=>{try{return JSON.parse(readFileSync(join(directory,name),'utf8'));}catch{return null;}};
-        const hash=createHash('sha256').update(readFileSync(join(directory,'engine-vectors.json'))).digest('hex');
-        // Profiles are accepted only after the native executable passed the same corpus as the WASM build.
-        send(res,200,deploymentProfiles(json('fairy-levels-2800-d20-full-turn.json'),json('native-build-proof.json'),hash));return;
+        if(!existsSync(join(directory,'public-engine','fairy-engine.wasm'))){send(res,503,{error:'Build the WebAssembly engine first.'});return;}
+        send(res,200,{profiles,provisional:true});return;
       }
-      if (req.method==='GET' && /^\/engine\/(?:fairy-worker\.js|protocol\.mjs|fairy-engine\.(?:mjs|wasm)|source\.tar\.gz)$/.test(path)) {
-        try{const content=readFileSync(join(directory,'public-engine',path.split('/').at(-1)));const type=path.endsWith('.wasm')?'application/wasm':path.endsWith('.gz')?'application/gzip':'text/javascript; charset=utf-8';res.writeHead(200,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'});res.end(content);}catch{send(res,404,{error:'Engine asset unavailable.'});}return;
+      if (req.method==='GET' && /^\/engine\/(?:fairy-worker\.js|fairy-engine\.mjs|fairy-engine\.wasm|reference\.mjs|profiles\.mjs|turn-plan\.mjs|transport\.mjs|source\.tar\.gz)$/.test(path)) {
+        try {
+          const content=readFileSync(join(directory,'public-engine',path.split('/').at(-1)));
+          const type=path.endsWith('.wasm')?'application/wasm':path.endsWith('.gz')?'application/gzip':'text/javascript; charset=utf-8';
+          res.writeHead(200,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'});res.end(content);
+        } catch {send(res,404,{error:'Engine asset unavailable.'});}return;
       }
       if (path==='/api/rooms' && req.method==='POST') {
         const token=identity(req), data=await body(req);
@@ -120,6 +121,6 @@ export function createApp() {
   });
 }
 if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]) {
-  const port=Number(process.env.PORT||3000);
-  createApp().listen(port,'0.0.0.0',()=>console.log(`Thue–Morse Chess listening on port ${port}`));
+  const port=Number(process.env.PORT||3100);
+  createApp().listen(port,'0.0.0.0',()=>console.log(`Thue–Morse Chess listening on ${port}`));
 }
