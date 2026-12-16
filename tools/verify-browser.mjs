@@ -36,7 +36,11 @@ for(let i=0;i<tests.length;i++){
 }
 console.log(`PASS ${tests.length} positions, ${edges} legal moves`);
 for(let i=0;i<tactics.length;i++){
- const c=tactics[i],plan=parsePlan(outputs[tests.length+i],c.state);verifyTactical(c,plan);console.log('PASS',c.name,plan.join(' '));
+ const c=tactics[i],output=outputs[tests.length+i],plan=parsePlan(output,c.state);verifyTactical(c,plan);console.log('PASS',c.name,plan.join(' '));
+ if(c.expect==='capture'){
+  const analysis=parseAnalysis(output,c.state);
+  assert.deepEqual(analysis.score,{type:'mate',value:c.state.t},c.name+' must report mate within the current numbered move');
+ }
 }
 const plan=parsePlan(outputs[fullTurnIndex],replay(['b1c3']).state);assert.equal(plan.length,2);console.log('PASS full history double turn',plan);
 

@@ -274,3 +274,60 @@ test('MultiPV selects the latest complete common-depth batch, not mixed or bound
  assert.equal(parseAnalysis(reports,state,1).depth,5);
  assert.throws(()=>analyzePosition({},['b1c3'],131072,6),/Invalid line count/);
 });
+
+test('TPGN exports and imports grouped SAN, headers, partial turns, and completed games',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const notation=html.slice(html.indexOf('const moveNumbers='),html.indexOf('function renderMoveLabel'));
+ const replay=html.split('// ANALYSIS MODE START')[1].split('let analysisRecord=')[0];
+ runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+`
+ const moves=['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6'];
+ const tags={White:'White "quoted"',Black:'Black '+String.fromCharCode(92)+' name',Date:'2026.12.17'};
+ for(let n=0;n<=moves.length;n++){
+   const part=moves.slice(0,n),states=replayAnalysisMoves(part),text=encodeTpgn(states,tags);
+   const parsed=decodeTpgn(text);assert.equal(parsed.moves.join(' '),part.join(' '));
+   assert.equal(parsed.tags.White,tags.White);assert.equal(parsed.tags.Black,tags.Black);assert.equal(parsed.result,'*');
+ }
+ const text=encodeTpgn(replayAnalysisMoves(moves),tags);
+ assert.ok(text.includes('1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6 *'));
+ assert.equal(decodeTpgn('1. e4 {comment}; e5 $1, d5 *').moves.join(' '),'e2e4 e7e5 d7d5');
+ const capture=['e2e4','e7e5','d8h4','a2a3','b8c6','a3a4','a4a5','h4f2','f2e1'];
+ const won=encodeTpgn(replayAnalysisMoves(capture));assert.match(won,/Qxe1# 0-1/);
+ assert.equal(decodeTpgn(won).moves.join(' '),capture.join(' '));assert.equal(decodeTpgn(won).result,'0-1');
+ const resignation=encodeTpgn(replayAnalysisMoves(moves),{Termination:'resignation'},'1-0');
+ assert.equal(decodeTpgn(resignation).result,'1-0');assert.equal(decodeTpgn(resignation).tags.Termination,'resignation');
+ assert.throws(()=>decodeTpgn('1. e4; e5; d5 *'),/Expected/);
+ assert.throws(()=>decodeTpgn('1. e5 *'),/Illegal/);
+ assert.throws(()=>decodeTpgn('1. e4+ *'),/Illegal/);
+ assert.throws(()=>decodeTpgn('1. e4'),/Missing TPGN result/);
+ assert.throws(()=>decodeTpgn('[Variant "Standard"]\\n1. e4 *'),/Unsupported variant/);
+ assert.throws(()=>decodeTpgn('[Result "0-1"]\\n1. e4 *'),/does not match/);
+ assert.throws(()=>decodeTpgn(won.replaceAll('0-1','1-0')),/contradicts/);
+ assert.throws(()=>decodeTpgn('1. e4 (1. d4) *'),/variation trees/);
+ // Randomly sample complete legal histories, including unusual captures and checks.
+ let random=7293;const rng=()=>{random=(random*1664525+1013904223)>>>0;return random/4294967296;};
+ for(let i=0;i<8;i++){
+   const states=[start()];while(states.length<65&&!status(states.at(-1)).done){const state=states.at(-1),options=legal(state);states.push(apply(state,options[Math.floor(rng()*options.length)]));}
+   const record=decodeTpgn(encodeTpgn(states));assert.equal(record.moves.join(' '),historyMoves(states).join(' '));
+ }
+ `,{assert});
+});
+
+test('mate scores count numbered turn pairs instead of engine passes and plies',async()=>{
+ const {numberedMateDistance,parseAnalysis,replay}=await import('./public-engine/transport.mjs');
+ // Black's two real moves (plus one internal pass) are in numbered move 1.
+ assert.equal(numberedMateDistance(1,2),1);
+ // White's initial move, Black's double turn, then White's next move: numbered moves 1–2.
+ assert.equal(numberedMateDistance(0,3),2);
+ // Both moves of White's double turn and both moves of Black's double turn share move 3.
+ assert.equal(numberedMateDistance(5,2),1);
+ assert.equal(numberedMateDistance(5,-3),-1);
+ // Mid-turn positions are counted starting at their current numbered move.
+ assert.equal(numberedMateDistance(6,1),1);
+ assert.equal(numberedMateDistance(6,-2),-1);
+ assert.equal(numberedMateDistance(0,0),0);
+ const {state}=replay(['b1c3']);
+ const output='info depth 5 multipv 1 score mate 2 nodes 2345 pv d7d5 pass c7c6\ninfo string bestturn d7d5 c7c6\nbestmove d7d5';
+ assert.deepEqual(parseAnalysis(output,state).score,{type:'mate',value:-1});
+});

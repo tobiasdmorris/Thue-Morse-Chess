@@ -31,6 +31,23 @@ export function fen(s){
   return `${rows.join('/')} ${s.t===1?'w':'b'} ${[1,2,4,8].map((v,i)=>s.c&v?'KQkq'[i]:'').join('')||'-'} ${s.ep.map(square).join(',')||'-'} ${s.half} ${Math.floor(slot/2)+1}`;
 }
 
+// UCI mate values count alternating internal moves (including mandatory passes).
+// A winning score reaches mate on an odd internal ply; a losing score on an even one.
+// Convert the exact distance to the numbered White/Black turn pairs touched.
+export function numberedMateDistance(n, mate){
+  if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(mate)||Math.abs(mate)>1024)throw Error('Invalid mate distance');
+  if(mate===0)return 0;
+  let slots=2*Math.abs(mate)-(mate>0?1:0),number=1,pass=false;
+  while(slots-->0){
+    if(pass){pass=false;continue;}
+    if(slots===0)break;
+    const previous=turn(n);n++;
+    if(previous===turn(n))pass=true;
+    else if(turn(n)===1)number++;
+  }
+  return Math.sign(mate)*number;
+}
+
 // Keep PVs from the same UCI report batch and depth. A stopped search may
 // emit a partially updated batch; prefer a complete, exact-score iteration.
 function readPV(report,state){
@@ -46,7 +63,7 @@ function readPV(report,state){
     pv.push(text);const next=apply(probe,move,false);passPending=next.t===probe.t;probe=next;
   }
   if(!pv.length)return null;
-  return {rank:Number(report.match(/\bmultipv (\d+)\b/)?.[1]??1),pv,score:{type:score[1],value:Number(score[2])*state.t},depth:Number(depth[1]),nodes:Number(report.match(/\bnodes (\d+)/)?.[1])||null};
+  return {rank:Number(report.match(/\bmultipv (\d+)\b/)?.[1]??1),pv,score:{type:score[1],value:(score[1]==='mate'?numberedMateDistance(state.n,Number(score[2])):Number(score[2]))*state.t},depth:Number(depth[1]),nodes:Number(report.match(/\bnodes (\d+)/)?.[1])||null};
 }
 export function parseAnalysis(output,state,requested=1){
   const moves=parsePlan(output,state),target=Math.min(requested,legal(state).length);
