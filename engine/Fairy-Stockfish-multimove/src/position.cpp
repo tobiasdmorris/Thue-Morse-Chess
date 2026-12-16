@@ -502,7 +502,12 @@ Position& Position::set(const Variant* v, const string& fenStr, bool isChess960,
   tsumeMode = Options["TsumeMode"];
   thisThread = th;
   set_state(st);
-  if (thue_morse()) { st->tmRealState = true; tm_update_repetition(); }
+  if (thue_morse()) {
+      st->tmRealState = !tm_pass() && !tm_second();
+      // Internal FEN snapshots can carry the pending reset of a partial turn.
+      if (tm_second() || tm_pass()) { std::string pending; ss >> pending; st->tmTurnReset = pending == "tmreset"; }
+      tm_update_repetition();
+  }
 
   assert(pos_is_ok());
 
@@ -784,6 +789,7 @@ string Position::fen(bool sfen, bool showPromoted, int countStarted, std::string
       ss << st->rule50;
 
   ss << " " << 1 + (gamePly - (sideToMove == BLACK)) / 2;
+  if (thue_morse() && st->tmTurnReset) ss << " tmreset";
 
   return ss.str();
 }
@@ -1014,30 +1020,28 @@ Bitboard Position::tm_relevant_ep() {
 }
 
 void Position::tm_update_repetition() {
-    Color actual = tm_pass() ? ~sideToMove : sideToMove;
-    bool two = !tm_pass() && tm_double();
-    Key ep=0;for (Bitboard b=tm_relevant_ep();b;) ep ^= make_key(0x455000ULL + pop_lsb(b));
-    // Same actual side, remaining moves, castling, board and usable EP rights.
-    st->tmRepetitionKey = st->key ^ tm_ep_key() ^ ep ^ (actual != sideToMove ? Zobrist::side : 0) ^ make_key(0x544d00ULL + two);
-    // Include the reversible history multiset in the search hash. Repetition
-    // identity itself is independent of absolute ply and virtual passes.
-    const StateInfo* prev=st->previous;
-    if (!st->tmRealState && prev) st->tmHistoryKey=prev->tmHistoryKey;
-    else st->tmHistoryKey=make_key(st->tmRepetitionKey)+(prev && st->rule50 && prev->castlingRights==st->castlingRights?prev->tmHistoryKey:0);
+    const StateInfo* prev = st->previous;
+    const bool keep = prev && prev->castlingRights == st->castlingRights
+                      && !st->tmTurnReset && (!st->tmRealState || st->rule50 != 0);
+    st->tmHistoryKey = keep ? prev->tmHistoryKey : 0;
+    st->tmRepetitionKey = 0;
+    if (!st->tmRealState) return;
+    Key ep = 0;
+    for (Bitboard b = tm_relevant_ep(); b;) ep ^= make_key(0x455000ULL + pop_lsb(b));
+    st->tmRepetitionKey = st->key ^ tm_ep_key() ^ ep ^ make_key(0x544d00ULL + tm_double());
+    st->tmHistoryKey += make_key(st->tmRepetitionKey);
 }
 
 bool Position::tm_draw() const {
-    Color actual = tm_pass() ? ~sideToMove : sideToMove;
-    if ((tm_pass() || tm_second()) && tm_king_attacked(actual)) return false;
+    if (tm_pass() || tm_second()) return false;
     if (st->rule50 >= 100) return true;
-    // Count actual states only. Passes preserve the immediately prior identity.
+    if (st->rule50 == 0) return false;
     int matches = 1;
-    const StateInfo* p = st->previous;
-    if (!st->tmRealState && p) p = p->previous;
-    for (; p; p=p->previous) {
+    for (const StateInfo* p = st->previous; p; p = p->previous) {
         if (p->castlingRights != st->castlingRights) break;
-        if (p->tmRealState && p->tmRepetitionKey == st->tmRepetitionKey && ++matches >= 3) return true;
-        if (p->tmRealState && p->rule50 == 0) break;
+        if (!p->tmRealState) continue;
+        if (p->tmRepetitionKey == st->tmRepetitionKey && ++matches >= 3) return true;
+        if (p->rule50 == 0) break;
     }
     return false;
 }
@@ -1046,9 +1050,11 @@ bool Position::tm_immediate_capture() const {
     return !tm_pass() && pieces(~sideToMove, COMMONER) && attackers_to(lsb(pieces(~sideToMove, COMMONER)), sideToMove);
 }
 
-bool Position::tm_has_legal_move() const {
+bool Position::tm_has_legal_move() const { return tm_has_legal_move(false); }
+
+bool Position::tm_has_legal_move(bool ignoreDraw) const {
     for (const auto& m:MoveList<NON_EVASIONS>(*this))
-        if (tm_legal(m)) return true;
+        if (tm_legal(m, ignoreDraw)) return true;
     return false;
 }
 
@@ -1074,8 +1080,10 @@ bool Position::tm_attack_after(Move m) const {
     return (attackers_to(king,occ,us)&~square_bb(from)) || (attacks_bb(us,pt,to,occ)&king);
 }
 
-std::vector<Move> Position::tm_capture_plan() {
-    if (tm_pass() || tm_draw() || !pieces(WHITE,COMMONER) || !pieces(BLACK,COMMONER)) return {};
+std::vector<Move> Position::tm_capture_plan() { return tm_capture_plan(false); }
+
+std::vector<Move> Position::tm_capture_plan(bool ignoreDraw) {
+    if (tm_pass() || (!ignoreDraw && tm_draw()) || !pieces(WHITE,COMMONER) || !pieces(BLACK,COMMONER)) return {};
     Color us=sideToMove;
     Square king=lsb(pieces(~us,COMMONER));
     if (tm_immediate_capture()) {
@@ -1086,19 +1094,17 @@ std::vector<Move> Position::tm_capture_plan() {
     for (const auto& m:MoveList<NON_EVASIONS>(*this)) {
         if (!tm_attack_after(m)) continue;
         StateInfo s1,s2;
-        do_move(m,s1,false,false);
-        if (!tm_draw()) {
-            Square passer=lsb(pieces(sideToMove));
-            Move pass=make<SPECIAL>(passer,passer);
-            do_move(pass,s2,false,false);
-            Move finish=MOVE_NONE;
-            if (tm_immediate_capture())
-                for (const auto& reply:MoveList<NON_EVASIONS>(*this))
-                    if (type_of(reply)!=CASTLING && to_sq(reply)==king) {finish=reply;break;}
-            undo_move(pass);
-            undo_move(m);
-            if (finish!=MOVE_NONE) return {Move(m),pass,finish};
-        } else undo_move(m);
+        do_move(m,s1,false,false,false);
+        Square passer=lsb(pieces(sideToMove));
+        Move pass=make<SPECIAL>(passer,passer);
+        do_move(pass,s2,false,false,false);
+        Move finish=MOVE_NONE;
+        if (tm_immediate_capture())
+            for (const auto& reply:MoveList<NON_EVASIONS>(*this))
+                if (type_of(reply)!=CASTLING && to_sq(reply)==king) {finish=reply;break;}
+        undo_move(pass);
+        undo_move(m);
+        if (finish!=MOVE_NONE) return {Move(m),pass,finish};
     }
     return {};
 }
@@ -1122,7 +1128,9 @@ bool Position::tm_finish_legal(Move m) const {
     return !(attackers_to(king,occ,~us) & occ & ~square_bb(to));
 }
 
-bool Position::tm_legal(Move m) const {
+bool Position::tm_legal(Move m) const { return tm_legal(m, false); }
+
+bool Position::tm_legal(Move m, bool /*ignoreDraw*/) const {
     if (is_pass(m)) return tm_pass();
     if (tm_pass() || !pieces(WHITE,COMMONER) || !pieces(BLACK,COMMONER)) return false;
     if (type_of(m)==CASTLING && !tm_finish_legal(m)) return false;
@@ -1132,16 +1140,14 @@ bool Position::tm_legal(Move m) const {
     // Make/undo here is local to this thread and does not charge search nodes.
     Position& pos=const_cast<Position&>(*this);
     StateInfo first, passState;
-    pos.do_move(m,first,false,false);
-    bool ok=pos.tm_draw();
-    if (!ok) {
-        Square passer=lsb(pos.pieces(pos.side_to_move()));
-        Move skip=make<SPECIAL>(passer,passer);
-        pos.do_move(skip,passState,false,false);
-        for (const auto& reply:MoveList<NON_EVASIONS>(pos))
-            if (pos.tm_finish_legal(reply)) { ok=true; break; }
-        pos.undo_move(skip);
-    }
+    pos.do_move(m,first,false,false,false);
+    bool ok=false;
+    Square passer=lsb(pos.pieces(pos.side_to_move()));
+    Move skip=make<SPECIAL>(passer,passer);
+    pos.do_move(skip,passState,false,false,false);
+    for (const auto& reply:MoveList<NON_EVASIONS>(pos))
+        if (pos.tm_finish_legal(reply)) { ok=true; break; }
+    pos.undo_move(skip);
     pos.undo_move(m);
     return ok;
 }
@@ -1582,7 +1588,7 @@ void Position::do_move(Move m, StateInfo& newSt, bool givesCheck, bool countNode
   // Increment ply counters. In particular, rule50 will be reset to zero later on
   // in case of a capture or a pawn move.
   ++gamePly;
-  if (!(is_pass(m) && (thue_morse() || multimove_pass(gamePly))))
+  if (!thue_morse() && !(is_pass(m) && multimove_pass(gamePly)))
       ++st->rule50;
   ++st->pliesFromNull;
   if (st->countingLimit)
@@ -2033,7 +2039,14 @@ void Position::do_move(Move m, StateInfo& newSt, bool givesCheck, bool countNode
   }
 
   if (thue_morse()) {
+      // Restore the completed-turn clock after inherited pawn/capture handling.
+      st->rule50 = st->previous->rule50;
       if (!is_pass(m)) {
+          st->tmTurnReset = st->previous->tmTurnReset || captured || type_of(pc) == PAWN;
+          if (!tm_pass()) {
+              st->rule50 = st->tmTurnReset ? 0 : st->rule50 + 1;
+              st->tmTurnReset = false;
+          }
           Bitboard kept = 0;
           for (Bitboard b = st->tmEp; b;) {
               Square target = pop_lsb(b);
@@ -2067,7 +2080,7 @@ void Position::do_move(Move m, StateInfo& newSt, bool givesCheck, bool countNode
   set_check_info(st);
 
   if (thue_morse()) {
-      st->tmRealState = !is_pass(m);
+      st->tmRealState = !tm_pass() && !tm_second();
       if (updateRepetition) tm_update_repetition();
       st->repetition = 0;
       assert(pos_is_ok());

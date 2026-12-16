@@ -342,9 +342,10 @@ test('analysis groups equivalent completed double turns and fills from extra can
  const pieces={a1:'K',h8:'k',e5:'p',d4:'P'};
  const capturePosition=position(pieces,1);
  assert.equal(analysisTurnKey(capturePosition,['h8g7','e5d4']),analysisTurnKey(capturePosition,['e5d4','h8g7']));
- // A quiet move triggering an automatic draw must not be merged with a capture-first continuation.
+ // Neither order can trigger a draw before the turn finishes.
  const drawBoundary=position(pieces,1,0,[],99);
- assert.notEqual(analysisTurnKey(drawBoundary,['h8g7']),analysisTurnKey(drawBoundary,['e5d4','h8g7']));
+ assert.equal(analysisTurnKey(drawBoundary,['h8g7']),null);
+ assert.equal(analysisTurnKey(drawBoundary,['h8g7','e5d4']),analysisTurnKey(drawBoundary,['e5d4','h8g7']));
  assert.equal(analysisTurnKey(state,['g8f6']),null);
  const reports=[
   'info depth 6 multipv 1 score cp 100 nodes 500 pv g8f6 pass a7a6',
@@ -371,4 +372,42 @@ test('home mode order, analysis note removal and coordinate sizes',async()=>{
  assert.match(html,/id="analysisTpgnFile"/);
  assert.match(html,/\.coord\{[^}]*font:600 20px/);
  assert.match(html,/\.outside-ranks,\.outside-files\{[^}]*font:600 24px/);
+});
+
+test('50-move clock counts completed turns and either submove resets it',async()=>{
+ const {position}=await import('./tools/fixtures.mjs');
+ const {legal,apply,status,uci}=await import('./public-engine/reference.mjs');
+ const play=(s,u)=>{const m=legal(s).find(m=>uci(m)===u);assert.ok(m,u);return apply(s,m,false);};
+ const pieces={a1:'K',h8:'k',e5:'p',d4:'P'};
+ for(const half of [0,15,99]){
+   const s=position(pieces,1,0,[],half);
+   const quiet=play(s,'h8g7'),capture=play(s,'e5d4');
+   assert.equal(quiet.half,half);assert.equal(capture.half,half);
+   assert.equal(quiet.turnReset,false);assert.equal(capture.turnReset,true);
+   assert.equal(status(quiet).done,false);assert.equal(status(capture).done,false);
+   const a=play(quiet,'e5d4'),b=play(capture,'h8g7');
+   assert.equal(a.half,0);assert.equal(b.half,0);
+   assert.equal(a.turnReset,false);assert.equal(b.turnReset,false);
+   assert.deepEqual(a.repetitions,b.repetitions);assert.deepEqual(a.b,b.b);
+   assert.equal(status(a).done,false);assert.equal(status(b).done,false);
+   const q=play(quiet,'g7h8');assert.equal(q.half,half+1);
+   assert.equal(status(q).done,half===99);
+ }
+ const single=position({a1:'K',h8:'k'},0,0,[],99);
+ assert.match(status(play(single,'a1b1')).text,/50-move rule/);
+});
+
+test('repetition history records completed turns only',async()=>{
+ const {position}=await import('./tools/fixtures.mjs');
+ const {legal,apply,status,uci,repetitionKey}=await import('./public-engine/reference.mjs');
+ const play=(s,u)=>{const m=legal(s).find(m=>uci(m)===u);assert.ok(m,u);return apply(s,m,false);};
+ const s=position({a1:'K',h8:'k',g8:'n'},1,0,[],10);
+ const a=play(s,'h8g7'),b=play(s,'g8f6');
+ assert.deepEqual(a.repetitions,s.repetitions);assert.deepEqual(b.repetitions,s.repetitions);
+ const x=play(a,'g8f6'),y=play(b,'h8g7');
+ assert.deepEqual(x.repetitions,y.repetitions);assert.equal(x.repetitions.length,2);
+ const key=repetitionKey(x);
+ const repeated={...s,repetitions:[key,key,repetitionKey(s)]};
+ const middle=play(repeated,'h8g7');assert.equal(status(middle).done,false);
+ assert.match(status(play(middle,'g8f6')).text,/threefold repetition/);
 });

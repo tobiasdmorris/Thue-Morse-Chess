@@ -1,5 +1,5 @@
 import {start,turn,idx,legal,apply,status,repetitionKey,seeded,uci} from './reference.mjs';
-export function position(pieces,n=0,c=0,ep=[],half=0){const s=start();s.b.fill('.');for(const [square,piece] of Object.entries(pieces))s.b[idx(square)]=piece;Object.assign(s,{n,t:turn(n),c,ep:ep.map(idx),half});s.repetitions=[repetitionKey(s)];return s;}
+export function position(pieces,n=0,c=0,ep=[],half=0){const s=start();s.b.fill('.');for(const [square,piece] of Object.entries(pieces))s.b[idx(square)]=piece;Object.assign(s,{n,t:turn(n),c,ep:ep.map(idx),half});s.repetitions=n>0&&turn(n-1)===s.t?[]:[repetitionKey(s)];return s;}
 export function fixtures(randomGames=8){
  const a=[];const add=(name,state)=>a.push({name,state});
  add('initial',start());

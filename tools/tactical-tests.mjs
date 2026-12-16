@@ -35,7 +35,7 @@ export const tacticalCases=()=>[
  {name:'quiet knight double capture',state:position({a1:'K',e8:'k',b5:'N',c7:'p',d6:'p'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
  {name:'quiet discovered rook capture',state:position({h1:'K',a8:'k',a1:'R',a3:'B'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
  {name:'black knight double capture',state:position({e1:'K',a8:'k',b4:'n',c2:'P',d3:'P'},1),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'automatic draw stops double turn',state:position({a1:'K',h8:'k',d2:'Q'},5,0,[],99),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'draw'},
+ {name:'king capture overrides draw boundary',state:position({a1:'K',h8:'k',d2:'Q'},5,0,[],99),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
  {name:'capture overrides self-check',state:position({e1:'K',a8:'k',e8:'r',a7:'Q'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'}
 ];
 export function verifyTactical(c,plan){

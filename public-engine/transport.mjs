@@ -28,7 +28,7 @@ export function fen(s){
   const rows=[];for(let y=0;y<8;y++){let row='',empty=0;for(let x=0;x<8;x++){const p=s.b[y*16+x];if(p==='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;rows.push(row);}
   let slot=s.n;for(let i=0;i<s.n;i++)if(turn(i)===turn(i+1))slot++;
   const square=i=>'abcdefgh'[i&7]+(8-(i>>4));
-  return `${rows.join('/')} ${s.t===1?'w':'b'} ${[1,2,4,8].map((v,i)=>s.c&v?'KQkq'[i]:'').join('')||'-'} ${s.ep.map(square).join(',')||'-'} ${s.half} ${Math.floor(slot/2)+1}`;
+  return `${rows.join('/')} ${s.t===1?'w':'b'} ${[1,2,4,8].map((v,i)=>s.c&v?'KQkq'[i]:'').join('')||'-'} ${s.ep.map(square).join(',')||'-'} ${s.half} ${Math.floor(slot/2)+1}${s.turnReset?' tmreset':''}`;
 }
 
 // UCI mate values count alternating internal moves (including mandatory passes).
@@ -76,10 +76,9 @@ export function analysisTurnKey(state,pv){
     probe=apply(probe,move,false);
     const end=status(probe);
     if(end.done||probe.t!==state.t){
-      // Quiet/capture order can change the halfmove clock. For display, group
-      // these positions unless the actual turn ends in a different result.
+      // Compare the completed-turn clock and repetition history as well.
       return JSON.stringify([probe.b.join(''),probe.n,probe.t,probe.c,
-        [...probe.ep].sort((a,b)=>a-b),end.done?end.text:null]);
+        [...probe.ep].sort((a,b)=>a-b),probe.half,probe.turnReset,[...probe.repetitions].sort(),end.done?end.text:null]);
     }
   }
   return null;

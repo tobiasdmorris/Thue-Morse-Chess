@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {tacticalCases,verifyTactical} from './tactical-tests.mjs';
 import {turn,sq} from './reference.mjs';
-function fen(s){let board=[];for(let y=0;y<8;y++){let row='',empty=0;for(let x=0;x<8;x++){let p=s.b[y*16+x];if(p=='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;board.push(row);}let slot=s.n;for(let i=0;i<s.n;i++)if(turn(i)==turn(i+1))slot++;return `${board.join('/')} ${s.t==1?'w':'b'} ${[1,2,4,8].map((v,i)=>s.c&v?'KQkq'[i]:'').join('')||'-'} ${s.ep.map(sq).join(',')||'-'} ${s.half} ${Math.floor(slot/2)+1}`;}
+function fen(s){let board=[];for(let y=0;y<8;y++){let row='',empty=0;for(let x=0;x<8;x++){let p=s.b[y*16+x];if(p=='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;board.push(row);}let slot=s.n;for(let i=0;i<s.n;i++)if(turn(i)==turn(i+1))slot++;return `${board.join('/')} ${s.t==1?'w':'b'} ${[1,2,4,8].map((v,i)=>s.c&v?'KQkq'[i]:'').join('')||'-'} ${s.ep.map(sq).join(',')||'-'} ${s.half} ${Math.floor(slot/2)+1}${s.turnReset?' tmreset':''}`;}
 import {binary as exe} from './native.mjs';
 for(const c of tacticalCases()){
  const t=Date.now(),p=spawn(exe),rl=createInterface({input:p.stdout});let plan,last;

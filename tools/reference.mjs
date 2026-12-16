@@ -58,8 +58,8 @@ function repetitionKey(s){
   return s.b.join('')+':'+s.t+':'+(double?2:1)+':'+s.c+':'+[...relevant].sort((a,b)=>a-b).join(',');
 }
 function drawReason(s){
-  // A draw cannot terminate a double turn while its moving king is exposed.
-  if(s.n>0&&turn(s.n-1)===s.t&&kingAttacked(s))return '';
+  // Automatic draws are evaluated only at completed-turn boundaries.
+  if(s.n>0&&turn(s.n-1)===s.t)return '';
   if(s.half>=100)return '50-move rule';
   const keys=s.repetitions??[];
   if(keys.length>=3){const key=keys[keys.length-1];let count=0;for(const k of keys)if(k===key&&++count===3)return 'threefold repetition';}
@@ -74,7 +74,7 @@ function castleSafe(s,f,t){
   const rf=step===1?f+3:f-4;b[f+step]=b[rf];b[rf]='.';
   return !attacks({b},t,enemy);
 }
-function start(){const b=Array(128).fill('.');['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'].forEach((r,y)=>[...r].forEach((p,x)=>b[y*16+x]=p));const s={b,t:1,n:0,c:15,ep:[],last:null,label:'',half:0};s.repetitions=[repetitionKey(s)];return s;}
+function start(){const b=Array(128).fill('.');['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'].forEach((r,y)=>[...r].forEach((p,x)=>b[y*16+x]=p));const s={b,t:1,n:0,c:15,ep:[],last:null,label:'',half:0,turnReset:false};s.repetitions=[repetitionKey(s)];return s;}
 function pseudo(s){if(!s.b.includes('K')||!s.b.includes('k'))return [];const out=enPassantMoves(s);for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;const p=s.b[f].toLowerCase();const add=(t,flag='')=>{if(p==='p'&&((t>>4)===0||(t>>4)===7)){for(const q of ['q','r','b','n'])out.push([f,t,q,flag]);}else out.push([f,t,'',flag]);};if(p==='p'){const t=f-16*s.t;if(on(t)&&s.b[t]==='.'){add(t);const u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&s.b[u]==='.')add(u);}for(const d of [-1,1]){const u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);}}else{for(const d of (dirs[p]||dirs.k))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=='.'||p==='n'||p==='k')break;}const home=s.t===1?116:4,rook=s.t===1?'R':'r',bits=s.t===1?[1,2]:[4,8];if(p==='k'&&f===home){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==='.'&&s.b[f+2]==='.'&&castleSafe(s,f,f+2))add(f+2,'castle');if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==='.'&&s.b[f-2]==='.'&&s.b[f-3]==='.'&&castleSafe(s,f,f-2))add(f-2,'castle');}}}return out;}
 function notation(s,m){const [f,t,promo,flag]=m,p=s.b[f].toUpperCase(),cap=s.b[t]!=='.'||flag==='ep';if(flag==='castle')return t>f?'O-O':'O-O-O';let text='';if(p!=='P'){text=p;const other=legal(s).filter(x=>x[0]!==f&&x[1]===t&&s.b[x[0]]===s.b[f]);if(other.length)text+=!other.some(x=>(x[0]&7)===(f&7))?sq(f)[0]:!other.some(x=>(x[0]>>4)===(f>>4))?sq(f)[1]:sq(f);}else if(cap)text=sq(f)[0];return text+(cap?'x':'')+sq(t)+(promo?'='+promo.toUpperCase():'')+(s.b[t].toLowerCase()==='k'?'#':'');}
 function moveBoard(s,m){
@@ -94,9 +94,9 @@ function legal(s,firstOnly=false){
     const capturesKing=s.b[m[1]].toLowerCase()==='k';
     if(!double||capturesKing){if(!validTurnFinish(s,m))continue;}
     else{
-      const next=apply(s,m,false);
-      // A first move must allow a safe finish, a king capture or a safe automatic draw.
-      if(!drawReason(next)&&!pseudo(next).some(reply=>validTurnFinish(next,reply)))continue;
+      const next=advance(s,m);
+      // An unfinished turn must have a legal completion.
+      if(!pseudo(next).some(reply=>validTurnFinish(next,reply)))continue;
     }
     out.push(m);if(firstOnly)break;
   }
@@ -115,13 +115,16 @@ function advance(s,m){
     return !(owner===s.t&&next!==s.t)&&f!==victim&&b[victim]===(owner===1?'p':'P');
   });
   if(piece.toLowerCase()==='p'&&Math.abs(t-f)===32)ep.push((t+f)/2);
-  return {b,t:next,n,c,half:irreversible?0:(s.half??0)+1,ep,last:[f,t],label:''};
+  const finished=next!==s.t,reset=Boolean(s.turnReset)||irreversible;
+  return {b,t:next,n,c,half:finished?(reset?0:(s.half??0)+1):(s.half??0),turnReset:!finished&&reset,ep,last:[f,t],label:''};
 }
 function apply(s,m,withNotation=true){
   const result=advance(s,m);
-  const irreversible=result.half===0||result.c!==s.c;
+  const finished=result.t!==s.t;
+  const irreversible=result.turnReset||(finished&&result.half===0)||result.c!==s.c;
   result.label=withNotation?color(s.t)+' · '+notation(s,m):'';
-  result.repetitions=[...(irreversible?[]:(s.repetitions??[repetitionKey(s)])),repetitionKey(result)];
+  result.repetitions=irreversible?[]:[...(s.repetitions??[])];
+  if(finished)result.repetitions.push(repetitionKey(result));
   return result;
 }
 function status(s,moves){
@@ -178,7 +181,7 @@ function searchVariant(root,level,hint='',rated=false,rng=Math.random){
     if(attacks(s,enemy,s.t)&&pseudo(s).some(m=>m[1]===enemy&&validTurnFinish(s,m)))return s.t*(MATE-ply-1);
     if(depth<=0)return evaluate(s);
     // Draws depend on the reversible history, not only on the board. Bound key size.
-    const key=s.repetitions.length<=9?s.n+':'+s.half+':'+s.repetitions.join('|'):null;
+    const key=s.repetitions.length<=9?s.b.join('')+':'+s.n+':'+s.c+':'+[...s.ep].sort((a,b)=>a-b).join(',')+':'+s.half+':'+Number(Boolean(s.turnReset))+':'+[...s.repetitions].sort().join('|'):null;
     const a0=alpha,b0=beta,old=table.get(key);
     if(old&&old.depth>=depth){if(old.flag===0)return old.value;if(old.flag===1)alpha=Math.max(alpha,old.value);else beta=Math.min(beta,old.value);if(alpha>=beta)return old.value;}
     options.sort((a,b)=>(orderScore(s,b)+(old?.best===uci(b)?MATE*2:0))-(orderScore(s,a)+(old?.best===uci(a)?MATE*2:0)));

@@ -17,6 +17,7 @@
 */
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstring>   // For std::memset
@@ -104,8 +105,163 @@ namespace {
     Move best = MOVE_NONE;
   };
 
+  // Reuse the search of genuinely equivalent completed double turns. A
+  // geometrical match alone is insufficient for a score cutoff: move order
+  // can change the reversible history and 50-move counter.
+  constexpr size_t TurnCacheSize = 32768;
+  constexpr size_t TurnPvSize = 32;
+  struct TurnOrder {
+    Key origin = 0;
+    Move first = MOVE_NONE, second = MOVE_NONE;
+    bool reversed(const TurnOrder& other) const {
+      return first != MOVE_NONE && origin == other.origin && first != second
+          && first == other.second && second == other.first;
+    }
+  };
+  struct TurnPV {
+    Key key = 0, board = 0, history = 0;
+    TurnOrder order;
+    int phase = -1, clock = -1, ply = -1;
+    Depth depth = 0;
+    Score trend = SCORE_ZERO;
+    Value value = VALUE_NONE;
+    std::array<Move, TurnPvSize> pv{};
+    size_t length = 0;
+  };
+  struct TurnGeometry {
+    Key board = 0;
+    TurnOrder order;
+    int phase = -1, evalClock = -1;
+    Value eval = VALUE_NONE;
+    Score evalTrend = SCORE_ZERO;
+    // -1 means not yet computed; 0 means no geometric king capture.
+    int8_t captureLength = -1, legal = -1;
+    std::array<Move, 3> capture{};
+  };
+  struct TurnCache {
+    std::vector<TurnPV> pv;
+    std::vector<TurnGeometry> geometry;
+    uint64_t pvHits = 0, captureHits = 0, legalHits = 0, evalHits = 0,
+             reversedGeometry = 0, historyFallbacks = 0;
+    void reset(bool active) {
+      pvHits = captureHits = legalHits = evalHits = reversedGeometry = historyFallbacks = 0;
+      if (active) {
+        pv.assign(TurnCacheSize / 4, TurnPV{});
+        geometry.assign(TurnCacheSize, TurnGeometry{});
+      } else { pv.clear(); geometry.clear(); }
+    }
+  };
+  thread_local TurnCache turnCache;
+
+  size_t turn_index(Key key, size_t size) {
+    // The position key is already a randomised Zobrist hash.
+    return (key ^ (key >> 32)) & (size - 1);
+  }
+
+  TurnOrder turn_order(const Position& pos) {
+    if (!pos.thue_morse() || pos.tm_pass() || pos.game_ply() < 3
+        || !pos.multimove_pass(pos.game_ply()-2)) return {};
+    const auto* st = pos.state();
+    if (!st->previous || !st->previous->pass || !st->previous->previous
+        || !st->previous->previous->previous) return {};
+    return {st->previous->previous->previous->key, st->previous->previous->move, st->move};
+  }
+
+  TurnGeometry& turn_geometry(const Position& pos) {
+    const Key board = pos.state()->key;
+    auto& entry = turnCache.geometry[turn_index(board ^ make_key(pos.game_ply()), TurnCacheSize)];
+    if (entry.board != board || entry.phase != pos.game_ply()) {
+      entry = TurnGeometry{};
+      entry.board = board;
+      entry.phase = pos.game_ply();
+      entry.order = turn_order(pos);
+    } else if (entry.order.first != MOVE_NONE) {
+      turnCache.reversedGeometry += entry.order.reversed(turn_order(pos));
+    }
+    return entry;
+  }
+
+  // Automatic draws occur only at turn boundaries. The caller has checked
+  // the current game result, and a geometric king capture cannot be cut
+  // short by a draw between its two moves.
+  std::vector<Move> turn_capture_plan(Position& pos, TurnGeometry& entry) {
+    if (entry.captureLength < 0) {
+      const auto plan = pos.tm_capture_plan(true);
+      entry.captureLength = int8_t(plan.size());
+      std::copy(plan.begin(), plan.end(), entry.capture.begin());
+    } else {
+      ++turnCache.captureHits;
+    }
+    return {entry.capture.begin(), entry.capture.begin() + entry.captureLength};
+  }
+
+  bool turn_has_legal_move(Position& pos, TurnGeometry& entry) {
+    if (entry.legal < 0) entry.legal = pos.tm_has_legal_move(true);
+    else ++turnCache.legalHits;
+    return entry.legal;
+  }
+
+  Value turn_evaluate(const Position& pos, TurnGeometry* geometry) {
+    if (!geometry) return evaluate(pos);
+    auto& entry = *geometry;
+    if (entry.eval != VALUE_NONE && entry.evalClock == pos.rule50_count() && entry.evalTrend == pos.this_thread()->trend) {
+      ++turnCache.evalHits;
+      return entry.eval;
+    }
+    entry.evalClock = pos.rule50_count();
+    entry.evalTrend = pos.this_thread()->trend;
+    return entry.eval = evaluate(pos);
+  }
+
   template <NodeType nodeType>
-  Value search(Position& pos, Stack* ss, Value alpha, Value beta, Depth depth, bool cutNode);
+  Value search_impl(Position& pos, Stack* ss, Value alpha, Value beta, Depth depth, bool cutNode);
+
+  template <NodeType nodeType>
+  Value search(Position& pos, Stack* ss, Value alpha, Value beta, Depth depth, bool cutNode) {
+    if constexpr (nodeType != PV)
+      return search_impl<nodeType>(pos, ss, alpha, beta, depth, cutNode);
+    else {
+      const TurnOrder order = turn_order(pos);
+      if (turnCache.pv.empty() || order.first == MOVE_NONE || ss->ply < 3
+          || ss->ply >= MAX_PLY - int(TurnPvSize) || depth <= 0 || ss->excludedMove
+          || !ss->pv || Threads.stop.load(std::memory_order_relaxed))
+        return search_impl<nodeType>(pos, ss, alpha, beta, depth, cutNode);
+      const Key key = pos.key(), board = pos.state()->key, history = pos.state()->tmHistoryKey;
+      const auto slot = turn_index(key ^ make_key(depth), turnCache.pv.size());
+      auto& saved = turnCache.pv[slot];
+      if (saved.value != VALUE_NONE && saved.key == key && saved.board == board
+          && saved.history == history && saved.phase == pos.game_ply()
+          && saved.clock == pos.rule50_count() && saved.ply == ss->ply && saved.depth == depth
+          && saved.trend == pos.this_thread()->trend && saved.order.reversed(order)) {
+        if (pos.this_thread() == Threads.main()) Threads.main()->check_time();
+        if (!Threads.stop.load(std::memory_order_relaxed)) {
+          ++turnCache.pvHits;
+          std::copy_n(saved.pv.begin(), saved.length, ss->pv);
+          ss->pv[saved.length] = MOVE_NONE;
+          ss->ttPv = true;
+          pos.this_thread()->selDepth = std::max(pos.this_thread()->selDepth, ss->ply + int(saved.length) + 1);
+          return saved.value;
+        }
+      }
+      ss->pv[0] = MOVE_NONE;
+      const Value value = search_impl<nodeType>(pos, ss, alpha, beta, depth, cutNode);
+      // Non-PV bounds are already reused by Stockfish's existing TT. Store
+      // only a complete exact PV, so reversed pairs can also skip PV re-search.
+      if (!Threads.stop.load(std::memory_order_relaxed) && alpha < value && value < beta) {
+        size_t length = 0;
+        while (length < TurnPvSize && ss->pv[length] != MOVE_NONE) ++length;
+        if (length < TurnPvSize) {
+          auto& entry = turnCache.pv[slot];
+          entry.key = key; entry.board = board; entry.history = history; entry.order = order;
+          entry.phase = pos.game_ply(); entry.clock = pos.rule50_count(); entry.ply = ss->ply;
+          entry.depth = depth; entry.trend = pos.this_thread()->trend; entry.value = value; entry.length = length;
+          std::copy_n(ss->pv, length, entry.pv.begin());
+        }
+      }
+      return value;
+    }
+  }
+
 
   template <NodeType nodeType>
   Value qsearch(Position& pos, Stack* ss, Value alpha, Value beta, Depth depth = 0);
@@ -404,6 +560,10 @@ void MainThread::search() {
   }
 
   if (rootPos.thue_morse() && bestThread->rootMoves[0].pv[0] != MOVE_NONE) {
+      sync_cout << "info string turncache pv " << turnCache.pvHits
+                << " capture " << turnCache.captureHits << " legal " << turnCache.legalHits
+                << " eval " << turnCache.evalHits << " reversed_geometry " << turnCache.reversedGeometry
+                << " history_fallbacks " << turnCache.historyFallbacks << sync_endl;
       auto plan=complete_root_plan(rootPos,bestThread->rootMoves[0]);
       if (!rootPos.tm_pass() && int(Options["Skill Level"])>=16 && (!Limits.nodes || Limits.nodes>=32768) && !Options["UCI_LimitStrength"])
           plan=guard_plan(rootPos,bestThread->rootMoves,std::move(plan));
@@ -430,6 +590,8 @@ void MainThread::search() {
 /// consumed, the user stops the search, or the maximum search depth is reached.
 
 void Thread::search() {
+
+  turnCache.reset(rootPos.thue_morse());
 
   // To allow access to (ss-7) up to (ss+2), the stack must be oversized.
   // The former is needed to allow update_continuation_histories(ss-1, ...),
@@ -767,7 +929,7 @@ namespace {
   // search<>() is the main search function for both PV and non-PV nodes
 
   template <NodeType nodeType>
-  Value search(Position& pos, Stack* ss, Value alpha, Value beta, Depth depth, bool cutNode) {
+  Value search_impl(Position& pos, Stack* ss, Value alpha, Value beta, Depth depth, bool cutNode) {
 
     constexpr bool PvNode = nodeType != NonPV;
     constexpr bool rootNode = nodeType == Root;
@@ -1669,18 +1831,20 @@ moves_loop: // When in check, search starts from here
     Value gameResult;
     if (pos.is_game_end(gameResult, ss->ply))
         return gameResult;
+    TurnGeometry* geometry = nullptr;
     if (pos.thue_morse()) {
-        auto capture=pos.tm_capture_plan();
+        if (!turnCache.geometry.empty()) geometry = &turn_geometry(pos);
+        auto capture=geometry ? turn_capture_plan(pos, *geometry) : pos.tm_capture_plan();
         if (!capture.empty()) {
             if (PvNode) {std::copy(capture.begin(),capture.end(),ss->pv);ss->pv[capture.size()]=MOVE_NONE;}
             return mate_in(ss->ply+int(capture.size()));
         }
-        if (!pos.tm_has_legal_move()) return pos.stalemate_value(ss->ply);
+        if (!(geometry ? turn_has_legal_move(pos, *geometry) : pos.tm_has_legal_move())) return pos.stalemate_value(ss->ply);
     }
 
     // Check for maximum ply reached
     if (ss->ply >= MAX_PLY)
-        return !ss->inCheck ? evaluate(pos) : VALUE_DRAW;
+        return !ss->inCheck ? turn_evaluate(pos, geometry) : VALUE_DRAW;
 
     assert(0 <= ss->ply && ss->ply < MAX_PLY);
 
@@ -1716,7 +1880,7 @@ moves_loop: // When in check, search starts from here
         {
             // Never assume anything about values stored in TT
             if ((ss->staticEval = bestValue = tte->eval()) == VALUE_NONE)
-                ss->staticEval = bestValue = evaluate(pos);
+                ss->staticEval = bestValue = turn_evaluate(pos, geometry);
 
             // Can ttValue be used as a better position evaluation?
             if (    ttValue != VALUE_NONE
@@ -1727,7 +1891,7 @@ moves_loop: // When in check, search starts from here
             // In case of null move search use previous static eval with a different sign
             // and addition of two tempos
             ss->staticEval = bestValue =
-            (ss-1)->currentMove != MOVE_NULL ? evaluate(pos)
+            (ss-1)->currentMove != MOVE_NULL ? turn_evaluate(pos, geometry)
                                              : -(ss-1)->staticEval;
 
         // Stand pat. Return immediately if static value is at least beta

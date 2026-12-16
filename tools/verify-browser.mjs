@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {fixtures} from './fixtures.mjs';
-import {tacticalCases,verifyTactical} from './tactical-tests.mjs';
-import {start,status,legal,uci} from './reference.mjs';
+import {fixtures,position} from './fixtures.mjs';
+import {tacticalCases,verifyTactical,captureThisTurn,afterPlan} from './tactical-tests.mjs';
+import {start,status,legal,uci,apply,idx} from './reference.mjs';
 import {fen,parsePlan,parseAnalysis,replay,analysisTurnKey} from '../public-engine/transport.mjs';
 import {profiles,skills} from '../public-engine/profiles.mjs';
 assert.equal(skills.length,20);
@@ -17,6 +17,36 @@ const fullTurnIndex=requests.length-1;
 const skillPosition=replay(['b1c3']);
 // Bounded smoke search for every skill to validate the bridge and full-turn output.
 for(const skill of skills)requests.push(['',skillPosition.tokens.join(' '),4096,20,skill,false]);
+// Black hands over at 99 quiet turns: White can still complete a double capture.
+const drawBoundary=position({a1:'K',h8:'k',d2:'Q'},4,0,[],98);
+const boundaryIndex=requests.length;
+requests.push([fen(drawBoundary),'',32768,1,20,false]);
+// Check actual engine replay at the turn-based draw boundary, not just the JS oracle.
+const drawStart=position({a1:'K',h8:'k',e5:'p',d4:'P'},1,0,[],99);
+const drawCases=[
+ {history:['h8g7'],done:false},
+ {history:['e5d4'],done:false},
+ {history:['h8g7','e5d4'],done:false},
+ {history:['e5d4','h8g7'],done:false},
+ {history:['h8g7','g7h8'],done:true},
+];
+const drawCaseIndex=requests.length;
+for(const c of drawCases){
+ c.state=afterPlan(drawStart,c.history);
+ const tokens=[c.history[0],'pass',...c.history.slice(1)];
+ assert.equal(status(c.state).done,c.done);
+ requests.push([fen(drawStart),tokens.join(' '),4096,4,20,false]);
+}
+// Full-history repetition from the ordinary starting position.
+let repeatState=start(),repeatMoves=[];
+while(!status(repeatState).done&&repeatState.n<100){
+ const white=repeatState.t===1,from=white?(repeatState.b[idx('g1')]==='N'?'g1':'f3'):(repeatState.b[idx('g8')]==='n'?'g8':'f6');
+ const to=({g1:'f3',f3:'g1',g8:'f6',f6:'g8'})[from];
+ repeatMoves.push(from+to);repeatState=afterPlan(repeatState,[from+to]);
+}
+assert.match(status(repeatState).text,/threefold repetition/);
+const repetitionIndex=requests.length;
+requests.push(['',replay(repeatMoves).tokens.join(' '),4096,4,20,false]);
 let outputs;
 if(process.argv[2]){
  const input=requests.map(([f,h,n,d,s,p])=>`${n} ${d} ${s} ${+p}\t${f}\t${h}`).join('\n')+'\n';
@@ -43,6 +73,28 @@ for(let i=0;i<tactics.length;i++){
  }
 }
 const plan=parsePlan(outputs[fullTurnIndex],replay(['b1c3']).state);assert.equal(plan.length,2);console.log('PASS full history double turn',plan);
+
+function cacheStats(output){
+ const stats=output.match(/info string turncache pv (\d+) capture (\d+) legal (\d+) eval (\d+) reversed_geometry (\d+) history_fallbacks (\d+)/);
+ assert.ok(stats,'Missing engine turn-cache diagnostics');
+ return Object.fromEntries(['pv','capture','legal','eval','reversedGeometry','historyFallbacks'].map((k,i)=>[k,Number(stats[i+1])]));
+}
+const cached=cacheStats(outputs[fullTurnIndex]);
+assert.ok(cached.reversedGeometry>0,'Search must reuse geometrically equivalent reversed turns');
+assert.ok(cached.capture+cached.legal+cached.eval>0);
+console.log('PASS engine equivalent-turn cache',cached);
+const boundaryOutput=outputs[boundaryIndex],boundaryPlan=parsePlan(boundaryOutput,drawBoundary);
+assert.equal(captureThisTurn(afterPlan(drawBoundary,boundaryPlan)),true);
+console.log('PASS double-turn capture survives 99-turn boundary',boundaryPlan);
+
+for(let i=0;i<drawCases.length;i++){
+ const c=drawCases[i],out=outputs[drawCaseIndex+i];
+ if(c.done)assert.match(out,/^bestmove \(none\)/m);
+ else parsePlan(out,c.state);
+ console.log('PASS completed-turn draw clock',c.history.join(' '),c.state.half,c.done?'draw':'ongoing');
+}
+assert.match(outputs[repetitionIndex],/^bestmove \(none\)/m);
+console.log('PASS completed-turn threefold repetition',repeatMoves.length,'real plies');
 
 for(let i=0;i<skills.length;i++){
  let plan;

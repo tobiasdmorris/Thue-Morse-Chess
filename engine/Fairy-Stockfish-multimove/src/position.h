@@ -56,7 +56,8 @@ struct StateInfo {
   Bitboard tmEp; // all active and pending en-passant targets
   Key tmRepetitionKey;
   Key tmHistoryKey;
-  bool tmRealState;
+  bool tmRealState; // true only at a completed-turn boundary
+  bool tmTurnReset; // a pawn move or capture occurred during this unfinished turn
   Square castlingKingSquare[COLOR_NB];
   Bitboard gatesBB[COLOR_NB];
 
@@ -189,14 +190,17 @@ public:
   bool tm_king_attacked(Color c) const;
   bool tm_finish_legal(Move m) const;
   bool tm_legal(Move m) const;
+  bool tm_legal(Move m, bool ignoreDraw) const;
   bool tm_draw() const;
   Key tm_ep_key() const;
   Bitboard tm_relevant_ep();
   void tm_update_repetition();
   bool tm_immediate_capture() const;
   bool tm_has_legal_move() const;
+  bool tm_has_legal_move(bool ignoreDraw) const;
   bool tm_attack_after(Move m) const;
   std::vector<Move> tm_capture_plan();
+  std::vector<Move> tm_capture_plan(bool ignoreDraw);
 
   Bitboard promoted_soldiers(Color c) const;
   bool makpong() const;
@@ -1206,7 +1210,7 @@ inline int Position::pawns_on_same_color_squares(Color c, Square s) const {
 }
 
 inline Key Position::key() const {
-  if (thue_morse()) return st->key ^ make_key(0x544d0000ULL + gamePly) ^ make_key(st->rule50 + 0x12345ULL) ^ st->tmHistoryKey;
+  if (thue_morse()) return st->key ^ make_key(0x544d0000ULL + gamePly) ^ make_key(st->rule50 + 0x12345ULL) ^ st->tmHistoryKey ^ (st->tmTurnReset ? make_key(0x544d5253ULL) : 0);
   return st->rule50 < 14 ? st->key
                          : st->key ^ make_key((st->rule50 - 14) / 8);
 }
