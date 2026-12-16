@@ -43,24 +43,35 @@ function snapshot(room, player) {
   const opponent = room.players.find(p => p !== player);
   return {id:room.id, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result, drawOffer:room.drawOffer};
 }
+const publicFiles = new Map([
+  ['/rules',['pages/rules.html','text/html; charset=utf-8']],
+  ['/strategy',['pages/strategy.html','text/html; charset=utf-8']],
+  ['/engine',['pages/engine.html','text/html; charset=utf-8']],
+  ['/notation',['pages/notation.html','text/html; charset=utf-8']],
+  ['/sitemap.xml',['sitemap.xml','application/xml; charset=utf-8']],
+  ['/robots.txt',['robots.txt','text/plain; charset=utf-8']]
+]);
 export function createApp() {
   return createServer(async (req,res) => {
     try {
       const path = new URL(req.url,'http://localhost').pathname;
-      if (req.method === 'GET' && /^\/google[a-zA-Z0-9]+\.html$/.test(path)) {
-        const file = join(directory, path.slice(1));
-        if (!existsSync(file)) {
-          send(res, 404, { error: 'Not found.' });
-          return;
+      if (req.method==='GET' || req.method==='HEAD') {
+        const canonicalPath = ({'/index.html':'/', '/rules/':'/rules', '/strategy/':'/strategy', '/engine/':'/engine', '/notation/':'/notation'})[path];
+        if (typeof canonicalPath==='string') {
+          const query = new URL(req.url,'http://localhost').search;
+          res.writeHead(308,{'Location':canonicalPath+query});res.end();return;
         }
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=utf-8'
-        });
-        res.end(readFileSync(file));
-        return;
-}
-      if (req.method==='GET' && (path==='/' || path==='/index.html')) {
-        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(html);return;
+
+        const entry = publicFiles.get(path) ?? (/^\/google[a-zA-Z0-9]+\.html$/.test(path) ? [path.slice(1),'text/html; charset=utf-8'] : null);
+        if (path==='/' || entry) {
+          let content=html;
+          if(entry){
+            try {content=readFileSync(join(directory,entry[0]));}
+            catch(e){if(e.code==='ENOENT'){send(res,404,{error:'Not found.'});return;}throw e;}
+          }
+          res.writeHead(200,{'Content-Type':entry?.[1]??'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});
+          res.end(req.method==='HEAD'?undefined:content);return;
+        }
       }
       if (req.method==='GET' && /^\/pieces\/(?:manifest\.json|COPYING\.md|(?:cburnett|merida|staunty|maestro|chessnut|cardinal|gioco|tatiana|spatial|fantasy|celtic|rhosgfx)\/[wb][KQBNRP]\.svg)$/.test(path)) {
         try {

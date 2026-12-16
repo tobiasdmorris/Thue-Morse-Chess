@@ -576,3 +576,32 @@ test('board coordinates shrink on mobile while retaining desktop sizes',async()=
  assert.match(html,/\.outside-ranks,\.outside-files\{[^}]*font:600 24px system-ui/);
  assert.match(html,/@media\(max-width:700px\)\{\s*\.board-area\{--coord-gutter:clamp\(20px,5vw,28px\)\}\s*\.coord\{font-size:clamp\(10px,3vw,16px\)\}\s*\.outside-ranks,\.outside-files\{font-size:clamp\(12px,3.5vw,18px\)\}/);
 });
+
+test('public information pages, canonical metadata, navigation and sitemap are served without JavaScript',async t=>{
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}`,canonical='https://thue-morse-chess.onrender.com';
+ const paths=['/','/rules','/strategy','/engine','/notation'];const titles=new Set();
+ for(const path of paths){
+   const response=await fetch(base+path);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^text\/html/);
+   const html=await response.text();assert.ok(html.includes(`<link rel="canonical" href="${canonical+path}">`));assert.ok(html.includes(`<meta property="og:url" content="${canonical+path}">`));
+   assert.match(html,/<meta name="description" content="[^"]+">/);titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
+   const nav=html.match(/<nav class="site-navigation"[^>]*>([\s\S]*?)<\/nav>/)[1];for(const target of paths)assert.ok(nav.includes(`href="${target}"`));
+   if(path!=='/')assert.doesNotMatch(html,/<script\b/);
+   const head=await fetch(base+path,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
+ }
+ assert.equal(titles.size,paths.length);
+ const sitemap=await fetch(base+'/sitemap.xml');assert.equal(sitemap.status,200);assert.match(sitemap.headers.get('content-type'),/^application\/xml/);
+ assert.deepEqual([...((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g))].map(x=>x[1]),paths.map(x=>canonical+x));
+ const robots=await fetch(base+'/robots.txt');assert.equal(robots.status,200);assert.match(robots.headers.get('content-type'),/^text\/plain/);assert.match(await robots.text(),/Sitemap: https:\/\/thue-morse-chess\.onrender\.com\/sitemap\.xml/);
+ for(const [from,to] of [['/index.html?room=example','/?room=example'],['/rules/','/rules'],['/engine/','/engine']]){const res=await fetch(base+from,{redirect:'manual'});assert.equal(res.status,308);assert.equal(res.headers.get('location'),to);}
+ for(const path of ['/pages/rules.html','/server.mjs','/unknown','/googleMissingVerification123.html'])assert.equal((await fetch(base+path)).status,404);
+ assert.equal((await fetch(base+'/health')).status,200);
+});
+
+test('Google verification HTML remains available at its exact filename',async t=>{
+ const {writeFileSync,unlinkSync}=await import('node:fs');
+ const filename='google'+randomBytes(8).toString('hex')+'.html',file=new URL('./'+filename,import.meta.url),body='google-site-verification: '+filename;
+ writeFileSync(file,body,{flag:'wx'});t.after(()=>unlinkSync(file));
+ const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const res=await fetch(`http://127.0.0.1:${server.address().port}/${filename}`);assert.equal(res.status,200);assert.equal(await res.text(),body);
+});
