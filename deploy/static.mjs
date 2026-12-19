@@ -20,7 +20,7 @@ export function build(root,site,backend=old) {
   const read=file=>readFileSync(join(root,file),'utf8');
   const write=(file,text)=>writeFileSync(dest(file),text);
   const copy=(file,target=file)=>copyFileSync(join(root,file),dest(target));
-  const pageLinks=text=>text.replaceAll(old,site).replace(/(\/(?:rules|notation|strategy|engine))(?=["'<])/g,'$1/');
+  const pageLinks=text=>text.replaceAll(old,site).replace(/(\/(?:rules|notation|strategy|engine|sequence))(?=["'<])/g,'$1/');
   const home=read('index.html');
   if(!home.includes("fetch('/api/rooms'+path") || !home.includes("fetch('/api/fairy-levels'") ||
      !home.includes('async function enterRoom(')) throw Error('Unrecognised multiplayer client');
@@ -45,7 +45,7 @@ export function build(root,site,backend=old) {
     .replace('Multiplayer server unavailable. Use the Node-hosted site.', 'Multiplayer server unavailable. Please try again.');
   if (!html.includes('await wakeMultiplayer();') || html.includes("fetch('/api/")) throw Error('Incomplete room split');
   write('index.html',html);
-  for(const page of ['rules','strategy','engine','notation'])
+  for(const page of ['rules','strategy','engine','notation','sequence'])
     write(page+'/index.html',pageLinks(read('pages/'+page+'.html')));
   write('robots.txt',read('robots.txt').replaceAll(old,site));
   write('sitemap.xml',pageLinks(read('sitemap.xml')));

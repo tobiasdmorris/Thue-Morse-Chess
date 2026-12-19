@@ -581,7 +581,7 @@ test('board coordinates shrink on mobile while retaining desktop sizes',async()=
 test('public information pages, canonical metadata, navigation and sitemap are served without JavaScript',async t=>{
  const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const base=`http://127.0.0.1:${server.address().port}`,canonical='https://thue-morse-chess.onrender.com';
- const paths=['/','/rules','/strategy','/engine','/notation'];const titles=new Set();
+ const paths=['/','/rules','/strategy','/engine','/notation','/sequence'];const titles=new Set();
  for(const path of paths){
    const response=await fetch(base+path);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^text\/html/);
    const html=await response.text();

@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>The Thue–Morse Sequence, the Koch Snowflake and Chess</title>
+        <meta name="description" content="Build the Thue–Morse sequence, explore its connection to the Koch snowflake and see how a pattern of zeros and ones changes the order of play in chess.">
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="https://thue-morse-chess.onrender.com/sequence">
+        <meta property="og:url" content="https://thue-morse-chess.onrender.com/sequence">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Thue-Morse Chess">
+        <meta property="og:title" content="The Thue–Morse Sequence, the Koch Snowflake and Chess">
+        <meta property="og:description" content="Build the Thue–Morse sequence, explore its connection to the Koch snowflake and see how a pattern of zeros and ones changes the order of play in chess.">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="The Thue–Morse Sequence, the Koch Snowflake and Chess">
+        <meta name="twitter:description" content="Build the Thue–Morse sequence, explore its connection to the Koch snowflake and see how a pattern of zeros and ones changes the order of play in chess.">
+        <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E">
+        <style>
+            :root {
+                color-scheme:light dark;
+                font:16px system-ui,sans-serif
+            }
+            * {
+                box-sizing:border-box
+            }
+            body {
+                margin:0;
+                background:Canvas;
+                color:CanvasText
+            }
+            main {
+                max-width:850px;
+                margin:auto;
+                padding:24px
+            }
+            header a {
+                display:inline-flex;
+                align-items:center;
+                gap:10px;
+                font-size:1.35rem;
+                font-weight:700;
+                color:inherit;
+                text-decoration:none
+            }
+            .site-icon {
+                width:36px;
+                height:36px
+            }
+            h1 {
+                font-size:1.9rem;
+                line-height:1.25;
+                margin:24px 0 12px
+            }
+            h2 {
+                font-size:1.2rem;
+                margin:26px 0 8px
+            }
+            p {
+                line-height:1.65;
+                margin:8px 0 14px
+            }
+            a {
+                color:LinkText
+            }
+            pre {
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+                background:color-mix(in srgb,CanvasText 6%,Canvas);
+                padding:14px;
+                border:1px solid #8885;
+                border-radius:6px;
+                line-height:1.5
+            }
+            code {
+                font-size:.92em
+            }
+            table {
+                border-collapse:collapse;
+                width:100%;
+                max-width:500px
+            }
+            th,td {
+                padding:8px 12px;
+                border-bottom:1px solid #8885;
+                text-align:left
+            }
+            footer {
+                border-top:1px solid #8885;
+                margin-top:28px;
+                padding-top:16px
+            }
+            @media(max-width:600px) {
+                main {
+                    padding:16px
+                }
+                h1 {
+                    font-size:1.55rem
+                }
+            }
+            .site-navigation {
+                display:flex;
+                flex-wrap:wrap;
+                gap:8px 20px;
+                margin:14px 0;
+                font-size:.95rem
+            }
+            .site-navigation a {
+                color:inherit;
+                text-underline-offset:3px
+            }
+            .site-navigation a[aria-current="page"] {
+                font-weight:650;
+                text-decoration:none
+            }
+            .site-navigation a:focus-visible {
+                outline:2px solid Highlight;
+                outline-offset:3px
+            }
+
+            :root { --ink:#12695f; --wash:#e6f4ef; --line:#80808055 }
+            @media(prefers-color-scheme:dark) {
+                :root { --ink:#78dfca; --wash:#183630 }
+            }
+            figure,fieldset { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:12px; min-width:0 }
+            figcaption,.note { font-size:.9rem; line-height:1.5; margin:12px 0 0 }
+            .bits,.turns { display:flex; justify-content:center; gap:clamp(2px,.65vw,6px); margin:6px auto }
+            .bits span,.turns span { display:grid; place-items:center; height:clamp(24px,6vw,40px); flex:0 1 40px;
+                font:bold clamp(12px,3.6vw,19px) monospace; border-radius:4px; border:1px solid #899398 }
+            .bits span { width:calc((100% - 15 * clamp(2px,.65vw,6px)) / 16); flex:none; max-width:40px }
+            .zero { background:#fff; color:#192429 }
+            .one { background:#223137; color:white }
+            .turns .double { flex-basis:86px }
+            .turns { max-width:720px }
+            .math { background:var(--wash); border-radius:9px; padding:12px; text-align:center; line-height:1.9 }
+            .math b,legend { color:var(--ink); font-weight:700 }
+            .choices { text-align:center }
+            legend { padding:0 8px }
+            .choices input { position:absolute; opacity:0; width:1px }
+            label { display:inline-block; padding:9px 15px; border-radius:6px; border:1px solid var(--line); margin:2px; cursor:pointer }
+            input:checked + label { background:var(--ink); color:Canvas }
+            input:focus-visible + label { outline:3px solid Highlight; outline-offset:2px }
+            .pair { display:none; grid-template-columns:1fr 1fr; gap:12px; margin:14px auto 0 }
+            .pair svg { display:block; width:100%; color:var(--ink); margin:0 auto 8px }
+            .pair div { min-width:0; font-size:.92rem }
+            .pair div + div svg { color:inherit }
+            .choices p { text-align:left }
+            .pair strong { display:block }
+            @media(max-width:520px) {
+                figure,fieldset { padding:10px }
+                th,td { padding:7px 4px; font-size:.85rem }
+                label { padding:9px 11px }
+                .pair { gap:6px }
+                .pair div { font-size:.8rem }
+                .turns span { font-size:12px }
+            }
+            @media print { .choices label { display:none } }
+            #stage1:checked ~ .step1 { display:grid }
+            #stage2:checked ~ .step2 { display:grid }
+            #stage3:checked ~ .step3 { display:grid }
+            #stage4:checked ~ .step4 { display:grid }
+            #stage5:checked ~ .step5 { display:grid }
+
+            .order { font:bold 1.12rem monospace; letter-spacing:.09em; word-spacing:.35em }
+            .order b { background:var(--wash); padding:4px; border-radius:4px }
+            .order div { margin:12px 0 }
+            .chocolate { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; text-align:center }
+            .chocolate div { display:flex; flex-direction:column; align-items:center; justify-content:end; gap:7px }
+            .chocolate span { font-variant-numeric:tabular-nums; font-size:.95em }
+            .chocolate b { width:100%; border-radius:5px; padding:5px 0; font-size:.95em }
+            .a { background:var(--wash); color:var(--ink) }
+            .b { background:#f8e6cc; color:#733909 }
+            .chocolate i {
+                aspect-ratio:1;
+                background-color:#754028;
+                background-image:linear-gradient(#e4b893 1px,transparent 1px),linear-gradient(90deg,#e4b893 1px,transparent 1px);
+                outline:1px solid #ad7651;
+            }
+            .totals { max-width:100%; font-variant-numeric:tabular-nums }
+            .totals tbody tr:last-child td { font-weight:bold; color:var(--ink) }
+            .construction { width:100%; height:auto; display:block; color:var(--ink) }
+            .commands { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center }
+            .commands div { padding:8px 0; background:var(--wash); border-radius:6px; line-height:1.65 }
+            .commands svg { display:block; margin:auto }
+            .commands b { display:block; font-size:1.7rem; color:var(--ink) }
+            .commands span { display:block; font-size:.9rem }
+            .pair { align-items:center }
+            .pair svg { max-width:360px }
+            .pair .edge { stroke:var(--ink) }
+            details { margin:16px 0; padding:12px 0; border-block:1px solid var(--line) }
+            summary { cursor:pointer; font-weight:650; line-height:1.5 }
+            details[open] summary { margin-bottom:12px }
+            @media(max-width:520px) {
+                .order { font-size:.97rem; letter-spacing:.04em }
+                .commands span { font-size:.78rem }
+                .chocolate { gap:3px }
+                .chocolate b { font-size:.8rem }
+                .pair { grid-template-columns:1fr }
+                .pair svg { max-width:255px }
+                .pair div:first-child svg { max-height:110px }
+                .pair div { font-size:.94rem }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <a href="/"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36">Thue–Morse Chess</a>
+            </header>
+
+            <nav class="site-navigation" aria-label="Website navigation">
+                <a href="/">Play</a>
+                <a href="/rules">Rules</a>
+                <a href="/strategy">Strategy</a>
+                <a href="/engine">Engine</a>
+                <a href="/notation">Notation</a>
+                <a href="/sequence" aria-current="page">Sequence</a>
+            </nav>
+
+            <article>
+                <h1>The Thue–Morse sequence</h1>
+                <p>You and a friend are sharing some chocolate. The pieces are all different sizes, and you both want the biggest one. You get first pick. What would be a fair way to choose the rest?</p>
+                <p>Suppose you’re A and your friend is B. You take the biggest piece and your friend takes the next biggest. You’ve each had a turn, but you got the better deal.</p>
+                <p>So for the next two pieces, let your friend choose first. That makes the order <strong>A B B A</strong>. You get the biggest and the smallest of the four. Your friend gets the two in the middle.</p>
+                <p>But what if the biggest piece is <em>much</em> bigger? To give your friend the same chance, swap roles for the next four picks. Then swap roles for the next eight.</p>
+                <figure>
+                    <div class="order" aria-hidden="true">
+                        <div>A</div>
+                        <div>A <b>B</b></div>
+                        <div>AB <b>BA</b></div>
+                        <div>ABBA <b>BAAB</b></div>
+                        <div>ABBA BAAB <b>BAAB ABBA</b></div>
+                    </div>
+                    <figcaption>Each time, keep the order so far and add a copy with A and B swapped. The shaded letters are the new picks.</figcaption>
+                </figure>
+                <p>Keep going forever and you get the <strong>Thue–Morse sequence</strong>. It can’t guarantee a fair split for arbitrary pieces of chocolate. But for one particular set of eight pieces, it gets the split exactly right. We’ll come back to those.</p>
+
+                <h2>Whose move is it?</h2>
+                <p>Give A the white pieces and B the black pieces. Mathematicians usually write the sequence with 0 and 1, so let <strong>0 mean White</strong> and <strong>1 mean Black</strong>.</p>
+                <figure>
+                    <div class="bits" aria-hidden="true"><span class="zero">0</span></div>
+                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span></div>
+                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span></div>
+                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span><span class="one">1</span><span class="zero">0</span><span class="zero">0</span><span class="one">1</span></div>
+                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span><span class="one">1</span><span class="zero">0</span><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span><span class="zero">0</span><span class="one">1</span><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span></div>
+                    <figcaption>The same pattern in binary. The first 16 digits are <code>0110 1001 1001 0110</code>. You can also see them in the site icon.</figcaption>
+                </figure>
+                <p>In <a href="/">Thue–Morse chess</a>, each digit gives one player a move. When two neighbouring digits are the same, the player makes both moves in a single turn.</p>
+                <figure>
+                    <div class="turns" aria-hidden="true">
+                        <span class="zero">W</span><span class="one double">BB</span><span class="zero">W</span>
+                        <span class="one">B</span><span class="zero double">WW</span><span class="one double">BB</span>
+                        <span class="zero double">WW</span><span class="one">B</span><span class="zero">W</span>
+                        <span class="one double">BB</span><span class="zero">W</span>
+                    </div>
+                    <figcaption>The first 16 moves make 11 turns. White plays once, Black twice, White once, Black once, then White twice. Each wide tile is a double turn.</figcaption>
+                </figure>
+                <p>Read the digits in pairs from the beginning. You get <code>01 | 10 | 10 | 01</code>. Each pair is either White then Black or Black then White. That’s because however many times you swap the colours of a pair, it still contains one of each.</p>
+                <p><strong>Both players keep pace.</strong> After any even number of moves, each player has made exactly half. After an odd number, one player is ahead by a single move.</p>
+                <p><strong>Nobody gets three moves in a row.</strong> Look at the middle of <code>01 | 10</code>. Black moves twice across the gap between pairs. The next move has to be White’s. Any run of three would contain at least one complete pair, and a pair always includes both colours.</p>
+                <p>Timing still matters. After <code>1. Nc3</code>, Black gets two moves. White then has a single move to set a trap, Black has just one move to respond, and White gets a double turn. See the <a href="/strategy">knight trap</a> in action.</p>
+
+                <details>
+                    <summary>Can you tell who makes the 100th move without writing out all 100 digits?</summary>
+                    <p>Yes. Start counting at zero, so the 100th move has number 99. Write 99 in binary and count the 1s. An even count gives White and an odd count gives Black.</p>
+                    <div class="math">99 = 64 + 32 + 2 + 1<br><code><b>11</b>000<b>11</b></code> &nbsp;→&nbsp; four ones &nbsp;→&nbsp; <b>White</b></div>
+                    <p>Each time we double the sequence, the new half has the same move numbers in binary as the first half with an extra 1 at the front. For instance, 0 through 3 are <code>00, 01, 10, 11</code> and 4 through 7 are <code>100, 101, 110, 111</code>. That extra 1 turns every even count odd and every odd count even. It does exactly what swapping the colours does.</p>
+                </details>
+
+                <h2>Did we split the chocolate fairly?</h2>
+                <p>Imagine eight square pieces of chocolate, all equally thick. Their sides measure 8 cm, 7 cm, 6 cm and so on down to 1 cm. Take the biggest remaining piece each time, in the order <strong>ABBA BAAB</strong>.</p>
+                <figure>
+                    <div class="chocolate" aria-hidden="true">
+                        <div>
+                            <i style="width:100.0%; background-size:calc(100% / 8) calc(100% / 8)"></i>
+                            <span>8 cm</span>
+                            <b class="a">A</b>
+                        </div>
+                        <div>
+                            <i style="width:87.5%; background-size:calc(100% / 7) calc(100% / 7)"></i>
+                            <span>7 cm</span>
+                            <b class="b">B</b>
+                        </div>
+                        <div>
+                            <i style="width:75.0%; background-size:calc(100% / 6) calc(100% / 6)"></i>
+                            <span>6 cm</span>
+                            <b class="b">B</b>
+                        </div>
+                        <div>
+                            <i style="width:62.5%; background-size:calc(100% / 5) calc(100% / 5)"></i>
+                            <span>5 cm</span>
+                            <b class="a">A</b>
+                        </div>
+                        <div>
+                            <i style="width:50.0%; background-size:calc(100% / 4) calc(100% / 4)"></i>
+                            <span>4 cm</span>
+                            <b class="b">B</b>
+                        </div>
+                        <div>
+                            <i style="width:37.5%; background-size:calc(100% / 3) calc(100% / 3)"></i>
+                            <span>3 cm</span>
+                            <b class="a">A</b>
+                        </div>
+                        <div>
+                            <i style="width:25.0%; background-size:calc(100% / 2) calc(100% / 2)"></i>
+                            <span>2 cm</span>
+                            <b class="a">A</b>
+                        </div>
+                        <div>
+                            <i style="width:12.5%; background-size:calc(100% / 1) calc(100% / 1)"></i>
+                            <span>1 cm</span>
+                            <b class="b">B</b>
+                        </div>
+                    </div>
+                    <figcaption>Each little square is 1 cm². A takes the pieces with sides of 8, 5, 3 and 2 cm. B gets 7, 6, 4 and 1 cm.</figcaption>
+                </figure>
+                <p>Start with the first four pieces. Your two side lengths add up to 8 + 5 = 13 cm. Your friend’s add up to 7 + 6 = 13 cm. It looks even.</p>
+                <p>But how much chocolate did you actually get? An 8 cm square contains 8 rows of 8 little squares. That’s 64 cm². To compare the portions, we need to square each side length before adding.</p>
+                <table class="totals">
+                    <thead>
+                        <tr><th scope="col">Picks</th><th scope="col">You (A)</th><th scope="col">Friend (B)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">First four</th><td>8² + 5² = 89</td><td>7² + 6² = 85</td></tr>
+                        <tr><th scope="row">Next four</th><td>3² + 2² = 13</td><td>4² + 1² = 17</td></tr>
+                        <tr><th scope="row">Total area</th><td>102 cm²</td><td>102 cm²</td></tr>
+                    </tbody>
+                </table>
+                <p>You got 4 cm² more in the first round. Swapping roles gave your friend exactly 4 cm² more in the second. You both finish with four pieces, 18 cm of side lengths and <strong>102 cm² of chocolate</strong>.</p>
+                <p>This is an example of a problem Eugène Prouhet studied in 1851. Can you split a list of numbers into two groups so that their sums match, and <em>still</em> match after you square every number? What if you cube them too?</p>
+                <p>For cubes, double the list once more. Imagine 16 solid cubes of chocolate with edges from 16 cm down to 1 cm. Pick in the same Thue–Morse order and you’ll each get exactly 9,248 cm³. Each time you double the list, you can go one power higher and the totals will still match.</p>
+
+                <h2>Drawing the Koch snowflake</h2>
+                <p>What could sharing chocolate have to do with a snowflake? So far each letter has told us <em>who</em> takes a turn. Now we’ll let it tell us <em>which way</em> to draw a line.</p>
+                <h3>First, draw it the usual way</h3>
+                <p>Draw a triangle with three equal sides. On the bottom edge, rub out the middle third and replace it with two lines of the same length that meet in a point below the triangle. You’ve turned one straight line into four short ones.</p>
+                <figure>
+                    <svg class="construction" role="img" aria-label="One straight line, then a single point, then four smaller points" viewBox="0 0 480 74">
+                        <path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M10.00,16.00 150.00,16.00"/>
+                        <circle cx="56.67" cy="16" r="4.5" fill="currentColor"/>
+                        <circle cx="103.33" cy="16" r="4.5" fill="currentColor"/>
+                        <path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M170.00,16.00 216.67,16.00 240.00,56.41 263.33,16.00 310.00,16.00"/>
+                        <path stroke="currentColor" opacity=".6" stroke-dasharray="4 4" d="M217 16h46"/>
+                        <path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M330.00,16.00 345.56,16.00 353.33,29.47 361.11,16.00 376.67,16.00 384.44,29.47 376.67,42.94 392.22,42.94
+                                    400.00,56.41 407.78,42.94 423.33,42.94 415.56,29.47 423.33,16.00 438.89,16.00 446.67,29.47 454.44,16.00
+                                    470.00,16.00"/>
+                        <path stroke="currentColor" opacity=".6" stroke-dasharray="4 4" d="M377 16h46"/>
+                    </svg>
+                    <figcaption>Follow one side of the triangle. The two dots divide it into thirds. The dashed line shows where the middle third used to be.</figcaption>
+                </figure>
+                <p>Now give each of those four short lines its own outward point. That leaves 16 even shorter lines. Repeat on all three sides of the triangle. Each round adds smaller points, and the shape you approach is the <strong>Koch snowflake</strong>.</p>
+
+                <h3>Now draw one side using the digits</h3>
+                <p>Imagine three arrows from the centre of a clock to 3, 11 and 7 o’clock. They point right, up and left, then down and left. Use them in that order, then start again with the first arrow. The arrows stay fixed on the page even when your pen changes direction.</p>
+                <p>Read one digit for each arrow. A <strong>0</strong> means follow the arrow. A <strong>1</strong> means go the opposite way. Draw every step the same length, starting where the last one ended.</p>
+                <figure>
+                    <div class="commands" aria-hidden="true">
+                        <div>
+                            <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>0 · keep</span>
+                            <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+                        </div>
+                        <div>
+                            <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(-120 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>1 · flip</span>
+                            <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(60 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+                        </div>
+                        <div>
+                            <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(120 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>1 · flip</span>
+                            <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(-60 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+                        </div>
+                        <div>
+                            <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>0 · keep</span>
+                            <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+                        </div>
+                    </div>
+                    <svg class="construction" viewBox="0 0 340 135" role="img" aria-label="Four equal steps go right, down-right, up-right and right to make one outward point.">
+                        <path d="M35 36 H125 L170 113.94 L215 36 H305" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+                        <g fill="currentColor">
+                            <circle cx="35" cy="36" r="4"/>
+                            <path id="tip" d="M-7 -7 L8 0 L-7 7 Z" transform="translate(80 36)"/>
+                            <path d="M-7 -7 L8 0 L-7 7 Z" transform="translate(147.5 75) rotate(60)"/>
+                            <path d="M-7 -7 L8 0 L-7 7 Z" transform="translate(192.5 75) rotate(-60)"/>
+                            <path d="M-7 -7 L8 0 L-7 7 Z" transform="translate(260 36)"/>
+                        </g>
+                        <g text-anchor="middle" fill="currentColor" font-size="16" font-weight="bold">
+                            <text x="80" y="24">1</text><text x="128" y="85">2</text>
+                            <text x="212" y="85">3</text><text x="260" y="24">4</text>
+                        </g>
+                    </svg>
+                    <figcaption>Read <code>0110</code> from left to right. Keep the first arrow, flip the middle two and keep the last. The pen goes right, down-right, up-right and right. There’s the first point.</figcaption>
+                </figure>
+                <p>Want to add the smaller points? Draw the first 16 digits from scratch, using steps a third as long, and every line in that first point grows a point of its own. After 64 digits, it happens again.</p>
+                <fieldset class="choices">
+                    <legend>Build the snowflake</legend>
+                    <input type="radio" id="stage1" name="stage"><label for="stage1">1</label>
+                    <input type="radio" id="stage2" name="stage" checked><label for="stage2">2</label>
+                    <input type="radio" id="stage3" name="stage"><label for="stage3">3</label>
+                    <input type="radio" id="stage4" name="stage"><label for="stage4">4</label>
+                    <input type="radio" id="stage5" name="stage"><label for="stage5">5</label>
+                    <div class="pair step1">
+                        <div>
+                            <svg viewBox="0 0 330 118" role="img" aria-label="One Koch side drawn from 4 digits">
+                                <path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M13.00,14.00 114.33,14.00 165.00,101.76 215.67,14.00 317.00,14.00"/>
+                            </svg>
+                            <strong>One side</strong>4 digits
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
+                                <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+                                    <path stroke="currentColor" opacity=".6" d="M297.00,241.00 253.00,164.79 297.00,88.58 209.00,88.58 165.00,12.37 121.00,88.58 33.00,88.58 77.00,164.79
+                                    33.00,241.00"/>
+                                    <path class="edge" d="M33.00,241.00 121.00,241.00 165.00,317.21 209.00,241.00 297.00,241.00"/>
+                                </g>
+                            </svg>
+                            <strong>All three sides</strong>12 segments
+                        </div>
+                    </div>
+                    <div class="pair step2">
+                        <div>
+                            <svg viewBox="0 0 330 118" role="img" aria-label="One Koch side drawn from 16 digits">
+                                <path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" d="M13.00,14.00 46.78,14.00 63.67,43.25 80.56,14.00 114.33,14.00 131.22,43.25 114.33,72.50 148.11,72.50
+                                    165.00,101.76 181.89,72.50 215.67,72.50 198.78,43.25 215.67,14.00 249.44,14.00 266.33,43.25 283.22,14.00
+                                    317.00,14.00"/>
+                            </svg>
+                            <strong>One side</strong>16 digits
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
+                                <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5">
+                                    <path stroke="currentColor" opacity=".6" d="M297.00,241.00 282.33,215.60 297.00,190.19 267.67,190.19 253.00,164.79 267.67,139.39 297.00,139.39 282.33,113.98
+                                    297.00,88.58 267.67,88.58 253.00,63.18 238.33,88.58 209.00,88.58 194.33,63.18 209.00,37.77 179.67,37.77
+                                    165.00,12.37 150.33,37.77 121.00,37.77 135.67,63.18 121.00,88.58 91.67,88.58 77.00,63.18 62.33,88.58
+                                    33.00,88.58 47.67,113.98 33.00,139.39 62.33,139.39 77.00,164.79 62.33,190.19 33.00,190.19 47.67,215.60
+                                    33.00,241.00"/>
+                                    <path class="edge" d="M33.00,241.00 62.33,241.00 77.00,266.40 91.67,241.00 121.00,241.00 135.67,266.40 121.00,291.81 150.33,291.81
+                                    165.00,317.21 179.67,291.81 209.00,291.81 194.33,266.40 209.00,241.00 238.33,241.00 253.00,266.40 267.67,241.00
+                                    297.00,241.00"/>
+                                </g>
+                            </svg>
+                            <strong>All three sides</strong>48 segments
+                        </div>
+                    </div>
+                    <div class="pair step3">
+                        <div>
+                            <svg viewBox="0 0 330 118" role="img" aria-label="One Koch side drawn from 64 digits">
+                                <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" d="M13.00,14.00 24.26,14.00 29.89,23.75 35.52,14.00 46.78,14.00 52.41,23.75 46.78,33.50 58.04,33.50
+                                    63.67,43.25 69.30,33.50 80.56,33.50 74.93,23.75 80.56,14.00 91.81,14.00 97.44,23.75 103.07,14.00
+                                    114.33,14.00 119.96,23.75 114.33,33.50 125.59,33.50 131.22,43.25 125.59,53.00 114.33,53.00 119.96,62.75
+                                    114.33,72.50 125.59,72.50 131.22,82.26 136.85,72.50 148.11,72.50 153.74,82.26 148.11,92.01 159.37,92.01
+                                    165.00,101.76 170.63,92.01 181.89,92.01 176.26,82.26 181.89,72.50 193.15,72.50 198.78,82.26 204.41,72.50
+                                    215.67,72.50 210.04,62.75 215.67,53.00 204.41,53.00 198.78,43.25 204.41,33.50 215.67,33.50 210.04,23.75
+                                    215.67,14.00 226.93,14.00 232.56,23.75 238.19,14.00 249.44,14.00 255.07,23.75 249.44,33.50 260.70,33.50
+                                    266.33,43.25 271.96,33.50 283.22,33.50 277.59,23.75 283.22,14.00 294.48,14.00 300.11,23.75 305.74,14.00
+                                    317.00,14.00"/>
+                            </svg>
+                            <strong>One side</strong>64 digits
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
+                                <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">
+                                    <path stroke="currentColor" opacity=".6" d="M297.00,241.00 292.11,232.53 297.00,224.06 287.22,224.06 282.33,215.60 287.22,207.13 297.00,207.13 292.11,198.66
+                                    297.00,190.19 287.22,190.19 282.33,181.73 277.44,190.19 267.67,190.19 262.78,181.73 267.67,173.26 257.89,173.26
+                                    253.00,164.79 257.89,156.32 267.67,156.32 262.78,147.85 267.67,139.39 277.44,139.39 282.33,147.85 287.22,139.39
+                                    297.00,139.39 292.11,130.92 297.00,122.45 287.22,122.45 282.33,113.98 287.22,105.52 297.00,105.52 292.11,97.05
+                                    297.00,88.58 287.22,88.58 282.33,80.11 277.44,88.58 267.67,88.58 262.78,80.11 267.67,71.64 257.89,71.64
+                                    253.00,63.18 248.11,71.64 238.33,71.64 243.22,80.11 238.33,88.58 228.56,88.58 223.67,80.11 218.78,88.58
+                                    209.00,88.58 204.11,80.11 209.00,71.64 199.22,71.64 194.33,63.18 199.22,54.71 209.00,54.71 204.11,46.24
+                                    209.00,37.77 199.22,37.77 194.33,29.30 189.44,37.77 179.67,37.77 174.78,29.30 179.67,20.84 169.89,20.84
+                                    165.00,12.37 160.11,20.84 150.33,20.84 155.22,29.30 150.33,37.77 140.56,37.77 135.67,29.30 130.78,37.77
+                                    121.00,37.77 125.89,46.24 121.00,54.71 130.78,54.71 135.67,63.18 130.78,71.64 121.00,71.64 125.89,80.11
+                                    121.00,88.58 111.22,88.58 106.33,80.11 101.44,88.58 91.67,88.58 86.78,80.11 91.67,71.64 81.89,71.64
+                                    77.00,63.18 72.11,71.64 62.33,71.64 67.22,80.11 62.33,88.58 52.56,88.58 47.67,80.11 42.78,88.58
+                                    33.00,88.58 37.89,97.05 33.00,105.52 42.78,105.52 47.67,113.98 42.78,122.45 33.00,122.45 37.89,130.92
+                                    33.00,139.39 42.78,139.39 47.67,147.85 52.56,139.39 62.33,139.39 67.22,147.85 62.33,156.32 72.11,156.32
+                                    77.00,164.79 72.11,173.26 62.33,173.26 67.22,181.73 62.33,190.19 52.56,190.19 47.67,181.73 42.78,190.19
+                                    33.00,190.19 37.89,198.66 33.00,207.13 42.78,207.13 47.67,215.60 42.78,224.06 33.00,224.06 37.89,232.53
+                                    33.00,241.00"/>
+                                    <path class="edge" d="M33.00,241.00 42.78,241.00 47.67,249.47 52.56,241.00 62.33,241.00 67.22,249.47 62.33,257.94 72.11,257.94
+                                    77.00,266.40 81.89,257.94 91.67,257.94 86.78,249.47 91.67,241.00 101.44,241.00 106.33,249.47 111.22,241.00
+                                    121.00,241.00 125.89,249.47 121.00,257.94 130.78,257.94 135.67,266.40 130.78,274.87 121.00,274.87 125.89,283.34
+                                    121.00,291.81 130.78,291.81 135.67,300.27 140.56,291.81 150.33,291.81 155.22,300.27 150.33,308.74 160.11,308.74
+                                    165.00,317.21 169.89,308.74 179.67,308.74 174.78,300.27 179.67,291.81 189.44,291.81 194.33,300.27 199.22,291.81
+                                    209.00,291.81 204.11,283.34 209.00,274.87 199.22,274.87 194.33,266.40 199.22,257.94 209.00,257.94 204.11,249.47
+                                    209.00,241.00 218.78,241.00 223.67,249.47 228.56,241.00 238.33,241.00 243.22,249.47 238.33,257.94 248.11,257.94
+                                    253.00,266.40 257.89,257.94 267.67,257.94 262.78,249.47 267.67,241.00 277.44,241.00 282.33,249.47 287.22,241.00
+                                    297.00,241.00"/>
+                                </g>
+                            </svg>
+                            <strong>All three sides</strong>192 segments
+                        </div>
+                    </div>
+                    <div class="pair step4">
+                        <div>
+                            <svg viewBox="0 0 330 118" role="img" aria-label="One Koch side drawn from 256 digits">
+                                <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M13.00,14.00 16.75,14.00 18.63,17.25 20.51,14.00 24.26,14.00 26.14,17.25 24.26,20.50 28.01,20.50
+                                    29.89,23.75 31.77,20.50 35.52,20.50 33.64,17.25 35.52,14.00 39.27,14.00 41.15,17.25 43.02,14.00
+                                    46.78,14.00 48.65,17.25 46.78,20.50 50.53,20.50 52.41,23.75 50.53,27.00 46.78,27.00 48.65,30.25
+                                    46.78,33.50 50.53,33.50 52.41,36.75 54.28,33.50 58.04,33.50 59.91,36.75 58.04,40.00 61.79,40.00
+                                    63.67,43.25 65.54,40.00 69.30,40.00 67.42,36.75 69.30,33.50 73.05,33.50 74.93,36.75 76.80,33.50
+                                    80.56,33.50 78.68,30.25 80.56,27.00 76.80,27.00 74.93,23.75 76.80,20.50 80.56,20.50 78.68,17.25
+                                    80.56,14.00 84.31,14.00 86.19,17.25 88.06,14.00 91.81,14.00 93.69,17.25 91.81,20.50 95.57,20.50
+                                    97.44,23.75 99.32,20.50 103.07,20.50 101.20,17.25 103.07,14.00 106.83,14.00 108.70,17.25 110.58,14.00
+                                    114.33,14.00 116.21,17.25 114.33,20.50 118.09,20.50 119.96,23.75 118.09,27.00 114.33,27.00 116.21,30.25
+                                    114.33,33.50 118.09,33.50 119.96,36.75 121.84,33.50 125.59,33.50 127.47,36.75 125.59,40.00 129.35,40.00
+                                    131.22,43.25 129.35,46.50 125.59,46.50 127.47,49.75 125.59,53.00 121.84,53.00 119.96,49.75 118.09,53.00
+                                    114.33,53.00 116.21,56.25 114.33,59.50 118.09,59.50 119.96,62.75 118.09,66.00 114.33,66.00 116.21,69.25
+                                    114.33,72.50 118.09,72.50 119.96,75.76 121.84,72.50 125.59,72.50 127.47,75.76 125.59,79.01 129.35,79.01
+                                    131.22,82.26 133.10,79.01 136.85,79.01 134.98,75.76 136.85,72.50 140.60,72.50 142.48,75.76 144.36,72.50
+                                    148.11,72.50 149.99,75.76 148.11,79.01 151.86,79.01 153.74,82.26 151.86,85.51 148.11,85.51 149.99,88.76
+                                    148.11,92.01 151.86,92.01 153.74,95.26 155.62,92.01 159.37,92.01 161.25,95.26 159.37,98.51 163.12,98.51
+                                    165.00,101.76 166.88,98.51 170.63,98.51 168.75,95.26 170.63,92.01 174.38,92.01 176.26,95.26 178.14,92.01
+                                    181.89,92.01 180.01,88.76 181.89,85.51 178.14,85.51 176.26,82.26 178.14,79.01 181.89,79.01 180.01,75.76
+                                    181.89,72.50 185.64,72.50 187.52,75.76 189.40,72.50 193.15,72.50 195.02,75.76 193.15,79.01 196.90,79.01
+                                    198.78,82.26 200.65,79.01 204.41,79.01 202.53,75.76 204.41,72.50 208.16,72.50 210.04,75.76 211.91,72.50
+                                    215.67,72.50 213.79,69.25 215.67,66.00 211.91,66.00 210.04,62.75 211.91,59.50 215.67,59.50 213.79,56.25
+                                    215.67,53.00 211.91,53.00 210.04,49.75 208.16,53.00 204.41,53.00 202.53,49.75 204.41,46.50 200.65,46.50
+                                    198.78,43.25 200.65,40.00 204.41,40.00 202.53,36.75 204.41,33.50 208.16,33.50 210.04,36.75 211.91,33.50
+                                    215.67,33.50 213.79,30.25 215.67,27.00 211.91,27.00 210.04,23.75 211.91,20.50 215.67,20.50 213.79,17.25
+                                    215.67,14.00 219.42,14.00 221.30,17.25 223.17,14.00 226.93,14.00 228.80,17.25 226.93,20.50 230.68,20.50
+                                    232.56,23.75 234.43,20.50 238.19,20.50 236.31,17.25 238.19,14.00 241.94,14.00 243.81,17.25 245.69,14.00
+                                    249.44,14.00 251.32,17.25 249.44,20.50 253.20,20.50 255.07,23.75 253.20,27.00 249.44,27.00 251.32,30.25
+                                    249.44,33.50 253.20,33.50 255.07,36.75 256.95,33.50 260.70,33.50 262.58,36.75 260.70,40.00 264.46,40.00
+                                    266.33,43.25 268.21,40.00 271.96,40.00 270.09,36.75 271.96,33.50 275.72,33.50 277.59,36.75 279.47,33.50
+                                    283.22,33.50 281.35,30.25 283.22,27.00 279.47,27.00 277.59,23.75 279.47,20.50 283.22,20.50 281.35,17.25
+                                    283.22,14.00 286.98,14.00 288.85,17.25 290.73,14.00 294.48,14.00 296.36,17.25 294.48,20.50 298.23,20.50
+                                    300.11,23.75 301.99,20.50 305.74,20.50 303.86,17.25 305.74,14.00 309.49,14.00 311.37,17.25 313.25,14.00
+                                    317.00,14.00"/>
+                            </svg>
+                            <strong>One side</strong>256 digits
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
+                                <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">
+                                    <path stroke="currentColor" opacity=".6" d="M297.00,241.00 295.37,238.18 297.00,235.35 293.74,235.35 292.11,232.53 293.74,229.71 297.00,229.71 295.37,226.89
+                                    297.00,224.06 293.74,224.06 292.11,221.24 290.48,224.06 287.22,224.06 285.59,221.24 287.22,218.42 283.96,218.42
+                                    282.33,215.60 283.96,212.77 287.22,212.77 285.59,209.95 287.22,207.13 290.48,207.13 292.11,209.95 293.74,207.13
+                                    297.00,207.13 295.37,204.31 297.00,201.48 293.74,201.48 292.11,198.66 293.74,195.84 297.00,195.84 295.37,193.02
+                                    297.00,190.19 293.74,190.19 292.11,187.37 290.48,190.19 287.22,190.19 285.59,187.37 287.22,184.55 283.96,184.55
+                                    282.33,181.73 280.70,184.55 277.44,184.55 279.07,187.37 277.44,190.19 274.19,190.19 272.56,187.37 270.93,190.19
+                                    267.67,190.19 266.04,187.37 267.67,184.55 264.41,184.55 262.78,181.73 264.41,178.90 267.67,178.90 266.04,176.08
+                                    267.67,173.26 264.41,173.26 262.78,170.43 261.15,173.26 257.89,173.26 256.26,170.43 257.89,167.61 254.63,167.61
+                                    253.00,164.79 254.63,161.97 257.89,161.97 256.26,159.14 257.89,156.32 261.15,156.32 262.78,159.14 264.41,156.32
+                                    267.67,156.32 266.04,153.50 267.67,150.68 264.41,150.68 262.78,147.85 264.41,145.03 267.67,145.03 266.04,142.21
+                                    267.67,139.39 270.93,139.39 272.56,142.21 274.19,139.39 277.44,139.39 279.07,142.21 277.44,145.03 280.70,145.03
+                                    282.33,147.85 283.96,145.03 287.22,145.03 285.59,142.21 287.22,139.39 290.48,139.39 292.11,142.21 293.74,139.39
+                                    297.00,139.39 295.37,136.56 297.00,133.74 293.74,133.74 292.11,130.92 293.74,128.10 297.00,128.10 295.37,125.27
+                                    297.00,122.45 293.74,122.45 292.11,119.63 290.48,122.45 287.22,122.45 285.59,119.63 287.22,116.81 283.96,116.81
+                                    282.33,113.98 283.96,111.16 287.22,111.16 285.59,108.34 287.22,105.52 290.48,105.52 292.11,108.34 293.74,105.52
+                                    297.00,105.52 295.37,102.69 297.00,99.87 293.74,99.87 292.11,97.05 293.74,94.22 297.00,94.22 295.37,91.40
+                                    297.00,88.58 293.74,88.58 292.11,85.76 290.48,88.58 287.22,88.58 285.59,85.76 287.22,82.93 283.96,82.93
+                                    282.33,80.11 280.70,82.93 277.44,82.93 279.07,85.76 277.44,88.58 274.19,88.58 272.56,85.76 270.93,88.58
+                                    267.67,88.58 266.04,85.76 267.67,82.93 264.41,82.93 262.78,80.11 264.41,77.29 267.67,77.29 266.04,74.47
+                                    267.67,71.64 264.41,71.64 262.78,68.82 261.15,71.64 257.89,71.64 256.26,68.82 257.89,66.00 254.63,66.00
+                                    253.00,63.18 251.37,66.00 248.11,66.00 249.74,68.82 248.11,71.64 244.85,71.64 243.22,68.82 241.59,71.64
+                                    238.33,71.64 239.96,74.47 238.33,77.29 241.59,77.29 243.22,80.11 241.59,82.93 238.33,82.93 239.96,85.76
+                                    238.33,88.58 235.07,88.58 233.44,85.76 231.81,88.58 228.56,88.58 226.93,85.76 228.56,82.93 225.30,82.93
+                                    223.67,80.11 222.04,82.93 218.78,82.93 220.41,85.76 218.78,88.58 215.52,88.58 213.89,85.76 212.26,88.58
+                                    209.00,88.58 207.37,85.76 209.00,82.93 205.74,82.93 204.11,80.11 205.74,77.29 209.00,77.29 207.37,74.47
+                                    209.00,71.64 205.74,71.64 204.11,68.82 202.48,71.64 199.22,71.64 197.59,68.82 199.22,66.00 195.96,66.00
+                                    194.33,63.18 195.96,60.35 199.22,60.35 197.59,57.53 199.22,54.71 202.48,54.71 204.11,57.53 205.74,54.71
+                                    209.00,54.71 207.37,51.89 209.00,49.06 205.74,49.06 204.11,46.24 205.74,43.42 209.00,43.42 207.37,40.60
+                                    209.00,37.77 205.74,37.77 204.11,34.95 202.48,37.77 199.22,37.77 197.59,34.95 199.22,32.13 195.96,32.13
+                                    194.33,29.30 192.70,32.13 189.44,32.13 191.07,34.95 189.44,37.77 186.19,37.77 184.56,34.95 182.93,37.77
+                                    179.67,37.77 178.04,34.95 179.67,32.13 176.41,32.13 174.78,29.30 176.41,26.48 179.67,26.48 178.04,23.66
+                                    179.67,20.84 176.41,20.84 174.78,18.01 173.15,20.84 169.89,20.84 168.26,18.01 169.89,15.19 166.63,15.19
+                                    165.00,12.37 163.37,15.19 160.11,15.19 161.74,18.01 160.11,20.84 156.85,20.84 155.22,18.01 153.59,20.84
+                                    150.33,20.84 151.96,23.66 150.33,26.48 153.59,26.48 155.22,29.30 153.59,32.13 150.33,32.13 151.96,34.95
+                                    150.33,37.77 147.07,37.77 145.44,34.95 143.81,37.77 140.56,37.77 138.93,34.95 140.56,32.13 137.30,32.13
+                                    135.67,29.30 134.04,32.13 130.78,32.13 132.41,34.95 130.78,37.77 127.52,37.77 125.89,34.95 124.26,37.77
+                                    121.00,37.77 122.63,40.60 121.00,43.42 124.26,43.42 125.89,46.24 124.26,49.06 121.00,49.06 122.63,51.89
+                                    121.00,54.71 124.26,54.71 125.89,57.53 127.52,54.71 130.78,54.71 132.41,57.53 130.78,60.35 134.04,60.35
+                                    135.67,63.18 134.04,66.00 130.78,66.00 132.41,68.82 130.78,71.64 127.52,71.64 125.89,68.82 124.26,71.64
+                                    121.00,71.64 122.63,74.47 121.00,77.29 124.26,77.29 125.89,80.11 124.26,82.93 121.00,82.93 122.63,85.76
+                                    121.00,88.58 117.74,88.58 116.11,85.76 114.48,88.58 111.22,88.58 109.59,85.76 111.22,82.93 107.96,82.93
+                                    106.33,80.11 104.70,82.93 101.44,82.93 103.07,85.76 101.44,88.58 98.19,88.58 96.56,85.76 94.93,88.58
+                                    91.67,88.58 90.04,85.76 91.67,82.93 88.41,82.93 86.78,80.11 88.41,77.29 91.67,77.29 90.04,74.47
+                                    91.67,71.64 88.41,71.64 86.78,68.82 85.15,71.64 81.89,71.64 80.26,68.82 81.89,66.00 78.63,66.00
+                                    77.00,63.18 75.37,66.00 72.11,66.00 73.74,68.82 72.11,71.64 68.85,71.64 67.22,68.82 65.59,71.64
+                                    62.33,71.64 63.96,74.47 62.33,77.29 65.59,77.29 67.22,80.11 65.59,82.93 62.33,82.93 63.96,85.76
+                                    62.33,88.58 59.07,88.58 57.44,85.76 55.81,88.58 52.56,88.58 50.93,85.76 52.56,82.93 49.30,82.93
+                                    47.67,80.11 46.04,82.93 42.78,82.93 44.41,85.76 42.78,88.58 39.52,88.58 37.89,85.76 36.26,88.58
+                                    33.00,88.58 34.63,91.40 33.00,94.22 36.26,94.22 37.89,97.05 36.26,99.87 33.00,99.87 34.63,102.69
+                                    33.00,105.52 36.26,105.52 37.89,108.34 39.52,105.52 42.78,105.52 44.41,108.34 42.78,111.16 46.04,111.16
+                                    47.67,113.98 46.04,116.81 42.78,116.81 44.41,119.63 42.78,122.45 39.52,122.45 37.89,119.63 36.26,122.45
+                                    33.00,122.45 34.63,125.27 33.00,128.10 36.26,128.10 37.89,130.92 36.26,133.74 33.00,133.74 34.63,136.56
+                                    33.00,139.39 36.26,139.39 37.89,142.21 39.52,139.39 42.78,139.39 44.41,142.21 42.78,145.03 46.04,145.03
+                                    47.67,147.85 49.30,145.03 52.56,145.03 50.93,142.21 52.56,139.39 55.81,139.39 57.44,142.21 59.07,139.39
+                                    62.33,139.39 63.96,142.21 62.33,145.03 65.59,145.03 67.22,147.85 65.59,150.68 62.33,150.68 63.96,153.50
+                                    62.33,156.32 65.59,156.32 67.22,159.14 68.85,156.32 72.11,156.32 73.74,159.14 72.11,161.97 75.37,161.97
+                                    77.00,164.79 75.37,167.61 72.11,167.61 73.74,170.43 72.11,173.26 68.85,173.26 67.22,170.43 65.59,173.26
+                                    62.33,173.26 63.96,176.08 62.33,178.90 65.59,178.90 67.22,181.73 65.59,184.55 62.33,184.55 63.96,187.37
+                                    62.33,190.19 59.07,190.19 57.44,187.37 55.81,190.19 52.56,190.19 50.93,187.37 52.56,184.55 49.30,184.55
+                                    47.67,181.73 46.04,184.55 42.78,184.55 44.41,187.37 42.78,190.19 39.52,190.19 37.89,187.37 36.26,190.19
+                                    33.00,190.19 34.63,193.02 33.00,195.84 36.26,195.84 37.89,198.66 36.26,201.48 33.00,201.48 34.63,204.31
+                                    33.00,207.13 36.26,207.13 37.89,209.95 39.52,207.13 42.78,207.13 44.41,209.95 42.78,212.77 46.04,212.77
+                                    47.67,215.60 46.04,218.42 42.78,218.42 44.41,221.24 42.78,224.06 39.52,224.06 37.89,221.24 36.26,224.06
+                                    33.00,224.06 34.63,226.89 33.00,229.71 36.26,229.71 37.89,232.53 36.26,235.35 33.00,235.35 34.63,238.18
+                                    33.00,241.00"/>
+                                    <path class="edge" d="M33.00,241.00 36.26,241.00 37.89,243.82 39.52,241.00 42.78,241.00 44.41,243.82 42.78,246.65 46.04,246.65
+                                    47.67,249.47 49.30,246.65 52.56,246.65 50.93,243.82 52.56,241.00 55.81,241.00 57.44,243.82 59.07,241.00
+                                    62.33,241.00 63.96,243.82 62.33,246.65 65.59,246.65 67.22,249.47 65.59,252.29 62.33,252.29 63.96,255.11
+                                    62.33,257.94 65.59,257.94 67.22,260.76 68.85,257.94 72.11,257.94 73.74,260.76 72.11,263.58 75.37,263.58
+                                    77.00,266.40 78.63,263.58 81.89,263.58 80.26,260.76 81.89,257.94 85.15,257.94 86.78,260.76 88.41,257.94
+                                    91.67,257.94 90.04,255.11 91.67,252.29 88.41,252.29 86.78,249.47 88.41,246.65 91.67,246.65 90.04,243.82
+                                    91.67,241.00 94.93,241.00 96.56,243.82 98.19,241.00 101.44,241.00 103.07,243.82 101.44,246.65 104.70,246.65
+                                    106.33,249.47 107.96,246.65 111.22,246.65 109.59,243.82 111.22,241.00 114.48,241.00 116.11,243.82 117.74,241.00
+                                    121.00,241.00 122.63,243.82 121.00,246.65 124.26,246.65 125.89,249.47 124.26,252.29 121.00,252.29 122.63,255.11
+                                    121.00,257.94 124.26,257.94 125.89,260.76 127.52,257.94 130.78,257.94 132.41,260.76 130.78,263.58 134.04,263.58
+                                    135.67,266.40 134.04,269.23 130.78,269.23 132.41,272.05 130.78,274.87 127.52,274.87 125.89,272.05 124.26,274.87
+                                    121.00,274.87 122.63,277.69 121.00,280.52 124.26,280.52 125.89,283.34 124.26,286.16 121.00,286.16 122.63,288.98
+                                    121.00,291.81 124.26,291.81 125.89,294.63 127.52,291.81 130.78,291.81 132.41,294.63 130.78,297.45 134.04,297.45
+                                    135.67,300.27 137.30,297.45 140.56,297.45 138.93,294.63 140.56,291.81 143.81,291.81 145.44,294.63 147.07,291.81
+                                    150.33,291.81 151.96,294.63 150.33,297.45 153.59,297.45 155.22,300.27 153.59,303.10 150.33,303.10 151.96,305.92
+                                    150.33,308.74 153.59,308.74 155.22,311.57 156.85,308.74 160.11,308.74 161.74,311.57 160.11,314.39 163.37,314.39
+                                    165.00,317.21 166.63,314.39 169.89,314.39 168.26,311.57 169.89,308.74 173.15,308.74 174.78,311.57 176.41,308.74
+                                    179.67,308.74 178.04,305.92 179.67,303.10 176.41,303.10 174.78,300.27 176.41,297.45 179.67,297.45 178.04,294.63
+                                    179.67,291.81 182.93,291.81 184.56,294.63 186.19,291.81 189.44,291.81 191.07,294.63 189.44,297.45 192.70,297.45
+                                    194.33,300.27 195.96,297.45 199.22,297.45 197.59,294.63 199.22,291.81 202.48,291.81 204.11,294.63 205.74,291.81
+                                    209.00,291.81 207.37,288.98 209.00,286.16 205.74,286.16 204.11,283.34 205.74,280.52 209.00,280.52 207.37,277.69
+                                    209.00,274.87 205.74,274.87 204.11,272.05 202.48,274.87 199.22,274.87 197.59,272.05 199.22,269.23 195.96,269.23
+                                    194.33,266.40 195.96,263.58 199.22,263.58 197.59,260.76 199.22,257.94 202.48,257.94 204.11,260.76 205.74,257.94
+                                    209.00,257.94 207.37,255.11 209.00,252.29 205.74,252.29 204.11,249.47 205.74,246.65 209.00,246.65 207.37,243.82
+                                    209.00,241.00 212.26,241.00 213.89,243.82 215.52,241.00 218.78,241.00 220.41,243.82 218.78,246.65 222.04,246.65
+                                    223.67,249.47 225.30,246.65 228.56,246.65 226.93,243.82 228.56,241.00 231.81,241.00 233.44,243.82 235.07,241.00
+                                    238.33,241.00 239.96,243.82 238.33,246.65 241.59,246.65 243.22,249.47 241.59,252.29 238.33,252.29 239.96,255.11
+                                    238.33,257.94 241.59,257.94 243.22,260.76 244.85,257.94 248.11,257.94 249.74,260.76 248.11,263.58 251.37,263.58
+                                    253.00,266.40 254.63,263.58 257.89,263.58 256.26,260.76 257.89,257.94 261.15,257.94 262.78,260.76 264.41,257.94
+                                    267.67,257.94 266.04,255.11 267.67,252.29 264.41,252.29 262.78,249.47 264.41,246.65 267.67,246.65 266.04,243.82
+                                    267.67,241.00 270.93,241.00 272.56,243.82 274.19,241.00 277.44,241.00 279.07,243.82 277.44,246.65 280.70,246.65
+                                    282.33,249.47 283.96,246.65 287.22,246.65 285.59,243.82 287.22,241.00 290.48,241.00 292.11,243.82 293.74,241.00
+                                    297.00,241.00"/>
+                                </g>
+                            </svg>
+                            <strong>All three sides</strong>768 segments
+                        </div>
+                    </div>
+                    <div class="pair step5">
+                        <div>
+                            <svg viewBox="0 0 330 118" role="img" aria-label="One Koch side drawn from 1024 digits">
+                                <path fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" d="M13.00,14.00 14.25,14.00 14.88,15.08 15.50,14.00 16.75,14.00 17.38,15.08 16.75,16.17 18.00,16.17
+                                    18.63,17.25 19.26,16.17 20.51,16.17 19.88,15.08 20.51,14.00 21.76,14.00 22.38,15.08 23.01,14.00
+                                    24.26,14.00 24.88,15.08 24.26,16.17 25.51,16.17 26.14,17.25 25.51,18.33 24.26,18.33 24.88,19.42
+                                    24.26,20.50 25.51,20.50 26.14,21.58 26.76,20.50 28.01,20.50 28.64,21.58 28.01,22.67 29.26,22.67
+                                    29.89,23.75 30.51,22.67 31.77,22.67 31.14,21.58 31.77,20.50 33.02,20.50 33.64,21.58 34.27,20.50
+                                    35.52,20.50 34.89,19.42 35.52,18.33 34.27,18.33 33.64,17.25 34.27,16.17 35.52,16.17 34.89,15.08
+                                    35.52,14.00 36.77,14.00 37.40,15.08 38.02,14.00 39.27,14.00 39.90,15.08 39.27,16.17 40.52,16.17
+                                    41.15,17.25 41.77,16.17 43.02,16.17 42.40,15.08 43.02,14.00 44.28,14.00 44.90,15.08 45.53,14.00
+                                    46.78,14.00 47.40,15.08 46.78,16.17 48.03,16.17 48.65,17.25 48.03,18.33 46.78,18.33 47.40,19.42
+                                    46.78,20.50 48.03,20.50 48.65,21.58 49.28,20.50 50.53,20.50 51.16,21.58 50.53,22.67 51.78,22.67
+                                    52.41,23.75 51.78,24.83 50.53,24.83 51.16,25.92 50.53,27.00 49.28,27.00 48.65,25.92 48.03,27.00
+                                    46.78,27.00 47.40,28.08 46.78,29.17 48.03,29.17 48.65,30.25 48.03,31.33 46.78,31.33 47.40,32.42
+                                    46.78,33.50 48.03,33.50 48.65,34.59 49.28,33.50 50.53,33.50 51.16,34.59 50.53,35.67 51.78,35.67
+                                    52.41,36.75 53.03,35.67 54.28,35.67 53.66,34.59 54.28,33.50 55.53,33.50 56.16,34.59 56.79,33.50
+                                    58.04,33.50 58.66,34.59 58.04,35.67 59.29,35.67 59.91,36.75 59.29,37.84 58.04,37.84 58.66,38.92
+                                    58.04,40.00 59.29,40.00 59.91,41.09 60.54,40.00 61.79,40.00 62.42,41.09 61.79,42.17 63.04,42.17
+                                    63.67,43.25 64.29,42.17 65.54,42.17 64.92,41.09 65.54,40.00 66.79,40.00 67.42,41.09 68.05,40.00
+                                    69.30,40.00 68.67,38.92 69.30,37.84 68.05,37.84 67.42,36.75 68.05,35.67 69.30,35.67 68.67,34.59
+                                    69.30,33.50 70.55,33.50 71.17,34.59 71.80,33.50 73.05,33.50 73.67,34.59 73.05,35.67 74.30,35.67
+                                    74.93,36.75 75.55,35.67 76.80,35.67 76.18,34.59 76.80,33.50 78.05,33.50 78.68,34.59 79.30,33.50
+                                    80.56,33.50 79.93,32.42 80.56,31.33 79.30,31.33 78.68,30.25 79.30,29.17 80.56,29.17 79.93,28.08
+                                    80.56,27.00 79.30,27.00 78.68,25.92 78.05,27.00 76.80,27.00 76.18,25.92 76.80,24.83 75.55,24.83
+                                    74.93,23.75 75.55,22.67 76.80,22.67 76.18,21.58 76.80,20.50 78.05,20.50 78.68,21.58 79.30,20.50
+                                    80.56,20.50 79.93,19.42 80.56,18.33 79.30,18.33 78.68,17.25 79.30,16.17 80.56,16.17 79.93,15.08
+                                    80.56,14.00 81.81,14.00 82.43,15.08 83.06,14.00 84.31,14.00 84.93,15.08 84.31,16.17 85.56,16.17
+                                    86.19,17.25 86.81,16.17 88.06,16.17 87.44,15.08 88.06,14.00 89.31,14.00 89.94,15.08 90.56,14.00
+                                    91.81,14.00 92.44,15.08 91.81,16.17 93.07,16.17 93.69,17.25 93.07,18.33 91.81,18.33 92.44,19.42
+                                    91.81,20.50 93.07,20.50 93.69,21.58 94.32,20.50 95.57,20.50 96.19,21.58 95.57,22.67 96.82,22.67
+                                    97.44,23.75 98.07,22.67 99.32,22.67 98.70,21.58 99.32,20.50 100.57,20.50 101.20,21.58 101.82,20.50
+                                    103.07,20.50 102.45,19.42 103.07,18.33 101.82,18.33 101.20,17.25 101.82,16.17 103.07,16.17 102.45,15.08
+                                    103.07,14.00 104.33,14.00 104.95,15.08 105.58,14.00 106.83,14.00 107.45,15.08 106.83,16.17 108.08,16.17
+                                    108.70,17.25 109.33,16.17 110.58,16.17 109.95,15.08 110.58,14.00 111.83,14.00 112.46,15.08 113.08,14.00
+                                    114.33,14.00 114.96,15.08 114.33,16.17 115.58,16.17 116.21,17.25 115.58,18.33 114.33,18.33 114.96,19.42
+                                    114.33,20.50 115.58,20.50 116.21,21.58 116.84,20.50 118.09,20.50 118.71,21.58 118.09,22.67 119.34,22.67
+                                    119.96,23.75 119.34,24.83 118.09,24.83 118.71,25.92 118.09,27.00 116.84,27.00 116.21,25.92 115.58,27.00
+                                    114.33,27.00 114.96,28.08 114.33,29.17 115.58,29.17 116.21,30.25 115.58,31.33 114.33,31.33 114.96,32.42
+                                    114.33,33.50 115.58,33.50 116.21,34.59 116.84,33.50 118.09,33.50 118.71,34.59 118.09,35.67 119.34,35.67
+                                    119.96,36.75 120.59,35.67 121.84,35.67 121.21,34.59 121.84,33.50 123.09,33.50 123.72,34.59 124.34,33.50
+                                    125.59,33.50 126.22,34.59 125.59,35.67 126.84,35.67 127.47,36.75 126.84,37.84 125.59,37.84 126.22,38.92
+                                    125.59,40.00 126.84,40.00 127.47,41.09 128.09,40.00 129.35,40.00 129.97,41.09 129.35,42.17 130.60,42.17
+                                    131.22,43.25 130.60,44.34 129.35,44.34 129.97,45.42 129.35,46.50 128.09,46.50 127.47,45.42 126.84,46.50
+                                    125.59,46.50 126.22,47.59 125.59,48.67 126.84,48.67 127.47,49.75 126.84,50.84 125.59,50.84 126.22,51.92
+                                    125.59,53.00 124.34,53.00 123.72,51.92 123.09,53.00 121.84,53.00 121.21,51.92 121.84,50.84 120.59,50.84
+                                    119.96,49.75 119.34,50.84 118.09,50.84 118.71,51.92 118.09,53.00 116.84,53.00 116.21,51.92 115.58,53.00
+                                    114.33,53.00 114.96,54.09 114.33,55.17 115.58,55.17 116.21,56.25 115.58,57.34 114.33,57.34 114.96,58.42
+                                    114.33,59.50 115.58,59.50 116.21,60.59 116.84,59.50 118.09,59.50 118.71,60.59 118.09,61.67 119.34,61.67
+                                    119.96,62.75 119.34,63.84 118.09,63.84 118.71,64.92 118.09,66.00 116.84,66.00 116.21,64.92 115.58,66.00
+                                    114.33,66.00 114.96,67.09 114.33,68.17 115.58,68.17 116.21,69.25 115.58,70.34 114.33,70.34 114.96,71.42
+                                    114.33,72.50 115.58,72.50 116.21,73.59 116.84,72.50 118.09,72.50 118.71,73.59 118.09,74.67 119.34,74.67
+                                    119.96,75.76 120.59,74.67 121.84,74.67 121.21,73.59 121.84,72.50 123.09,72.50 123.72,73.59 124.34,72.50
+                                    125.59,72.50 126.22,73.59 125.59,74.67 126.84,74.67 127.47,75.76 126.84,76.84 125.59,76.84 126.22,77.92
+                                    125.59,79.01 126.84,79.01 127.47,80.09 128.09,79.01 129.35,79.01 129.97,80.09 129.35,81.17 130.60,81.17
+                                    131.22,82.26 131.85,81.17 133.10,81.17 132.47,80.09 133.10,79.01 134.35,79.01 134.98,80.09 135.60,79.01
+                                    136.85,79.01 136.23,77.92 136.85,76.84 135.60,76.84 134.98,75.76 135.60,74.67 136.85,74.67 136.23,73.59
+                                    136.85,72.50 138.10,72.50 138.73,73.59 139.35,72.50 140.60,72.50 141.23,73.59 140.60,74.67 141.86,74.67
+                                    142.48,75.76 143.11,74.67 144.36,74.67 143.73,73.59 144.36,72.50 145.61,72.50 146.23,73.59 146.86,72.50
+                                    148.11,72.50 148.74,73.59 148.11,74.67 149.36,74.67 149.99,75.76 149.36,76.84 148.11,76.84 148.74,77.92
+                                    148.11,79.01 149.36,79.01 149.99,80.09 150.61,79.01 151.86,79.01 152.49,80.09 151.86,81.17 153.12,81.17
+                                    153.74,82.26 153.12,83.34 151.86,83.34 152.49,84.42 151.86,85.51 150.61,85.51 149.99,84.42 149.36,85.51
+                                    148.11,85.51 148.74,86.59 148.11,87.67 149.36,87.67 149.99,88.76 149.36,89.84 148.11,89.84 148.74,90.92
+                                    148.11,92.01 149.36,92.01 149.99,93.09 150.61,92.01 151.86,92.01 152.49,93.09 151.86,94.17 153.12,94.17
+                                    153.74,95.26 154.37,94.17 155.62,94.17 154.99,93.09 155.62,92.01 156.87,92.01 157.49,93.09 158.12,92.01
+                                    159.37,92.01 160.00,93.09 159.37,94.17 160.62,94.17 161.25,95.26 160.62,96.34 159.37,96.34 160.00,97.42
+                                    159.37,98.51 160.62,98.51 161.25,99.59 161.87,98.51 163.12,98.51 163.75,99.59 163.12,100.67 164.37,100.67
+                                    165.00,101.76 165.63,100.67 166.88,100.67 166.25,99.59 166.88,98.51 168.13,98.51 168.75,99.59 169.38,98.51
+                                    170.63,98.51 170.00,97.42 170.63,96.34 169.38,96.34 168.75,95.26 169.38,94.17 170.63,94.17 170.00,93.09
+                                    170.63,92.01 171.88,92.01 172.51,93.09 173.13,92.01 174.38,92.01 175.01,93.09 174.38,94.17 175.63,94.17
+                                    176.26,95.26 176.88,94.17 178.14,94.17 177.51,93.09 178.14,92.01 179.39,92.01 180.01,93.09 180.64,92.01
+                                    181.89,92.01 181.26,90.92 181.89,89.84 180.64,89.84 180.01,88.76 180.64,87.67 181.89,87.67 181.26,86.59
+                                    181.89,85.51 180.64,85.51 180.01,84.42 179.39,85.51 178.14,85.51 177.51,84.42 178.14,83.34 176.88,83.34
+                                    176.26,82.26 176.88,81.17 178.14,81.17 177.51,80.09 178.14,79.01 179.39,79.01 180.01,80.09 180.64,79.01
+                                    181.89,79.01 181.26,77.92 181.89,76.84 180.64,76.84 180.01,75.76 180.64,74.67 181.89,74.67 181.26,73.59
+                                    181.89,72.50 183.14,72.50 183.77,73.59 184.39,72.50 185.64,72.50 186.27,73.59 185.64,74.67 186.89,74.67
+                                    187.52,75.76 188.14,74.67 189.40,74.67 188.77,73.59 189.40,72.50 190.65,72.50 191.27,73.59 191.90,72.50
+                                    193.15,72.50 193.77,73.59 193.15,74.67 194.40,74.67 195.02,75.76 194.40,76.84 193.15,76.84 193.77,77.92
+                                    193.15,79.01 194.40,79.01 195.02,80.09 195.65,79.01 196.90,79.01 197.53,80.09 196.90,81.17 198.15,81.17
+                                    198.78,82.26 199.40,81.17 200.65,81.17 200.03,80.09 200.65,79.01 201.91,79.01 202.53,80.09 203.16,79.01
+                                    204.41,79.01 203.78,77.92 204.41,76.84 203.16,76.84 202.53,75.76 203.16,74.67 204.41,74.67 203.78,73.59
+                                    204.41,72.50 205.66,72.50 206.28,73.59 206.91,72.50 208.16,72.50 208.79,73.59 208.16,74.67 209.41,74.67
+                                    210.04,75.76 210.66,74.67 211.91,74.67 211.29,73.59 211.91,72.50 213.16,72.50 213.79,73.59 214.42,72.50
+                                    215.67,72.50 215.04,71.42 215.67,70.34 214.42,70.34 213.79,69.25 214.42,68.17 215.67,68.17 215.04,67.09
+                                    215.67,66.00 214.42,66.00 213.79,64.92 213.16,66.00 211.91,66.00 211.29,64.92 211.91,63.84 210.66,63.84
+                                    210.04,62.75 210.66,61.67 211.91,61.67 211.29,60.59 211.91,59.50 213.16,59.50 213.79,60.59 214.42,59.50
+                                    215.67,59.50 215.04,58.42 215.67,57.34 214.42,57.34 213.79,56.25 214.42,55.17 215.67,55.17 215.04,54.09
+                                    215.67,53.00 214.42,53.00 213.79,51.92 213.16,53.00 211.91,53.00 211.29,51.92 211.91,50.84 210.66,50.84
+                                    210.04,49.75 209.41,50.84 208.16,50.84 208.79,51.92 208.16,53.00 206.91,53.00 206.28,51.92 205.66,53.00
+                                    204.41,53.00 203.78,51.92 204.41,50.84 203.16,50.84 202.53,49.75 203.16,48.67 204.41,48.67 203.78,47.59
+                                    204.41,46.50 203.16,46.50 202.53,45.42 201.91,46.50 200.65,46.50 200.03,45.42 200.65,44.34 199.40,44.34
+                                    198.78,43.25 199.40,42.17 200.65,42.17 200.03,41.09 200.65,40.00 201.91,40.00 202.53,41.09 203.16,40.00
+                                    204.41,40.00 203.78,38.92 204.41,37.84 203.16,37.84 202.53,36.75 203.16,35.67 204.41,35.67 203.78,34.59
+                                    204.41,33.50 205.66,33.50 206.28,34.59 206.91,33.50 208.16,33.50 208.79,34.59 208.16,35.67 209.41,35.67
+                                    210.04,36.75 210.66,35.67 211.91,35.67 211.29,34.59 211.91,33.50 213.16,33.50 213.79,34.59 214.42,33.50
+                                    215.67,33.50 215.04,32.42 215.67,31.33 214.42,31.33 213.79,30.25 214.42,29.17 215.67,29.17 215.04,28.08
+                                    215.67,27.00 214.42,27.00 213.79,25.92 213.16,27.00 211.91,27.00 211.29,25.92 211.91,24.83 210.66,24.83
+                                    210.04,23.75 210.66,22.67 211.91,22.67 211.29,21.58 211.91,20.50 213.16,20.50 213.79,21.58 214.42,20.50
+                                    215.67,20.50 215.04,19.42 215.67,18.33 214.42,18.33 213.79,17.25 214.42,16.17 215.67,16.17 215.04,15.08
+                                    215.67,14.00 216.92,14.00 217.54,15.08 218.17,14.00 219.42,14.00 220.05,15.08 219.42,16.17 220.67,16.17
+                                    221.30,17.25 221.92,16.17 223.17,16.17 222.55,15.08 223.17,14.00 224.42,14.00 225.05,15.08 225.67,14.00
+                                    226.93,14.00 227.55,15.08 226.93,16.17 228.18,16.17 228.80,17.25 228.18,18.33 226.93,18.33 227.55,19.42
+                                    226.93,20.50 228.18,20.50 228.80,21.58 229.43,20.50 230.68,20.50 231.30,21.58 230.68,22.67 231.93,22.67
+                                    232.56,23.75 233.18,22.67 234.43,22.67 233.81,21.58 234.43,20.50 235.68,20.50 236.31,21.58 236.93,20.50
+                                    238.19,20.50 237.56,19.42 238.19,18.33 236.93,18.33 236.31,17.25 236.93,16.17 238.19,16.17 237.56,15.08
+                                    238.19,14.00 239.44,14.00 240.06,15.08 240.69,14.00 241.94,14.00 242.56,15.08 241.94,16.17 243.19,16.17
+                                    243.81,17.25 244.44,16.17 245.69,16.17 245.07,15.08 245.69,14.00 246.94,14.00 247.57,15.08 248.19,14.00
+                                    249.44,14.00 250.07,15.08 249.44,16.17 250.70,16.17 251.32,17.25 250.70,18.33 249.44,18.33 250.07,19.42
+                                    249.44,20.50 250.70,20.50 251.32,21.58 251.95,20.50 253.20,20.50 253.82,21.58 253.20,22.67 254.45,22.67
+                                    255.07,23.75 254.45,24.83 253.20,24.83 253.82,25.92 253.20,27.00 251.95,27.00 251.32,25.92 250.70,27.00
+                                    249.44,27.00 250.07,28.08 249.44,29.17 250.70,29.17 251.32,30.25 250.70,31.33 249.44,31.33 250.07,32.42
+                                    249.44,33.50 250.70,33.50 251.32,34.59 251.95,33.50 253.20,33.50 253.82,34.59 253.20,35.67 254.45,35.67
+                                    255.07,36.75 255.70,35.67 256.95,35.67 256.33,34.59 256.95,33.50 258.20,33.50 258.83,34.59 259.45,33.50
+                                    260.70,33.50 261.33,34.59 260.70,35.67 261.95,35.67 262.58,36.75 261.95,37.84 260.70,37.84 261.33,38.92
+                                    260.70,40.00 261.95,40.00 262.58,41.09 263.21,40.00 264.46,40.00 265.08,41.09 264.46,42.17 265.71,42.17
+                                    266.33,43.25 266.96,42.17 268.21,42.17 267.58,41.09 268.21,40.00 269.46,40.00 270.09,41.09 270.71,40.00
+                                    271.96,40.00 271.34,38.92 271.96,37.84 270.71,37.84 270.09,36.75 270.71,35.67 271.96,35.67 271.34,34.59
+                                    271.96,33.50 273.21,33.50 273.84,34.59 274.47,33.50 275.72,33.50 276.34,34.59 275.72,35.67 276.97,35.67
+                                    277.59,36.75 278.22,35.67 279.47,35.67 278.84,34.59 279.47,33.50 280.72,33.50 281.35,34.59 281.97,33.50
+                                    283.22,33.50 282.60,32.42 283.22,31.33 281.97,31.33 281.35,30.25 281.97,29.17 283.22,29.17 282.60,28.08
+                                    283.22,27.00 281.97,27.00 281.35,25.92 280.72,27.00 279.47,27.00 278.84,25.92 279.47,24.83 278.22,24.83
+                                    277.59,23.75 278.22,22.67 279.47,22.67 278.84,21.58 279.47,20.50 280.72,20.50 281.35,21.58 281.97,20.50
+                                    283.22,20.50 282.60,19.42 283.22,18.33 281.97,18.33 281.35,17.25 281.97,16.17 283.22,16.17 282.60,15.08
+                                    283.22,14.00 284.47,14.00 285.10,15.08 285.72,14.00 286.98,14.00 287.60,15.08 286.98,16.17 288.23,16.17
+                                    288.85,17.25 289.48,16.17 290.73,16.17 290.10,15.08 290.73,14.00 291.98,14.00 292.60,15.08 293.23,14.00
+                                    294.48,14.00 295.11,15.08 294.48,16.17 295.73,16.17 296.36,17.25 295.73,18.33 294.48,18.33 295.11,19.42
+                                    294.48,20.50 295.73,20.50 296.36,21.58 296.98,20.50 298.23,20.50 298.86,21.58 298.23,22.67 299.49,22.67
+                                    300.11,23.75 300.74,22.67 301.99,22.67 301.36,21.58 301.99,20.50 303.24,20.50 303.86,21.58 304.49,20.50
+                                    305.74,20.50 305.12,19.42 305.74,18.33 304.49,18.33 303.86,17.25 304.49,16.17 305.74,16.17 305.12,15.08
+                                    305.74,14.00 306.99,14.00 307.62,15.08 308.24,14.00 309.49,14.00 310.12,15.08 309.49,16.17 310.74,16.17
+                                    311.37,17.25 312.00,16.17 313.25,16.17 312.62,15.08 313.25,14.00 314.50,14.00 315.12,15.08 315.75,14.00
+                                    317.00,14.00"/>
+                            </svg>
+                            <strong>One side</strong>1,024 digits
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
+                                <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.05">
+                                    <path stroke="currentColor" opacity=".6" d="M297.00,241.00 296.46,240.06 297.00,239.12 295.91,239.12 295.37,238.18 295.91,237.24 297.00,237.24 296.46,236.30
+                                    297.00,235.35 295.91,235.35 295.37,234.41 294.83,235.35 293.74,235.35 293.20,234.41 293.74,233.47 292.65,233.47
+                                    292.11,232.53 292.65,231.59 293.74,231.59 293.20,230.65 293.74,229.71 294.83,229.71 295.37,230.65 295.91,229.71
+                                    297.00,229.71 296.46,228.77 297.00,227.83 295.91,227.83 295.37,226.89 295.91,225.95 297.00,225.95 296.46,225.01
+                                    297.00,224.06 295.91,224.06 295.37,223.12 294.83,224.06 293.74,224.06 293.20,223.12 293.74,222.18 292.65,222.18
+                                    292.11,221.24 291.57,222.18 290.48,222.18 291.02,223.12 290.48,224.06 289.40,224.06 288.85,223.12 288.31,224.06
+                                    287.22,224.06 286.68,223.12 287.22,222.18 286.14,222.18 285.59,221.24 286.14,220.30 287.22,220.30 286.68,219.36
+                                    287.22,218.42 286.14,218.42 285.59,217.48 285.05,218.42 283.96,218.42 283.42,217.48 283.96,216.54 282.88,216.54
+                                    282.33,215.60 282.88,214.66 283.96,214.66 283.42,213.71 283.96,212.77 285.05,212.77 285.59,213.71 286.14,212.77
+                                    287.22,212.77 286.68,211.83 287.22,210.89 286.14,210.89 285.59,209.95 286.14,209.01 287.22,209.01 286.68,208.07
+                                    287.22,207.13 288.31,207.13 288.85,208.07 289.40,207.13 290.48,207.13 291.02,208.07 290.48,209.01 291.57,209.01
+                                    292.11,209.95 292.65,209.01 293.74,209.01 293.20,208.07 293.74,207.13 294.83,207.13 295.37,208.07 295.91,207.13
+                                    297.00,207.13 296.46,206.19 297.00,205.25 295.91,205.25 295.37,204.31 295.91,203.37 297.00,203.37 296.46,202.42
+                                    297.00,201.48 295.91,201.48 295.37,200.54 294.83,201.48 293.74,201.48 293.20,200.54 293.74,199.60 292.65,199.60
+                                    292.11,198.66 292.65,197.72 293.74,197.72 293.20,196.78 293.74,195.84 294.83,195.84 295.37,196.78 295.91,195.84
+                                    297.00,195.84 296.46,194.90 297.00,193.96 295.91,193.96 295.37,193.02 295.91,192.07 297.00,192.07 296.46,191.13
+                                    297.00,190.19 295.91,190.19 295.37,189.25 294.83,190.19 293.74,190.19 293.20,189.25 293.74,188.31 292.65,188.31
+                                    292.11,187.37 291.57,188.31 290.48,188.31 291.02,189.25 290.48,190.19 289.40,190.19 288.85,189.25 288.31,190.19
+                                    287.22,190.19 286.68,189.25 287.22,188.31 286.14,188.31 285.59,187.37 286.14,186.43 287.22,186.43 286.68,185.49
+                                    287.22,184.55 286.14,184.55 285.59,183.61 285.05,184.55 283.96,184.55 283.42,183.61 283.96,182.67 282.88,182.67
+                                    282.33,181.73 281.79,182.67 280.70,182.67 281.25,183.61 280.70,184.55 279.62,184.55 279.07,183.61 278.53,184.55
+                                    277.44,184.55 277.99,185.49 277.44,186.43 278.53,186.43 279.07,187.37 278.53,188.31 277.44,188.31 277.99,189.25
+                                    277.44,190.19 276.36,190.19 275.81,189.25 275.27,190.19 274.19,190.19 273.64,189.25 274.19,188.31 273.10,188.31
+                                    272.56,187.37 272.01,188.31 270.93,188.31 271.47,189.25 270.93,190.19 269.84,190.19 269.30,189.25 268.75,190.19
+                                    267.67,190.19 267.12,189.25 267.67,188.31 266.58,188.31 266.04,187.37 266.58,186.43 267.67,186.43 267.12,185.49
+                                    267.67,184.55 266.58,184.55 266.04,183.61 265.49,184.55 264.41,184.55 263.86,183.61 264.41,182.67 263.32,182.67
+                                    262.78,181.73 263.32,180.78 264.41,180.78 263.86,179.84 264.41,178.90 265.49,178.90 266.04,179.84 266.58,178.90
+                                    267.67,178.90 267.12,177.96 267.67,177.02 266.58,177.02 266.04,176.08 266.58,175.14 267.67,175.14 267.12,174.20
+                                    267.67,173.26 266.58,173.26 266.04,172.32 265.49,173.26 264.41,173.26 263.86,172.32 264.41,171.38 263.32,171.38
+                                    262.78,170.43 262.23,171.38 261.15,171.38 261.69,172.32 261.15,173.26 260.06,173.26 259.52,172.32 258.98,173.26
+                                    257.89,173.26 257.35,172.32 257.89,171.38 256.80,171.38 256.26,170.43 256.80,169.49 257.89,169.49 257.35,168.55
+                                    257.89,167.61 256.80,167.61 256.26,166.67 255.72,167.61 254.63,167.61 254.09,166.67 254.63,165.73 253.54,165.73
+                                    253.00,164.79 253.54,163.85 254.63,163.85 254.09,162.91 254.63,161.97 255.72,161.97 256.26,162.91 256.80,161.97
+                                    257.89,161.97 257.35,161.03 257.89,160.09 256.80,160.09 256.26,159.14 256.80,158.20 257.89,158.20 257.35,157.26
+                                    257.89,156.32 258.98,156.32 259.52,157.26 260.06,156.32 261.15,156.32 261.69,157.26 261.15,158.20 262.23,158.20
+                                    262.78,159.14 263.32,158.20 264.41,158.20 263.86,157.26 264.41,156.32 265.49,156.32 266.04,157.26 266.58,156.32
+                                    267.67,156.32 267.12,155.38 267.67,154.44 266.58,154.44 266.04,153.50 266.58,152.56 267.67,152.56 267.12,151.62
+                                    267.67,150.68 266.58,150.68 266.04,149.74 265.49,150.68 264.41,150.68 263.86,149.74 264.41,148.80 263.32,148.80
+                                    262.78,147.85 263.32,146.91 264.41,146.91 263.86,145.97 264.41,145.03 265.49,145.03 266.04,145.97 266.58,145.03
+                                    267.67,145.03 267.12,144.09 267.67,143.15 266.58,143.15 266.04,142.21 266.58,141.27 267.67,141.27 267.12,140.33
+                                    267.67,139.39 268.75,139.39 269.30,140.33 269.84,139.39 270.93,139.39 271.47,140.33 270.93,141.27 272.01,141.27
+                                    272.56,142.21 273.10,141.27 274.19,141.27 273.64,140.33 274.19,139.39 275.27,139.39 275.81,140.33 276.36,139.39
+                                    277.44,139.39 277.99,140.33 277.44,141.27 278.53,141.27 279.07,142.21 278.53,143.15 277.44,143.15 277.99,144.09
+                                    277.44,145.03 278.53,145.03 279.07,145.97 279.62,145.03 280.70,145.03 281.25,145.97 280.70,146.91 281.79,146.91
+                                    282.33,147.85 282.88,146.91 283.96,146.91 283.42,145.97 283.96,145.03 285.05,145.03 285.59,145.97 286.14,145.03
+                                    287.22,145.03 286.68,144.09 287.22,143.15 286.14,143.15 285.59,142.21 286.14,141.27 287.22,141.27 286.68,140.33
+                                    287.22,139.39 288.31,139.39 288.85,140.33 289.40,139.39 290.48,139.39 291.02,140.33 290.48,141.27 291.57,141.27
+                                    292.11,142.21 292.65,141.27 293.74,141.27 293.20,140.33 293.74,139.39 294.83,139.39 295.37,140.33 295.91,139.39
+                                    297.00,139.39 296.46,138.45 297.00,137.50 295.91,137.50 295.37,136.56 295.91,135.62 297.00,135.62 296.46,134.68
+                                    297.00,133.74 295.91,133.74 295.37,132.80 294.83,133.74 293.74,133.74 293.20,132.80 293.74,131.86 292.65,131.86
+                                    292.11,130.92 292.65,129.98 293.74,129.98 293.20,129.04 293.74,128.10 294.83,128.10 295.37,129.04 295.91,128.10
+                                    297.00,128.10 296.46,127.16 297.00,126.21 295.91,126.21 295.37,125.27 295.91,124.33 297.00,124.33 296.46,123.39
+                                    297.00,122.45 295.91,122.45 295.37,121.51 294.83,122.45 293.74,122.45 293.20,121.51 293.74,120.57 292.65,120.57
+                                    292.11,119.63 291.57,120.57 290.48,120.57 291.02,121.51 290.48,122.45 289.40,122.45 288.85,121.51 288.31,122.45
+                                    287.22,122.45 286.68,121.51 287.22,120.57 286.14,120.57 285.59,119.63 286.14,118.69 287.22,118.69 286.68,117.75
+                                    287.22,116.81 286.14,116.81 285.59,115.86 285.05,116.81 283.96,116.81 283.42,115.86 283.96,114.92 282.88,114.92
+                                    282.33,113.98 282.88,113.04 283.96,113.04 283.42,112.10 283.96,111.16 285.05,111.16 285.59,112.10 286.14,111.16
+                                    287.22,111.16 286.68,110.22 287.22,109.28 286.14,109.28 285.59,108.34 286.14,107.40 287.22,107.40 286.68,106.46
+                                    287.22,105.52 288.31,105.52 288.85,106.46 289.40,105.52 290.48,105.52 291.02,106.46 290.48,107.40 291.57,107.40
+                                    292.11,108.34 292.65,107.40 293.74,107.40 293.20,106.46 293.74,105.52 294.83,105.52 295.37,106.46 295.91,105.52
+                                    297.00,105.52 296.46,104.57 297.00,103.63 295.91,103.63 295.37,102.69 295.91,101.75 297.00,101.75 296.46,100.81
+                                    297.00,99.87 295.91,99.87 295.37,98.93 294.83,99.87 293.74,99.87 293.20,98.93 293.74,97.99 292.65,97.99
+                                    292.11,97.05 292.65,96.11 293.74,96.11 293.20,95.17 293.74,94.22 294.83,94.22 295.37,95.17 295.91,94.22
+                                    297.00,94.22 296.46,93.28 297.00,92.34 295.91,92.34 295.37,91.40 295.91,90.46 297.00,90.46 296.46,89.52
+                                    297.00,88.58 295.91,88.58 295.37,87.64 294.83,88.58 293.74,88.58 293.20,87.64 293.74,86.70 292.65,86.70
+                                    292.11,85.76 291.57,86.70 290.48,86.70 291.02,87.64 290.48,88.58 289.40,88.58 288.85,87.64 288.31,88.58
+                                    287.22,88.58 286.68,87.64 287.22,86.70 286.14,86.70 285.59,85.76 286.14,84.82 287.22,84.82 286.68,83.88
+                                    287.22,82.93 286.14,82.93 285.59,81.99 285.05,82.93 283.96,82.93 283.42,81.99 283.96,81.05 282.88,81.05
+                                    282.33,80.11 281.79,81.05 280.70,81.05 281.25,81.99 280.70,82.93 279.62,82.93 279.07,81.99 278.53,82.93
+                                    277.44,82.93 277.99,83.88 277.44,84.82 278.53,84.82 279.07,85.76 278.53,86.70 277.44,86.70 277.99,87.64
+                                    277.44,88.58 276.36,88.58 275.81,87.64 275.27,88.58 274.19,88.58 273.64,87.64 274.19,86.70 273.10,86.70
+                                    272.56,85.76 272.01,86.70 270.93,86.70 271.47,87.64 270.93,88.58 269.84,88.58 269.30,87.64 268.75,88.58
+                                    267.67,88.58 267.12,87.64 267.67,86.70 266.58,86.70 266.04,85.76 266.58,84.82 267.67,84.82 267.12,83.88
+                                    267.67,82.93 266.58,82.93 266.04,81.99 265.49,82.93 264.41,82.93 263.86,81.99 264.41,81.05 263.32,81.05
+                                    262.78,80.11 263.32,79.17 264.41,79.17 263.86,78.23 264.41,77.29 265.49,77.29 266.04,78.23 266.58,77.29
+                                    267.67,77.29 267.12,76.35 267.67,75.41 266.58,75.41 266.04,74.47 266.58,73.53 267.67,73.53 267.12,72.58
+                                    267.67,71.64 266.58,71.64 266.04,70.70 265.49,71.64 264.41,71.64 263.86,70.70 264.41,69.76 263.32,69.76
+                                    262.78,68.82 262.23,69.76 261.15,69.76 261.69,70.70 261.15,71.64 260.06,71.64 259.52,70.70 258.98,71.64
+                                    257.89,71.64 257.35,70.70 257.89,69.76 256.80,69.76 256.26,68.82 256.80,67.88 257.89,67.88 257.35,66.94
+                                    257.89,66.00 256.80,66.00 256.26,65.06 255.72,66.00 254.63,66.00 254.09,65.06 254.63,64.12 253.54,64.12
+                                    253.00,63.18 252.46,64.12 251.37,64.12 251.91,65.06 251.37,66.00 250.28,66.00 249.74,65.06 249.20,66.00
+                                    248.11,66.00 248.65,66.94 248.11,67.88 249.20,67.88 249.74,68.82 249.20,69.76 248.11,69.76 248.65,70.70
+                                    248.11,71.64 247.02,71.64 246.48,70.70 245.94,71.64 244.85,71.64 244.31,70.70 244.85,69.76 243.77,69.76
+                                    243.22,68.82 242.68,69.76 241.59,69.76 242.14,70.70 241.59,71.64 240.51,71.64 239.96,70.70 239.42,71.64
+                                    238.33,71.64 238.88,72.58 238.33,73.53 239.42,73.53 239.96,74.47 239.42,75.41 238.33,75.41 238.88,76.35
+                                    238.33,77.29 239.42,77.29 239.96,78.23 240.51,77.29 241.59,77.29 242.14,78.23 241.59,79.17 242.68,79.17
+                                    243.22,80.11 242.68,81.05 241.59,81.05 242.14,81.99 241.59,82.93 240.51,82.93 239.96,81.99 239.42,82.93
+                                    238.33,82.93 238.88,83.88 238.33,84.82 239.42,84.82 239.96,85.76 239.42,86.70 238.33,86.70 238.88,87.64
+                                    238.33,88.58 237.25,88.58 236.70,87.64 236.16,88.58 235.07,88.58 234.53,87.64 235.07,86.70 233.99,86.70
+                                    233.44,85.76 232.90,86.70 231.81,86.70 232.36,87.64 231.81,88.58 230.73,88.58 230.19,87.64 229.64,88.58
+                                    228.56,88.58 228.01,87.64 228.56,86.70 227.47,86.70 226.93,85.76 227.47,84.82 228.56,84.82 228.01,83.88
+                                    228.56,82.93 227.47,82.93 226.93,81.99 226.38,82.93 225.30,82.93 224.75,81.99 225.30,81.05 224.21,81.05
+                                    223.67,80.11 223.12,81.05 222.04,81.05 222.58,81.99 222.04,82.93 220.95,82.93 220.41,81.99 219.86,82.93
+                                    218.78,82.93 219.32,83.88 218.78,84.82 219.86,84.82 220.41,85.76 219.86,86.70 218.78,86.70 219.32,87.64
+                                    218.78,88.58 217.69,88.58 217.15,87.64 216.60,88.58 215.52,88.58 214.98,87.64 215.52,86.70 214.43,86.70
+                                    213.89,85.76 213.35,86.70 212.26,86.70 212.80,87.64 212.26,88.58 211.17,88.58 210.63,87.64 210.09,88.58
+                                    209.00,88.58 208.46,87.64 209.00,86.70 207.91,86.70 207.37,85.76 207.91,84.82 209.00,84.82 208.46,83.88
+                                    209.00,82.93 207.91,82.93 207.37,81.99 206.83,82.93 205.74,82.93 205.20,81.99 205.74,81.05 204.65,81.05
+                                    204.11,80.11 204.65,79.17 205.74,79.17 205.20,78.23 205.74,77.29 206.83,77.29 207.37,78.23 207.91,77.29
+                                    209.00,77.29 208.46,76.35 209.00,75.41 207.91,75.41 207.37,74.47 207.91,73.53 209.00,73.53 208.46,72.58
+                                    209.00,71.64 207.91,71.64 207.37,70.70 206.83,71.64 205.74,71.64 205.20,70.70 205.74,69.76 204.65,69.76
+                                    204.11,68.82 203.57,69.76 202.48,69.76 203.02,70.70 202.48,71.64 201.40,71.64 200.85,70.70 200.31,71.64
+                                    199.22,71.64 198.68,70.70 199.22,69.76 198.14,69.76 197.59,68.82 198.14,67.88 199.22,67.88 198.68,66.94
+                                    199.22,66.00 198.14,66.00 197.59,65.06 197.05,66.00 195.96,66.00 195.42,65.06 195.96,64.12 194.88,64.12
+                                    194.33,63.18 194.88,62.24 195.96,62.24 195.42,61.29 195.96,60.35 197.05,60.35 197.59,61.29 198.14,60.35
+                                    199.22,60.35 198.68,59.41 199.22,58.47 198.14,58.47 197.59,57.53 198.14,56.59 199.22,56.59 198.68,55.65
+                                    199.22,54.71 200.31,54.71 200.85,55.65 201.40,54.71 202.48,54.71 203.02,55.65 202.48,56.59 203.57,56.59
+                                    204.11,57.53 204.65,56.59 205.74,56.59 205.20,55.65 205.74,54.71 206.83,54.71 207.37,55.65 207.91,54.71
+                                    209.00,54.71 208.46,53.77 209.00,52.83 207.91,52.83 207.37,51.89 207.91,50.94 209.00,50.94 208.46,50.00
+                                    209.00,49.06 207.91,49.06 207.37,48.12 206.83,49.06 205.74,49.06 205.20,48.12 205.74,47.18 204.65,47.18
+                                    204.11,46.24 204.65,45.30 205.74,45.30 205.20,44.36 205.74,43.42 206.83,43.42 207.37,44.36 207.91,43.42
+                                    209.00,43.42 208.46,42.48 209.00,41.54 207.91,41.54 207.37,40.60 207.91,39.65 209.00,39.65 208.46,38.71
+                                    209.00,37.77 207.91,37.77 207.37,36.83 206.83,37.77 205.74,37.77 205.20,36.83 205.74,35.89 204.65,35.89
+                                    204.11,34.95 203.57,35.89 202.48,35.89 203.02,36.83 202.48,37.77 201.40,37.77 200.85,36.83 200.31,37.77
+                                    199.22,37.77 198.68,36.83 199.22,35.89 198.14,35.89 197.59,34.95 198.14,34.01 199.22,34.01 198.68,33.07
+                                    199.22,32.13 198.14,32.13 197.59,31.19 197.05,32.13 195.96,32.13 195.42,31.19 195.96,30.25 194.88,30.25
+                                    194.33,29.30 193.79,30.25 192.70,30.25 193.25,31.19 192.70,32.13 191.62,32.13 191.07,31.19 190.53,32.13
+                                    189.44,32.13 189.99,33.07 189.44,34.01 190.53,34.01 191.07,34.95 190.53,35.89 189.44,35.89 189.99,36.83
+                                    189.44,37.77 188.36,37.77 187.81,36.83 187.27,37.77 186.19,37.77 185.64,36.83 186.19,35.89 185.10,35.89
+                                    184.56,34.95 184.01,35.89 182.93,35.89 183.47,36.83 182.93,37.77 181.84,37.77 181.30,36.83 180.75,37.77
+                                    179.67,37.77 179.12,36.83 179.67,35.89 178.58,35.89 178.04,34.95 178.58,34.01 179.67,34.01 179.12,33.07
+                                    179.67,32.13 178.58,32.13 178.04,31.19 177.49,32.13 176.41,32.13 175.86,31.19 176.41,30.25 175.32,30.25
+                                    174.78,29.30 175.32,28.36 176.41,28.36 175.86,27.42 176.41,26.48 177.49,26.48 178.04,27.42 178.58,26.48
+                                    179.67,26.48 179.12,25.54 179.67,24.60 178.58,24.60 178.04,23.66 178.58,22.72 179.67,22.72 179.12,21.78
+                                    179.67,20.84 178.58,20.84 178.04,19.90 177.49,20.84 176.41,20.84 175.86,19.90 176.41,18.96 175.32,18.96
+                                    174.78,18.01 174.23,18.96 173.15,18.96 173.69,19.90 173.15,20.84 172.06,20.84 171.52,19.90 170.98,20.84
+                                    169.89,20.84 169.35,19.90 169.89,18.96 168.80,18.96 168.26,18.01 168.80,17.07 169.89,17.07 169.35,16.13
+                                    169.89,15.19 168.80,15.19 168.26,14.25 167.72,15.19 166.63,15.19 166.09,14.25 166.63,13.31 165.54,13.31
+                                    165.00,12.37 164.46,13.31 163.37,13.31 163.91,14.25 163.37,15.19 162.28,15.19 161.74,14.25 161.20,15.19
+                                    160.11,15.19 160.65,16.13 160.11,17.07 161.20,17.07 161.74,18.01 161.20,18.96 160.11,18.96 160.65,19.90
+                                    160.11,20.84 159.02,20.84 158.48,19.90 157.94,20.84 156.85,20.84 156.31,19.90 156.85,18.96 155.77,18.96
+                                    155.22,18.01 154.68,18.96 153.59,18.96 154.14,19.90 153.59,20.84 152.51,20.84 151.96,19.90 151.42,20.84
+                                    150.33,20.84 150.88,21.78 150.33,22.72 151.42,22.72 151.96,23.66 151.42,24.60 150.33,24.60 150.88,25.54
+                                    150.33,26.48 151.42,26.48 151.96,27.42 152.51,26.48 153.59,26.48 154.14,27.42 153.59,28.36 154.68,28.36
+                                    155.22,29.30 154.68,30.25 153.59,30.25 154.14,31.19 153.59,32.13 152.51,32.13 151.96,31.19 151.42,32.13
+                                    150.33,32.13 150.88,33.07 150.33,34.01 151.42,34.01 151.96,34.95 151.42,35.89 150.33,35.89 150.88,36.83
+                                    150.33,37.77 149.25,37.77 148.70,36.83 148.16,37.77 147.07,37.77 146.53,36.83 147.07,35.89 145.99,35.89
+                                    145.44,34.95 144.90,35.89 143.81,35.89 144.36,36.83 143.81,37.77 142.73,37.77 142.19,36.83 141.64,37.77
+                                    140.56,37.77 140.01,36.83 140.56,35.89 139.47,35.89 138.93,34.95 139.47,34.01 140.56,34.01 140.01,33.07
+                                    140.56,32.13 139.47,32.13 138.93,31.19 138.38,32.13 137.30,32.13 136.75,31.19 137.30,30.25 136.21,30.25
+                                    135.67,29.30 135.12,30.25 134.04,30.25 134.58,31.19 134.04,32.13 132.95,32.13 132.41,31.19 131.86,32.13
+                                    130.78,32.13 131.32,33.07 130.78,34.01 131.86,34.01 132.41,34.95 131.86,35.89 130.78,35.89 131.32,36.83
+                                    130.78,37.77 129.69,37.77 129.15,36.83 128.60,37.77 127.52,37.77 126.98,36.83 127.52,35.89 126.43,35.89
+                                    125.89,34.95 125.35,35.89 124.26,35.89 124.80,36.83 124.26,37.77 123.17,37.77 122.63,36.83 122.09,37.77
+                                    121.00,37.77 121.54,38.71 121.00,39.65 122.09,39.65 122.63,40.60 122.09,41.54 121.00,41.54 121.54,42.48
+                                    121.00,43.42 122.09,43.42 122.63,44.36 123.17,43.42 124.26,43.42 124.80,44.36 124.26,45.30 125.35,45.30
+                                    125.89,46.24 125.35,47.18 124.26,47.18 124.80,48.12 124.26,49.06 123.17,49.06 122.63,48.12 122.09,49.06
+                                    121.00,49.06 121.54,50.00 121.00,50.94 122.09,50.94 122.63,51.89 122.09,52.83 121.00,52.83 121.54,53.77
+                                    121.00,54.71 122.09,54.71 122.63,55.65 123.17,54.71 124.26,54.71 124.80,55.65 124.26,56.59 125.35,56.59
+                                    125.89,57.53 126.43,56.59 127.52,56.59 126.98,55.65 127.52,54.71 128.60,54.71 129.15,55.65 129.69,54.71
+                                    130.78,54.71 131.32,55.65 130.78,56.59 131.86,56.59 132.41,57.53 131.86,58.47 130.78,58.47 131.32,59.41
+                                    130.78,60.35 131.86,60.35 132.41,61.29 132.95,60.35 134.04,60.35 134.58,61.29 134.04,62.24 135.12,62.24
+                                    135.67,63.18 135.12,64.12 134.04,64.12 134.58,65.06 134.04,66.00 132.95,66.00 132.41,65.06 131.86,66.00
+                                    130.78,66.00 131.32,66.94 130.78,67.88 131.86,67.88 132.41,68.82 131.86,69.76 130.78,69.76 131.32,70.70
+                                    130.78,71.64 129.69,71.64 129.15,70.70 128.60,71.64 127.52,71.64 126.98,70.70 127.52,69.76 126.43,69.76
+                                    125.89,68.82 125.35,69.76 124.26,69.76 124.80,70.70 124.26,71.64 123.17,71.64 122.63,70.70 122.09,71.64
+                                    121.00,71.64 121.54,72.58 121.00,73.53 122.09,73.53 122.63,74.47 122.09,75.41 121.00,75.41 121.54,76.35
+                                    121.00,77.29 122.09,77.29 122.63,78.23 123.17,77.29 124.26,77.29 124.80,78.23 124.26,79.17 125.35,79.17
+                                    125.89,80.11 125.35,81.05 124.26,81.05 124.80,81.99 124.26,82.93 123.17,82.93 122.63,81.99 122.09,82.93
+                                    121.00,82.93 121.54,83.88 121.00,84.82 122.09,84.82 122.63,85.76 122.09,86.70 121.00,86.70 121.54,87.64
+                                    121.00,88.58 119.91,88.58 119.37,87.64 118.83,88.58 117.74,88.58 117.20,87.64 117.74,86.70 116.65,86.70
+                                    116.11,85.76 115.57,86.70 114.48,86.70 115.02,87.64 114.48,88.58 113.40,88.58 112.85,87.64 112.31,88.58
+                                    111.22,88.58 110.68,87.64 111.22,86.70 110.14,86.70 109.59,85.76 110.14,84.82 111.22,84.82 110.68,83.88
+                                    111.22,82.93 110.14,82.93 109.59,81.99 109.05,82.93 107.96,82.93 107.42,81.99 107.96,81.05 106.88,81.05
+                                    106.33,80.11 105.79,81.05 104.70,81.05 105.25,81.99 104.70,82.93 103.62,82.93 103.07,81.99 102.53,82.93
+                                    101.44,82.93 101.99,83.88 101.44,84.82 102.53,84.82 103.07,85.76 102.53,86.70 101.44,86.70 101.99,87.64
+                                    101.44,88.58 100.36,88.58 99.81,87.64 99.27,88.58 98.19,88.58 97.64,87.64 98.19,86.70 97.10,86.70
+                                    96.56,85.76 96.01,86.70 94.93,86.70 95.47,87.64 94.93,88.58 93.84,88.58 93.30,87.64 92.75,88.58
+                                    91.67,88.58 91.12,87.64 91.67,86.70 90.58,86.70 90.04,85.76 90.58,84.82 91.67,84.82 91.12,83.88
+                                    91.67,82.93 90.58,82.93 90.04,81.99 89.49,82.93 88.41,82.93 87.86,81.99 88.41,81.05 87.32,81.05
+                                    86.78,80.11 87.32,79.17 88.41,79.17 87.86,78.23 88.41,77.29 89.49,77.29 90.04,78.23 90.58,77.29
+                                    91.67,77.29 91.12,76.35 91.67,75.41 90.58,75.41 90.04,74.47 90.58,73.53 91.67,73.53 91.12,72.58
+                                    91.67,71.64 90.58,71.64 90.04,70.70 89.49,71.64 88.41,71.64 87.86,70.70 88.41,69.76 87.32,69.76
+                                    86.78,68.82 86.23,69.76 85.15,69.76 85.69,70.70 85.15,71.64 84.06,71.64 83.52,70.70 82.98,71.64
+                                    81.89,71.64 81.35,70.70 81.89,69.76 80.80,69.76 80.26,68.82 80.80,67.88 81.89,67.88 81.35,66.94
+                                    81.89,66.00 80.80,66.00 80.26,65.06 79.72,66.00 78.63,66.00 78.09,65.06 78.63,64.12 77.54,64.12
+                                    77.00,63.18 76.46,64.12 75.37,64.12 75.91,65.06 75.37,66.00 74.28,66.00 73.74,65.06 73.20,66.00
+                                    72.11,66.00 72.65,66.94 72.11,67.88 73.20,67.88 73.74,68.82 73.20,69.76 72.11,69.76 72.65,70.70
+                                    72.11,71.64 71.02,71.64 70.48,70.70 69.94,71.64 68.85,71.64 68.31,70.70 68.85,69.76 67.77,69.76
+                                    67.22,68.82 66.68,69.76 65.59,69.76 66.14,70.70 65.59,71.64 64.51,71.64 63.96,70.70 63.42,71.64
+                                    62.33,71.64 62.88,72.58 62.33,73.53 63.42,73.53 63.96,74.47 63.42,75.41 62.33,75.41 62.88,76.35
+                                    62.33,77.29 63.42,77.29 63.96,78.23 64.51,77.29 65.59,77.29 66.14,78.23 65.59,79.17 66.68,79.17
+                                    67.22,80.11 66.68,81.05 65.59,81.05 66.14,81.99 65.59,82.93 64.51,82.93 63.96,81.99 63.42,82.93
+                                    62.33,82.93 62.88,83.88 62.33,84.82 63.42,84.82 63.96,85.76 63.42,86.70 62.33,86.70 62.88,87.64
+                                    62.33,88.58 61.25,88.58 60.70,87.64 60.16,88.58 59.07,88.58 58.53,87.64 59.07,86.70 57.99,86.70
+                                    57.44,85.76 56.90,86.70 55.81,86.70 56.36,87.64 55.81,88.58 54.73,88.58 54.19,87.64 53.64,88.58
+                                    52.56,88.58 52.01,87.64 52.56,86.70 51.47,86.70 50.93,85.76 51.47,84.82 52.56,84.82 52.01,83.88
+                                    52.56,82.93 51.47,82.93 50.93,81.99 50.38,82.93 49.30,82.93 48.75,81.99 49.30,81.05 48.21,81.05
+                                    47.67,80.11 47.12,81.05 46.04,81.05 46.58,81.99 46.04,82.93 44.95,82.93 44.41,81.99 43.86,82.93
+                                    42.78,82.93 43.32,83.88 42.78,84.82 43.86,84.82 44.41,85.76 43.86,86.70 42.78,86.70 43.32,87.64
+                                    42.78,88.58 41.69,88.58 41.15,87.64 40.60,88.58 39.52,88.58 38.98,87.64 39.52,86.70 38.43,86.70
+                                    37.89,85.76 37.35,86.70 36.26,86.70 36.80,87.64 36.26,88.58 35.17,88.58 34.63,87.64 34.09,88.58
+                                    33.00,88.58 33.54,89.52 33.00,90.46 34.09,90.46 34.63,91.40 34.09,92.34 33.00,92.34 33.54,93.28
+                                    33.00,94.22 34.09,94.22 34.63,95.17 35.17,94.22 36.26,94.22 36.80,95.17 36.26,96.11 37.35,96.11
+                                    37.89,97.05 37.35,97.99 36.26,97.99 36.80,98.93 36.26,99.87 35.17,99.87 34.63,98.93 34.09,99.87
+                                    33.00,99.87 33.54,100.81 33.00,101.75 34.09,101.75 34.63,102.69 34.09,103.63 33.00,103.63 33.54,104.57
+                                    33.00,105.52 34.09,105.52 34.63,106.46 35.17,105.52 36.26,105.52 36.80,106.46 36.26,107.40 37.35,107.40
+                                    37.89,108.34 38.43,107.40 39.52,107.40 38.98,106.46 39.52,105.52 40.60,105.52 41.15,106.46 41.69,105.52
+                                    42.78,105.52 43.32,106.46 42.78,107.40 43.86,107.40 44.41,108.34 43.86,109.28 42.78,109.28 43.32,110.22
+                                    42.78,111.16 43.86,111.16 44.41,112.10 44.95,111.16 46.04,111.16 46.58,112.10 46.04,113.04 47.12,113.04
+                                    47.67,113.98 47.12,114.92 46.04,114.92 46.58,115.86 46.04,116.81 44.95,116.81 44.41,115.86 43.86,116.81
+                                    42.78,116.81 43.32,117.75 42.78,118.69 43.86,118.69 44.41,119.63 43.86,120.57 42.78,120.57 43.32,121.51
+                                    42.78,122.45 41.69,122.45 41.15,121.51 40.60,122.45 39.52,122.45 38.98,121.51 39.52,120.57 38.43,120.57
+                                    37.89,119.63 37.35,120.57 36.26,120.57 36.80,121.51 36.26,122.45 35.17,122.45 34.63,121.51 34.09,122.45
+                                    33.00,122.45 33.54,123.39 33.00,124.33 34.09,124.33 34.63,125.27 34.09,126.21 33.00,126.21 33.54,127.16
+                                    33.00,128.10 34.09,128.10 34.63,129.04 35.17,128.10 36.26,128.10 36.80,129.04 36.26,129.98 37.35,129.98
+                                    37.89,130.92 37.35,131.86 36.26,131.86 36.80,132.80 36.26,133.74 35.17,133.74 34.63,132.80 34.09,133.74
+                                    33.00,133.74 33.54,134.68 33.00,135.62 34.09,135.62 34.63,136.56 34.09,137.50 33.00,137.50 33.54,138.45
+                                    33.00,139.39 34.09,139.39 34.63,140.33 35.17,139.39 36.26,139.39 36.80,140.33 36.26,141.27 37.35,141.27
+                                    37.89,142.21 38.43,141.27 39.52,141.27 38.98,140.33 39.52,139.39 40.60,139.39 41.15,140.33 41.69,139.39
+                                    42.78,139.39 43.32,140.33 42.78,141.27 43.86,141.27 44.41,142.21 43.86,143.15 42.78,143.15 43.32,144.09
+                                    42.78,145.03 43.86,145.03 44.41,145.97 44.95,145.03 46.04,145.03 46.58,145.97 46.04,146.91 47.12,146.91
+                                    47.67,147.85 48.21,146.91 49.30,146.91 48.75,145.97 49.30,145.03 50.38,145.03 50.93,145.97 51.47,145.03
+                                    52.56,145.03 52.01,144.09 52.56,143.15 51.47,143.15 50.93,142.21 51.47,141.27 52.56,141.27 52.01,140.33
+                                    52.56,139.39 53.64,139.39 54.19,140.33 54.73,139.39 55.81,139.39 56.36,140.33 55.81,141.27 56.90,141.27
+                                    57.44,142.21 57.99,141.27 59.07,141.27 58.53,140.33 59.07,139.39 60.16,139.39 60.70,140.33 61.25,139.39
+                                    62.33,139.39 62.88,140.33 62.33,141.27 63.42,141.27 63.96,142.21 63.42,143.15 62.33,143.15 62.88,144.09
+                                    62.33,145.03 63.42,145.03 63.96,145.97 64.51,145.03 65.59,145.03 66.14,145.97 65.59,146.91 66.68,146.91
+                                    67.22,147.85 66.68,148.80 65.59,148.80 66.14,149.74 65.59,150.68 64.51,150.68 63.96,149.74 63.42,150.68
+                                    62.33,150.68 62.88,151.62 62.33,152.56 63.42,152.56 63.96,153.50 63.42,154.44 62.33,154.44 62.88,155.38
+                                    62.33,156.32 63.42,156.32 63.96,157.26 64.51,156.32 65.59,156.32 66.14,157.26 65.59,158.20 66.68,158.20
+                                    67.22,159.14 67.77,158.20 68.85,158.20 68.31,157.26 68.85,156.32 69.94,156.32 70.48,157.26 71.02,156.32
+                                    72.11,156.32 72.65,157.26 72.11,158.20 73.20,158.20 73.74,159.14 73.20,160.09 72.11,160.09 72.65,161.03
+                                    72.11,161.97 73.20,161.97 73.74,162.91 74.28,161.97 75.37,161.97 75.91,162.91 75.37,163.85 76.46,163.85
+                                    77.00,164.79 76.46,165.73 75.37,165.73 75.91,166.67 75.37,167.61 74.28,167.61 73.74,166.67 73.20,167.61
+                                    72.11,167.61 72.65,168.55 72.11,169.49 73.20,169.49 73.74,170.43 73.20,171.38 72.11,171.38 72.65,172.32
+                                    72.11,173.26 71.02,173.26 70.48,172.32 69.94,173.26 68.85,173.26 68.31,172.32 68.85,171.38 67.77,171.38
+                                    67.22,170.43 66.68,171.38 65.59,171.38 66.14,172.32 65.59,173.26 64.51,173.26 63.96,172.32 63.42,173.26
+                                    62.33,173.26 62.88,174.20 62.33,175.14 63.42,175.14 63.96,176.08 63.42,177.02 62.33,177.02 62.88,177.96
+                                    62.33,178.90 63.42,178.90 63.96,179.84 64.51,178.90 65.59,178.90 66.14,179.84 65.59,180.78 66.68,180.78
+                                    67.22,181.73 66.68,182.67 65.59,182.67 66.14,183.61 65.59,184.55 64.51,184.55 63.96,183.61 63.42,184.55
+                                    62.33,184.55 62.88,185.49 62.33,186.43 63.42,186.43 63.96,187.37 63.42,188.31 62.33,188.31 62.88,189.25
+                                    62.33,190.19 61.25,190.19 60.70,189.25 60.16,190.19 59.07,190.19 58.53,189.25 59.07,188.31 57.99,188.31
+                                    57.44,187.37 56.90,188.31 55.81,188.31 56.36,189.25 55.81,190.19 54.73,190.19 54.19,189.25 53.64,190.19
+                                    52.56,190.19 52.01,189.25 52.56,188.31 51.47,188.31 50.93,187.37 51.47,186.43 52.56,186.43 52.01,185.49
+                                    52.56,184.55 51.47,184.55 50.93,183.61 50.38,184.55 49.30,184.55 48.75,183.61 49.30,182.67 48.21,182.67
+                                    47.67,181.73 47.12,182.67 46.04,182.67 46.58,183.61 46.04,184.55 44.95,184.55 44.41,183.61 43.86,184.55
+                                    42.78,184.55 43.32,185.49 42.78,186.43 43.86,186.43 44.41,187.37 43.86,188.31 42.78,188.31 43.32,189.25
+                                    42.78,190.19 41.69,190.19 41.15,189.25 40.60,190.19 39.52,190.19 38.98,189.25 39.52,188.31 38.43,188.31
+                                    37.89,187.37 37.35,188.31 36.26,188.31 36.80,189.25 36.26,190.19 35.17,190.19 34.63,189.25 34.09,190.19
+                                    33.00,190.19 33.54,191.13 33.00,192.07 34.09,192.07 34.63,193.02 34.09,193.96 33.00,193.96 33.54,194.90
+                                    33.00,195.84 34.09,195.84 34.63,196.78 35.17,195.84 36.26,195.84 36.80,196.78 36.26,197.72 37.35,197.72
+                                    37.89,198.66 37.35,199.60 36.26,199.60 36.80,200.54 36.26,201.48 35.17,201.48 34.63,200.54 34.09,201.48
+                                    33.00,201.48 33.54,202.42 33.00,203.37 34.09,203.37 34.63,204.31 34.09,205.25 33.00,205.25 33.54,206.19
+                                    33.00,207.13 34.09,207.13 34.63,208.07 35.17,207.13 36.26,207.13 36.80,208.07 36.26,209.01 37.35,209.01
+                                    37.89,209.95 38.43,209.01 39.52,209.01 38.98,208.07 39.52,207.13 40.60,207.13 41.15,208.07 41.69,207.13
+                                    42.78,207.13 43.32,208.07 42.78,209.01 43.86,209.01 44.41,209.95 43.86,210.89 42.78,210.89 43.32,211.83
+                                    42.78,212.77 43.86,212.77 44.41,213.71 44.95,212.77 46.04,212.77 46.58,213.71 46.04,214.66 47.12,214.66
+                                    47.67,215.60 47.12,216.54 46.04,216.54 46.58,217.48 46.04,218.42 44.95,218.42 44.41,217.48 43.86,218.42
+                                    42.78,218.42 43.32,219.36 42.78,220.30 43.86,220.30 44.41,221.24 43.86,222.18 42.78,222.18 43.32,223.12
+                                    42.78,224.06 41.69,224.06 41.15,223.12 40.60,224.06 39.52,224.06 38.98,223.12 39.52,222.18 38.43,222.18
+                                    37.89,221.24 37.35,222.18 36.26,222.18 36.80,223.12 36.26,224.06 35.17,224.06 34.63,223.12 34.09,224.06
+                                    33.00,224.06 33.54,225.01 33.00,225.95 34.09,225.95 34.63,226.89 34.09,227.83 33.00,227.83 33.54,228.77
+                                    33.00,229.71 34.09,229.71 34.63,230.65 35.17,229.71 36.26,229.71 36.80,230.65 36.26,231.59 37.35,231.59
+                                    37.89,232.53 37.35,233.47 36.26,233.47 36.80,234.41 36.26,235.35 35.17,235.35 34.63,234.41 34.09,235.35
+                                    33.00,235.35 33.54,236.30 33.00,237.24 34.09,237.24 34.63,238.18 34.09,239.12 33.00,239.12 33.54,240.06
+                                    33.00,241.00"/>
+                                    <path class="edge" d="M33.00,241.00 34.09,241.00 34.63,241.94 35.17,241.00 36.26,241.00 36.80,241.94 36.26,242.88 37.35,242.88
+                                    37.89,243.82 38.43,242.88 39.52,242.88 38.98,241.94 39.52,241.00 40.60,241.00 41.15,241.94 41.69,241.00
+                                    42.78,241.00 43.32,241.94 42.78,242.88 43.86,242.88 44.41,243.82 43.86,244.76 42.78,244.76 43.32,245.70
+                                    42.78,246.65 43.86,246.65 44.41,247.59 44.95,246.65 46.04,246.65 46.58,247.59 46.04,248.53 47.12,248.53
+                                    47.67,249.47 48.21,248.53 49.30,248.53 48.75,247.59 49.30,246.65 50.38,246.65 50.93,247.59 51.47,246.65
+                                    52.56,246.65 52.01,245.70 52.56,244.76 51.47,244.76 50.93,243.82 51.47,242.88 52.56,242.88 52.01,241.94
+                                    52.56,241.00 53.64,241.00 54.19,241.94 54.73,241.00 55.81,241.00 56.36,241.94 55.81,242.88 56.90,242.88
+                                    57.44,243.82 57.99,242.88 59.07,242.88 58.53,241.94 59.07,241.00 60.16,241.00 60.70,241.94 61.25,241.00
+                                    62.33,241.00 62.88,241.94 62.33,242.88 63.42,242.88 63.96,243.82 63.42,244.76 62.33,244.76 62.88,245.70
+                                    62.33,246.65 63.42,246.65 63.96,247.59 64.51,246.65 65.59,246.65 66.14,247.59 65.59,248.53 66.68,248.53
+                                    67.22,249.47 66.68,250.41 65.59,250.41 66.14,251.35 65.59,252.29 64.51,252.29 63.96,251.35 63.42,252.29
+                                    62.33,252.29 62.88,253.23 62.33,254.17 63.42,254.17 63.96,255.11 63.42,256.05 62.33,256.05 62.88,256.99
+                                    62.33,257.94 63.42,257.94 63.96,258.88 64.51,257.94 65.59,257.94 66.14,258.88 65.59,259.82 66.68,259.82
+                                    67.22,260.76 67.77,259.82 68.85,259.82 68.31,258.88 68.85,257.94 69.94,257.94 70.48,258.88 71.02,257.94
+                                    72.11,257.94 72.65,258.88 72.11,259.82 73.20,259.82 73.74,260.76 73.20,261.70 72.11,261.70 72.65,262.64
+                                    72.11,263.58 73.20,263.58 73.74,264.52 74.28,263.58 75.37,263.58 75.91,264.52 75.37,265.46 76.46,265.46
+                                    77.00,266.40 77.54,265.46 78.63,265.46 78.09,264.52 78.63,263.58 79.72,263.58 80.26,264.52 80.80,263.58
+                                    81.89,263.58 81.35,262.64 81.89,261.70 80.80,261.70 80.26,260.76 80.80,259.82 81.89,259.82 81.35,258.88
+                                    81.89,257.94 82.98,257.94 83.52,258.88 84.06,257.94 85.15,257.94 85.69,258.88 85.15,259.82 86.23,259.82
+                                    86.78,260.76 87.32,259.82 88.41,259.82 87.86,258.88 88.41,257.94 89.49,257.94 90.04,258.88 90.58,257.94
+                                    91.67,257.94 91.12,256.99 91.67,256.05 90.58,256.05 90.04,255.11 90.58,254.17 91.67,254.17 91.12,253.23
+                                    91.67,252.29 90.58,252.29 90.04,251.35 89.49,252.29 88.41,252.29 87.86,251.35 88.41,250.41 87.32,250.41
+                                    86.78,249.47 87.32,248.53 88.41,248.53 87.86,247.59 88.41,246.65 89.49,246.65 90.04,247.59 90.58,246.65
+                                    91.67,246.65 91.12,245.70 91.67,244.76 90.58,244.76 90.04,243.82 90.58,242.88 91.67,242.88 91.12,241.94
+                                    91.67,241.00 92.75,241.00 93.30,241.94 93.84,241.00 94.93,241.00 95.47,241.94 94.93,242.88 96.01,242.88
+                                    96.56,243.82 97.10,242.88 98.19,242.88 97.64,241.94 98.19,241.00 99.27,241.00 99.81,241.94 100.36,241.00
+                                    101.44,241.00 101.99,241.94 101.44,242.88 102.53,242.88 103.07,243.82 102.53,244.76 101.44,244.76 101.99,245.70
+                                    101.44,246.65 102.53,246.65 103.07,247.59 103.62,246.65 104.70,246.65 105.25,247.59 104.70,248.53 105.79,248.53
+                                    106.33,249.47 106.88,248.53 107.96,248.53 107.42,247.59 107.96,246.65 109.05,246.65 109.59,247.59 110.14,246.65
+                                    111.22,246.65 110.68,245.70 111.22,244.76 110.14,244.76 109.59,243.82 110.14,242.88 111.22,242.88 110.68,241.94
+                                    111.22,241.00 112.31,241.00 112.85,241.94 113.40,241.00 114.48,241.00 115.02,241.94 114.48,242.88 115.57,242.88
+                                    116.11,243.82 116.65,242.88 117.74,242.88 117.20,241.94 117.74,241.00 118.83,241.00 119.37,241.94 119.91,241.00
+                                    121.00,241.00 121.54,241.94 121.00,242.88 122.09,242.88 122.63,243.82 122.09,244.76 121.00,244.76 121.54,245.70
+                                    121.00,246.65 122.09,246.65 122.63,247.59 123.17,246.65 124.26,246.65 124.80,247.59 124.26,248.53 125.35,248.53
+                                    125.89,249.47 125.35,250.41 124.26,250.41 124.80,251.35 124.26,252.29 123.17,252.29 122.63,251.35 122.09,252.29
+                                    121.00,252.29 121.54,253.23 121.00,254.17 122.09,254.17 122.63,255.11 122.09,256.05 121.00,256.05 121.54,256.99
+                                    121.00,257.94 122.09,257.94 122.63,258.88 123.17,257.94 124.26,257.94 124.80,258.88 124.26,259.82 125.35,259.82
+                                    125.89,260.76 126.43,259.82 127.52,259.82 126.98,258.88 127.52,257.94 128.60,257.94 129.15,258.88 129.69,257.94
+                                    130.78,257.94 131.32,258.88 130.78,259.82 131.86,259.82 132.41,260.76 131.86,261.70 130.78,261.70 131.32,262.64
+                                    130.78,263.58 131.86,263.58 132.41,264.52 132.95,263.58 134.04,263.58 134.58,264.52 134.04,265.46 135.12,265.46
+                                    135.67,266.40 135.12,267.34 134.04,267.34 134.58,268.29 134.04,269.23 132.95,269.23 132.41,268.29 131.86,269.23
+                                    130.78,269.23 131.32,270.17 130.78,271.11 131.86,271.11 132.41,272.05 131.86,272.99 130.78,272.99 131.32,273.93
+                                    130.78,274.87 129.69,274.87 129.15,273.93 128.60,274.87 127.52,274.87 126.98,273.93 127.52,272.99 126.43,272.99
+                                    125.89,272.05 125.35,272.99 124.26,272.99 124.80,273.93 124.26,274.87 123.17,274.87 122.63,273.93 122.09,274.87
+                                    121.00,274.87 121.54,275.81 121.00,276.75 122.09,276.75 122.63,277.69 122.09,278.63 121.00,278.63 121.54,279.58
+                                    121.00,280.52 122.09,280.52 122.63,281.46 123.17,280.52 124.26,280.52 124.80,281.46 124.26,282.40 125.35,282.40
+                                    125.89,283.34 125.35,284.28 124.26,284.28 124.80,285.22 124.26,286.16 123.17,286.16 122.63,285.22 122.09,286.16
+                                    121.00,286.16 121.54,287.10 121.00,288.04 122.09,288.04 122.63,288.98 122.09,289.93 121.00,289.93 121.54,290.87
+                                    121.00,291.81 122.09,291.81 122.63,292.75 123.17,291.81 124.26,291.81 124.80,292.75 124.26,293.69 125.35,293.69
+                                    125.89,294.63 126.43,293.69 127.52,293.69 126.98,292.75 127.52,291.81 128.60,291.81 129.15,292.75 129.69,291.81
+                                    130.78,291.81 131.32,292.75 130.78,293.69 131.86,293.69 132.41,294.63 131.86,295.57 130.78,295.57 131.32,296.51
+                                    130.78,297.45 131.86,297.45 132.41,298.39 132.95,297.45 134.04,297.45 134.58,298.39 134.04,299.33 135.12,299.33
+                                    135.67,300.27 136.21,299.33 137.30,299.33 136.75,298.39 137.30,297.45 138.38,297.45 138.93,298.39 139.47,297.45
+                                    140.56,297.45 140.01,296.51 140.56,295.57 139.47,295.57 138.93,294.63 139.47,293.69 140.56,293.69 140.01,292.75
+                                    140.56,291.81 141.64,291.81 142.19,292.75 142.73,291.81 143.81,291.81 144.36,292.75 143.81,293.69 144.90,293.69
+                                    145.44,294.63 145.99,293.69 147.07,293.69 146.53,292.75 147.07,291.81 148.16,291.81 148.70,292.75 149.25,291.81
+                                    150.33,291.81 150.88,292.75 150.33,293.69 151.42,293.69 151.96,294.63 151.42,295.57 150.33,295.57 150.88,296.51
+                                    150.33,297.45 151.42,297.45 151.96,298.39 152.51,297.45 153.59,297.45 154.14,298.39 153.59,299.33 154.68,299.33
+                                    155.22,300.27 154.68,301.22 153.59,301.22 154.14,302.16 153.59,303.10 152.51,303.10 151.96,302.16 151.42,303.10
+                                    150.33,303.10 150.88,304.04 150.33,304.98 151.42,304.98 151.96,305.92 151.42,306.86 150.33,306.86 150.88,307.80
+                                    150.33,308.74 151.42,308.74 151.96,309.68 152.51,308.74 153.59,308.74 154.14,309.68 153.59,310.62 154.68,310.62
+                                    155.22,311.57 155.77,310.62 156.85,310.62 156.31,309.68 156.85,308.74 157.94,308.74 158.48,309.68 159.02,308.74
+                                    160.11,308.74 160.65,309.68 160.11,310.62 161.20,310.62 161.74,311.57 161.20,312.51 160.11,312.51 160.65,313.45
+                                    160.11,314.39 161.20,314.39 161.74,315.33 162.28,314.39 163.37,314.39 163.91,315.33 163.37,316.27 164.46,316.27
+                                    165.00,317.21 165.54,316.27 166.63,316.27 166.09,315.33 166.63,314.39 167.72,314.39 168.26,315.33 168.80,314.39
+                                    169.89,314.39 169.35,313.45 169.89,312.51 168.80,312.51 168.26,311.57 168.80,310.62 169.89,310.62 169.35,309.68
+                                    169.89,308.74 170.98,308.74 171.52,309.68 172.06,308.74 173.15,308.74 173.69,309.68 173.15,310.62 174.23,310.62
+                                    174.78,311.57 175.32,310.62 176.41,310.62 175.86,309.68 176.41,308.74 177.49,308.74 178.04,309.68 178.58,308.74
+                                    179.67,308.74 179.12,307.80 179.67,306.86 178.58,306.86 178.04,305.92 178.58,304.98 179.67,304.98 179.12,304.04
+                                    179.67,303.10 178.58,303.10 178.04,302.16 177.49,303.10 176.41,303.10 175.86,302.16 176.41,301.22 175.32,301.22
+                                    174.78,300.27 175.32,299.33 176.41,299.33 175.86,298.39 176.41,297.45 177.49,297.45 178.04,298.39 178.58,297.45
+                                    179.67,297.45 179.12,296.51 179.67,295.57 178.58,295.57 178.04,294.63 178.58,293.69 179.67,293.69 179.12,292.75
+                                    179.67,291.81 180.75,291.81 181.30,292.75 181.84,291.81 182.93,291.81 183.47,292.75 182.93,293.69 184.01,293.69
+                                    184.56,294.63 185.10,293.69 186.19,293.69 185.64,292.75 186.19,291.81 187.27,291.81 187.81,292.75 188.36,291.81
+                                    189.44,291.81 189.99,292.75 189.44,293.69 190.53,293.69 191.07,294.63 190.53,295.57 189.44,295.57 189.99,296.51
+                                    189.44,297.45 190.53,297.45 191.07,298.39 191.62,297.45 192.70,297.45 193.25,298.39 192.70,299.33 193.79,299.33
+                                    194.33,300.27 194.88,299.33 195.96,299.33 195.42,298.39 195.96,297.45 197.05,297.45 197.59,298.39 198.14,297.45
+                                    199.22,297.45 198.68,296.51 199.22,295.57 198.14,295.57 197.59,294.63 198.14,293.69 199.22,293.69 198.68,292.75
+                                    199.22,291.81 200.31,291.81 200.85,292.75 201.40,291.81 202.48,291.81 203.02,292.75 202.48,293.69 203.57,293.69
+                                    204.11,294.63 204.65,293.69 205.74,293.69 205.20,292.75 205.74,291.81 206.83,291.81 207.37,292.75 207.91,291.81
+                                    209.00,291.81 208.46,290.87 209.00,289.93 207.91,289.93 207.37,288.98 207.91,288.04 209.00,288.04 208.46,287.10
+                                    209.00,286.16 207.91,286.16 207.37,285.22 206.83,286.16 205.74,286.16 205.20,285.22 205.74,284.28 204.65,284.28
+                                    204.11,283.34 204.65,282.40 205.74,282.40 205.20,281.46 205.74,280.52 206.83,280.52 207.37,281.46 207.91,280.52
+                                    209.00,280.52 208.46,279.58 209.00,278.63 207.91,278.63 207.37,277.69 207.91,276.75 209.00,276.75 208.46,275.81
+                                    209.00,274.87 207.91,274.87 207.37,273.93 206.83,274.87 205.74,274.87 205.20,273.93 205.74,272.99 204.65,272.99
+                                    204.11,272.05 203.57,272.99 202.48,272.99 203.02,273.93 202.48,274.87 201.40,274.87 200.85,273.93 200.31,274.87
+                                    199.22,274.87 198.68,273.93 199.22,272.99 198.14,272.99 197.59,272.05 198.14,271.11 199.22,271.11 198.68,270.17
+                                    199.22,269.23 198.14,269.23 197.59,268.29 197.05,269.23 195.96,269.23 195.42,268.29 195.96,267.34 194.88,267.34
+                                    194.33,266.40 194.88,265.46 195.96,265.46 195.42,264.52 195.96,263.58 197.05,263.58 197.59,264.52 198.14,263.58
+                                    199.22,263.58 198.68,262.64 199.22,261.70 198.14,261.70 197.59,260.76 198.14,259.82 199.22,259.82 198.68,258.88
+                                    199.22,257.94 200.31,257.94 200.85,258.88 201.40,257.94 202.48,257.94 203.02,258.88 202.48,259.82 203.57,259.82
+                                    204.11,260.76 204.65,259.82 205.74,259.82 205.20,258.88 205.74,257.94 206.83,257.94 207.37,258.88 207.91,257.94
+                                    209.00,257.94 208.46,256.99 209.00,256.05 207.91,256.05 207.37,255.11 207.91,254.17 209.00,254.17 208.46,253.23
+                                    209.00,252.29 207.91,252.29 207.37,251.35 206.83,252.29 205.74,252.29 205.20,251.35 205.74,250.41 204.65,250.41
+                                    204.11,249.47 204.65,248.53 205.74,248.53 205.20,247.59 205.74,246.65 206.83,246.65 207.37,247.59 207.91,246.65
+                                    209.00,246.65 208.46,245.70 209.00,244.76 207.91,244.76 207.37,243.82 207.91,242.88 209.00,242.88 208.46,241.94
+                                    209.00,241.00 210.09,241.00 210.63,241.94 211.17,241.00 212.26,241.00 212.80,241.94 212.26,242.88 213.35,242.88
+                                    213.89,243.82 214.43,242.88 215.52,242.88 214.98,241.94 215.52,241.00 216.60,241.00 217.15,241.94 217.69,241.00
+                                    218.78,241.00 219.32,241.94 218.78,242.88 219.86,242.88 220.41,243.82 219.86,244.76 218.78,244.76 219.32,245.70
+                                    218.78,246.65 219.86,246.65 220.41,247.59 220.95,246.65 222.04,246.65 222.58,247.59 222.04,248.53 223.12,248.53
+                                    223.67,249.47 224.21,248.53 225.30,248.53 224.75,247.59 225.30,246.65 226.38,246.65 226.93,247.59 227.47,246.65
+                                    228.56,246.65 228.01,245.70 228.56,244.76 227.47,244.76 226.93,243.82 227.47,242.88 228.56,242.88 228.01,241.94
+                                    228.56,241.00 229.64,241.00 230.19,241.94 230.73,241.00 231.81,241.00 232.36,241.94 231.81,242.88 232.90,242.88
+                                    233.44,243.82 233.99,242.88 235.07,242.88 234.53,241.94 235.07,241.00 236.16,241.00 236.70,241.94 237.25,241.00
+                                    238.33,241.00 238.88,241.94 238.33,242.88 239.42,242.88 239.96,243.82 239.42,244.76 238.33,244.76 238.88,245.70
+                                    238.33,246.65 239.42,246.65 239.96,247.59 240.51,246.65 241.59,246.65 242.14,247.59 241.59,248.53 242.68,248.53
+                                    243.22,249.47 242.68,250.41 241.59,250.41 242.14,251.35 241.59,252.29 240.51,252.29 239.96,251.35 239.42,252.29
+                                    238.33,252.29 238.88,253.23 238.33,254.17 239.42,254.17 239.96,255.11 239.42,256.05 238.33,256.05 238.88,256.99
+                                    238.33,257.94 239.42,257.94 239.96,258.88 240.51,257.94 241.59,257.94 242.14,258.88 241.59,259.82 242.68,259.82
+                                    243.22,260.76 243.77,259.82 244.85,259.82 244.31,258.88 244.85,257.94 245.94,257.94 246.48,258.88 247.02,257.94
+                                    248.11,257.94 248.65,258.88 248.11,259.82 249.20,259.82 249.74,260.76 249.20,261.70 248.11,261.70 248.65,262.64
+                                    248.11,263.58 249.20,263.58 249.74,264.52 250.28,263.58 251.37,263.58 251.91,264.52 251.37,265.46 252.46,265.46
+                                    253.00,266.40 253.54,265.46 254.63,265.46 254.09,264.52 254.63,263.58 255.72,263.58 256.26,264.52 256.80,263.58
+                                    257.89,263.58 257.35,262.64 257.89,261.70 256.80,261.70 256.26,260.76 256.80,259.82 257.89,259.82 257.35,258.88
+                                    257.89,257.94 258.98,257.94 259.52,258.88 260.06,257.94 261.15,257.94 261.69,258.88 261.15,259.82 262.23,259.82
+                                    262.78,260.76 263.32,259.82 264.41,259.82 263.86,258.88 264.41,257.94 265.49,257.94 266.04,258.88 266.58,257.94
+                                    267.67,257.94 267.12,256.99 267.67,256.05 266.58,256.05 266.04,255.11 266.58,254.17 267.67,254.17 267.12,253.23
+                                    267.67,252.29 266.58,252.29 266.04,251.35 265.49,252.29 264.41,252.29 263.86,251.35 264.41,250.41 263.32,250.41
+                                    262.78,249.47 263.32,248.53 264.41,248.53 263.86,247.59 264.41,246.65 265.49,246.65 266.04,247.59 266.58,246.65
+                                    267.67,246.65 267.12,245.70 267.67,244.76 266.58,244.76 266.04,243.82 266.58,242.88 267.67,242.88 267.12,241.94
+                                    267.67,241.00 268.75,241.00 269.30,241.94 269.84,241.00 270.93,241.00 271.47,241.94 270.93,242.88 272.01,242.88
+                                    272.56,243.82 273.10,242.88 274.19,242.88 273.64,241.94 274.19,241.00 275.27,241.00 275.81,241.94 276.36,241.00
+                                    277.44,241.00 277.99,241.94 277.44,242.88 278.53,242.88 279.07,243.82 278.53,244.76 277.44,244.76 277.99,245.70
+                                    277.44,246.65 278.53,246.65 279.07,247.59 279.62,246.65 280.70,246.65 281.25,247.59 280.70,248.53 281.79,248.53
+                                    282.33,249.47 282.88,248.53 283.96,248.53 283.42,247.59 283.96,246.65 285.05,246.65 285.59,247.59 286.14,246.65
+                                    287.22,246.65 286.68,245.70 287.22,244.76 286.14,244.76 285.59,243.82 286.14,242.88 287.22,242.88 286.68,241.94
+                                    287.22,241.00 288.31,241.00 288.85,241.94 289.40,241.00 290.48,241.00 291.02,241.94 290.48,242.88 291.57,242.88
+                                    292.11,243.82 292.65,242.88 293.74,242.88 293.20,241.94 293.74,241.00 294.83,241.00 295.37,241.94 295.91,241.00
+                                    297.00,241.00"/>
+                                </g>
+                            </svg>
+                            <strong>All three sides</strong>3,072 segments
+                        </div>
+                    </div>
+                    <p class="note">Select 1, then 2, and follow the highlighted bottom edge. Each stage uses four times as many digits and shortens every step to a third of its previous length. Two rotated copies complete the snowflake.</p>
+                </fieldset>
+                <details>
+                    <summary>Why does the same point keep appearing?</summary>
+                    <p>Look at the first 16 digits in groups of four. They are <code>0110 1001 1001 0110</code>. Each 0 in the first four digits has become <code>0110</code>, and each 1 has become <code>1001</code>.</p>
+                    <p>You’ve seen how <code>0110</code> draws a point. The opposite digits, <code>1001</code>, reverse all four arrows, so the whole point turns around. And because there are four steps but only three arrows, each new group begins one arrow further along the cycle.</p>
+                    <p>Try the second group. Start on the up-left arrow and read <code>1001</code>. You get down-right, down-left, right, down-right. That’s the same point, tilted to follow the second line of the original drawing. The same rule works on every line, however small.</p>
+
+                </details>
+
+                <h2>Can the sequence repeat?</h2>
+                <p>Short stretches repeat all the time. There are even two copies of <code>1001</code> side by side in the first 16 digits. But you’ll never find <em>three</em> consecutive copies of any block, however long you look. That also rules out settling into a repeating cycle, since any cycle would eventually repeat three times.</p>
+                <p>Axel Thue studied how to avoid repetitions like these. Marston Morse later encountered the same sequence while studying motion on curved surfaces. A chess player found a use for it too.</p>
+
+                <h2>Max Euwe’s infinite chess game</h2>
+                <p>In 1929, future world chess champion Max Euwe considered a proposed draw rule. Would a game necessarily end if a draw were declared whenever the same sequence of moves occurred three times in succession?</p>
+                <p>His answer was no. In ordinary alternating chess, let each digit choose which pair of knights makes a round trip from the starting position.</p>
+                <div class="math">
+                    <b>0</b> &nbsp; <code>1. Nf3 Nf6 2. Ng1 Ng8</code><br>
+                    <b>1</b> &nbsp; <code>1. Nc3 Nc6 2. Nb1 Nb8</code>
+                </div>
+                <p>The board returns to its starting position after every trip. Yet by choosing the trips in Thue–Morse order, the players can avoid repeating any move sequence three times consecutively. A rule based on repeated <em>positions</em> catches what this rule misses.</p>
+                <p>On this site, the sequence chooses who moves. You choose the pieces. The <a href="/rules">rules</a> still allow a draw by threefold repetition.</p>
+
+                <h2>Further reading</h2>
+                <p>The opening puzzle takes its cue from <a href="https://ballingt.com/thue-morse/">a blog post about balancing left and right</a>.</p>
+                <p>Jean-Paul Allouche and Jeffrey Shallit, <a href="https://cs.uwaterloo.ca/~shallit/Papers/ubiq15.pdf">The ubiquitous Prouhet–Thue–Morse sequence</a>, especially section 3.2 on Euwe’s argument.</p>
+                <p>For another way to draw the curve, see Jun Ma and Judy Holdener, <a href="https://doi.org/10.1142/S0218348X05002908">When Thue–Morse meets Koch</a>, <em>Fractals</em> 13 (2005).</p>
+            </article>
+
+            <footer>
+                <a href="/">Play Thue–Morse chess</a>
+            </footer>
+        </main>
+    </body>
+</html>

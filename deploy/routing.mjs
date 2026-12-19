@@ -1,4 +1,4 @@
-const publicPaths = new Set(['/', '/index.html','/rules','/strategy','/engine','/notation','/sitemap.xml']);
+const publicPaths = new Set(['/', '/index.html','/rules','/strategy','/engine','/notation','/sequence','/sitemap.xml']);
 
 export function originOf(value) {
   const url = new URL(value);

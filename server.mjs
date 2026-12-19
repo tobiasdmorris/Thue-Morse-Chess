@@ -49,6 +49,7 @@ const publicFiles = new Map([
   ['/strategy',['pages/strategy.html','text/html; charset=utf-8']],
   ['/engine',['pages/engine.html','text/html; charset=utf-8']],
   ['/notation',['pages/notation.html','text/html; charset=utf-8']],
+  ['/sequence',['pages/sequence.html','text/html; charset=utf-8']],
   ['/sitemap.xml',['sitemap.xml','application/xml; charset=utf-8']],
   ['/robots.txt',['robots.txt','text/plain; charset=utf-8']]
 ]);
@@ -60,7 +61,7 @@ export function createApp({frontend='', redirect=false}={}) {
       const path = new URL(req.url,'http://localhost').pathname;
       if(route(req,res,path,frontend,redirect)) return;
       if (req.method==='GET' || req.method==='HEAD') {
-        const canonicalPath = ({'/index.html':'/', '/rules/':'/rules', '/strategy/':'/strategy', '/engine/':'/engine', '/notation/':'/notation'})[path];
+        const canonicalPath = ({'/index.html':'/', '/rules/':'/rules', '/strategy/':'/strategy', '/engine/':'/engine', '/notation/':'/notation', '/sequence/':'/sequence'})[path];
         if (typeof canonicalPath==='string') {
           const query = new URL(req.url,'http://localhost').search;
           res.writeHead(308,{'Location':canonicalPath+query});res.end();return;

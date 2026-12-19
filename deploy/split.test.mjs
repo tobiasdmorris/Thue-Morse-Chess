@@ -38,7 +38,7 @@ test('Multiplayer accepts the configured site, retains authentication and redire
   const move={ply:0,move:[100,68,'','']};
   await post(path+'/move',token(),move,403);
   assert.equal((await post(path+'/move',white,move,200)).moves.length,1);
-  for(const path of ['/','/rules','/strategy','/engine','/notation','/sitemap.xml']){
+  for(const path of ['/','/rules','/strategy','/engine','/notation','/sequence','/sitemap.xml']){
     const r=await fetch(base+path+'?x=1',{redirect:'manual'});
     assert.equal(r.status,301);
     assert.equal(r.headers.get('location'),frontend+path+(['/','/sitemap.xml'].includes(path)?'':'/')+'?x=1');
@@ -62,7 +62,7 @@ test('Static build keeps levels, diagrams, verification and browser engine on th
   assert.deepEqual(JSON.parse(read('engine/levels.json')).profiles,JSON.parse(JSON.stringify(profiles)));
   assert.equal(read('google123.html'),'fixture');
   assert.ok(read('robots.txt').includes(frontend+'/sitemap.xml'));
-  for(const page of ['','rules/','strategy/','notation/','engine/']){
+  for(const page of ['','rules/','strategy/','notation/','engine/','sequence/']){
     assert.ok(read(page+'index.html').includes('rel="canonical" href="'+frontend+'/'+page+'"'));
     assert.ok(read('sitemap.xml').includes('<loc>'+frontend+'/'+page+'</loc>'));
   }

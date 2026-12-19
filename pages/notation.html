@@ -1,11 +1,148 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thue-Morse Chess Notation (TPGN)</title>
-<meta name="description" content="Learn Thue-Morse Portable Game Notation, .tpgn files, grouped double moves and importing or exporting games."><meta name="robots" content="index, follow">
-<link rel="canonical" href="https://thue-morse-chess.onrender.com/notation"><meta property="og:url" content="https://thue-morse-chess.onrender.com/notation"><meta property="og:type" content="website"><meta property="og:site_name" content="Thue-Morse Chess"><meta property="og:title" content="Thue-Morse Chess Notation (TPGN)"><meta property="og:description" content="Learn Thue-Morse Portable Game Notation, .tpgn files, grouped double moves and importing or exporting games."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Thue-Morse Chess Notation (TPGN)"><meta name="twitter:description" content="Learn Thue-Morse Portable Game Notation, .tpgn files, grouped double moves and importing or exporting games.">
-<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E">
-<style> :root{color-scheme:light dark;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:Canvas;color:CanvasText}main{max-width:850px;margin:auto;padding:24px}header a{display:inline-flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:700;color:inherit;text-decoration:none}.site-icon{width:36px;height:36px}h1{font-size:1.9rem;line-height:1.25;margin:24px 0 12px}h2{font-size:1.2rem;margin:26px 0 8px}p{line-height:1.65;margin:8px 0 14px}a{color:LinkText}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,CanvasText 6%,Canvas);padding:14px;border:1px solid #8885;border-radius:6px;line-height:1.5}code{font-size:.92em}table{border-collapse:collapse;width:100%;max-width:500px}th,td{padding:8px 12px;border-bottom:1px solid #8885;text-align:left}footer{border-top:1px solid #8885;margin-top:28px;padding-top:16px}@media(max-width:600px){main{padding:16px}h1{font-size:1.55rem}} .site-navigation{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0;font-size:.95rem}.site-navigation a{color:inherit;text-underline-offset:3px}.site-navigation a[aria-current="page"]{font-weight:650;text-decoration:none}.site-navigation a:focus-visible{outline:2px solid Highlight;outline-offset:3px}</style></head><body><main><header><a href="/"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36">Thue–Morse Chess</a></header>
-<nav class="site-navigation" aria-label="Website navigation"><a href="/">Play</a><a href="/rules">Rules</a><a href="/strategy">Strategy</a><a href="/engine">Engine</a><a href="/notation" aria-current="page">Notation</a></nav><article><h1>Thue-Morse Chess Notation (TPGN)</h1><p>Thue–Morse Portable Game Notation (TPGN) is this website's PGN-inspired text format for recording games. Files use the <code>.tpgn</code> extension. Unlike ordinary PGN, it records one or two plies per player turn.</p><h2>Move numbering</h2><p>Each numbered move contains a White turn followed by a Black turn. A comma separates two consecutive plies by one player. A semicolon separates White's turn from Black's turn. Algebraic piece notation is otherwise familiar: <code>Nf3</code>, <code>exd5</code>, <code>O-O</code>, <code>e8=Q</code>, <code>+</code> and <code>#</code>. The check symbol refers to check when control passes to the opponent; a winning move may be marked with # for checkmate or king capture.</p><h2>Example TPGN record</h2><pre><code>[Event "Thue-Morse chess"]
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Thue-Morse Chess Notation (TPGN)</title>
+        <meta name="description" content="Learn Thue-Morse Portable Game Notation, .tpgn files, grouped double moves and importing or exporting games.">
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="https://thue-morse-chess.onrender.com/notation">
+        <meta property="og:url" content="https://thue-morse-chess.onrender.com/notation">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Thue-Morse Chess">
+        <meta property="og:title" content="Thue-Morse Chess Notation (TPGN)">
+        <meta property="og:description" content="Learn Thue-Morse Portable Game Notation, .tpgn files, grouped double moves and importing or exporting games.">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="Thue-Morse Chess Notation (TPGN)">
+        <meta name="twitter:description" content="Learn Thue-Morse Portable Game Notation, .tpgn files, grouped double moves and importing or exporting games.">
+        <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E">
+        <style>
+            :root {
+                color-scheme:light dark;
+                font:16px system-ui,sans-serif
+            }
+            * {
+                box-sizing:border-box
+            }
+            body {
+                margin:0;
+                background:Canvas;
+                color:CanvasText
+            }
+            main {
+                max-width:850px;
+                margin:auto;
+                padding:24px
+            }
+            header a {
+                display:inline-flex;
+                align-items:center;
+                gap:10px;
+                font-size:1.35rem;
+                font-weight:700;
+                color:inherit;
+                text-decoration:none
+            }
+            .site-icon {
+                width:36px;
+                height:36px
+            }
+            h1 {
+                font-size:1.9rem;
+                line-height:1.25;
+                margin:24px 0 12px
+            }
+            h2 {
+                font-size:1.2rem;
+                margin:26px 0 8px
+            }
+            p {
+                line-height:1.65;
+                margin:8px 0 14px
+            }
+            a {
+                color:LinkText
+            }
+            pre {
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+                background:color-mix(in srgb,CanvasText 6%,Canvas);
+                padding:14px;
+                border:1px solid #8885;
+                border-radius:6px;
+                line-height:1.5
+            }
+            code {
+                font-size:.92em
+            }
+            table {
+                border-collapse:collapse;
+                width:100%;
+                max-width:500px
+            }
+            th,td {
+                padding:8px 12px;
+                border-bottom:1px solid #8885;
+                text-align:left
+            }
+            footer {
+                border-top:1px solid #8885;
+                margin-top:28px;
+                padding-top:16px
+            }
+            @media(max-width:600px) {
+                main {
+                    padding:16px
+                }
+                h1 {
+                    font-size:1.55rem
+                }
+            }
+            .site-navigation {
+                display:flex;
+                flex-wrap:wrap;
+                gap:8px 20px;
+                margin:14px 0;
+                font-size:.95rem
+            }
+            .site-navigation a {
+                color:inherit;
+                text-underline-offset:3px
+            }
+            .site-navigation a[aria-current="page"] {
+                font-weight:650;
+                text-decoration:none
+            }
+            .site-navigation a:focus-visible {
+                outline:2px solid Highlight;
+                outline-offset:3px
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <a href="/"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36">Thue–Morse Chess</a>
+            </header>
+
+            <nav class="site-navigation" aria-label="Website navigation">
+                <a href="/">Play</a>
+                <a href="/rules">Rules</a>
+                <a href="/strategy">Strategy</a>
+                <a href="/engine">Engine</a>
+                <a href="/notation" aria-current="page">Notation</a>
+                <a href="/sequence">Sequence</a>
+            </nav>
+
+            <article>
+                <h1>Thue-Morse Chess Notation (TPGN)</h1>
+                <p>Thue–Morse Portable Game Notation (TPGN) is this website's PGN-inspired text format for recording games. Files use the <code>.tpgn</code> extension. Unlike ordinary PGN, it records one or two plies per player turn.</p>
+
+                <h2>Move numbering</h2>
+                <p>Each numbered move contains a White turn followed by a Black turn. A comma separates two consecutive plies by one player. A semicolon separates White's turn from Black's turn. Algebraic piece notation is otherwise familiar: <code>Nf3</code>, <code>exd5</code>, <code>O-O</code>, <code>e8=Q</code>, <code>+</code> and <code>#</code>. The check symbol refers to check when control passes to the opponent; a winning move may be marked with # for checkmate or king capture.</p>
+
+                <h2>Example TPGN record</h2>
+                <pre><code>[Event "Thue-Morse chess"]
 [Site "?"]
 [Date "????.??.??"]
 [Round "?"]
@@ -14,4 +151,19 @@
 [Result "*"]
 [Variant "Thue-Morse"]
 
-1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6 *</code></pre><p>The first White turn contains e4; Black then plays e5 and d5. The third White turn contains Nc3 and Bb5. The asterisk means the game is unfinished. Other results are <code>1-0</code>, <code>0-1</code> and <code>1/2-1/2</code>. The Result header and final result must agree.</p><h2>Import and export</h2><p>Open the Analysis board tab on the <a href="/">home page</a> to load a .tpgn file or paste TPGN text. Use the analysis export controls or the game-over dialog to save a game. Imported moves are validated against the variant rules.</p><h2>Current format limitations</h2><p>One game per file, starting from the standard initial position. Braced comments and numeric annotation glyphs are accepted but not retained. Nested variations and custom starting positions are not supported. A semicolon is a turn separator, not the ordinary PGN end-of-line comment marker.</p></article><footer><a href="/">Play Thue–Morse chess</a></footer></main></body></html>
+1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6 *</code></pre>
+                <p>The first White turn contains e4; Black then plays e5 and d5. The third White turn contains Nc3 and Bb5. The asterisk means the game is unfinished. Other results are <code>1-0</code>, <code>0-1</code> and <code>1/2-1/2</code>. The Result header and final result must agree.</p>
+
+                <h2>Import and export</h2>
+                <p>Open the Analysis board tab on the <a href="/">home page</a> to load a .tpgn file or paste TPGN text. Use the analysis export controls or the game-over dialog to save a game. Imported moves are validated against the variant rules.</p>
+
+                <h2>Current format limitations</h2>
+                <p>One game per file, starting from the standard initial position. Braced comments and numeric annotation glyphs are accepted but not retained. Nested variations and custom starting positions are not supported. A semicolon is a turn separator, not the ordinary PGN end-of-line comment marker.</p>
+            </article>
+
+            <footer>
+                <a href="/">Play Thue–Morse chess</a>
+            </footer>
+        </main>
+    </body>
+</html>
