@@ -17,12 +17,105 @@ export function parsePlan(output,state){
   if(!plan||plan[0]!==first)throw Error('Engine did not return a complete turn: '+output.slice(-2000).trim());
   validatePlan(state,plan);return plan;
 }
-export function chooseTurn(engine,moves,profile,seed){
-  const {state,tokens}=replay(moves);
-  if(status(state).done)throw Error('Game finished');
-  const rng=seeded(seed);
-  if(profile.blunder&&rng()<profile.blunder){let s=state;const plan=[];while(s.t===state.t&&!status(s).done){const options=legal(s),m=options[Math.floor(rng()*options.length)];plan.push(uci(m));s=apply(s,m,false);}validatePlan(state,plan);return plan;}
-  return parsePlan(engine.runSearch('',tokens.join(' '),profile.nodes,profile.depth,profile.skill,false),state);
+function turnKey(s, end) {
+  return JSON.stringify([s.b.join(''), s.n, s.t, s.c, [...s.ep].sort((a,b)=>a-b),
+    s.half, s.turnReset, [...s.repetitions].sort(), end.done ? end.text : null]);
+}
+
+function randomTurn(state, rng) {
+  const seen = new Set();
+  let selected;
+  function visit(s, prefix) {
+    for (const move of legal(s)) {
+      const next = apply(s, move, false);
+      const plan = [...prefix, uci(move)];
+      if (next.t === state.t && !status(next).done) {
+        visit(next, plan);
+        continue;
+      }
+      const key = turnKey(next, status(next));
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (rng() < 1 / seen.size) selected = plan;
+    }
+  }
+  visit(state, []);
+  validatePlan(state, selected);
+  return selected;
+}
+
+// Sample distinct complete turns. Weak beginners sometimes pass up a capture.
+// If every sampled turn captures, keep the last legal plan.
+function beginnerTurn(state, rng, reluctance) {
+  const firstMoves = legal(state);
+  const seen = new Set();
+  let selected;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const first = firstMoves[Math.floor(rng() * firstMoves.length)];
+    let next = apply(state, first, false);
+    const plan = [uci(first)];
+    let capture = state.b[first[1]] !== '.' || first[3] === 'ep';
+    if (next.t === state.t && !status(next).done) {
+      const replies = legal(next);
+      const second = replies[Math.floor(rng() * replies.length)];
+      capture ||= next.b[second[1]] !== '.' || second[3] === 'ep';
+      plan.push(uci(second));
+      next = apply(next, second, false);
+    }
+    const key = turnKey(next, status(next));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    selected = plan;
+    if (!capture || rng() >= reluctance) break;
+  }
+  validatePlan(state, selected);
+  return selected;
+}
+
+export function sampleLine(lines, side, temperature, rng) {
+  const values = lines.map(({score}) => {
+    const v = score.value * side;
+    if (score.type === 'mate') return Math.sign(v) * (4000 - Math.min(999, Math.abs(v)));
+    return Math.max(-3000, Math.min(3000, v));
+  });
+  const max = Math.max(...values);
+  if (!temperature) return lines[values.indexOf(max)];
+  const weights = values.map(v => Math.exp((v - max) / temperature));
+  let draw = rng() * weights.reduce((sum,w) => sum+w, 0);
+  return lines.find((_,i) => (draw -= weights[i]) < 0) ?? lines.at(-1);
+}
+
+// Both the synchronous WASM worker and the native tournament use this decision.
+export function prepareTurn(state, profile, seed) {
+  if (status(state).done) throw Error('Game finished');
+  const rng = seeded(seed);
+  if (rng() < profile.blunder) {
+    return {moves:profile.reluctance ? beginnerTurn(state, rng, profile.reluctance) : randomTurn(state, rng)};
+  }
+  if (!profile.temperature || rng() < profile.guard) {
+    return {width:1, finish:output => parsePlan(output, state)};
+  }
+  const width = Math.min(10, legal(state).length);
+  return {width, finish(output) {
+    const {moves, lines} = parseAnalysis(output, state, width);
+    if (!lines.length || analysisTurnKey(state, lines[0].pv) === null) return moves;
+    const {pv} = sampleLine(lines, state.t, profile.temperature, rng);
+    const first = legal(state).find(m => uci(m) === pv[0]);
+    const next = apply(state, first, false);
+    const plan = pv.slice(0, next.t === state.t && !status(next).done ? 2 : 1);
+    validatePlan(state, plan);
+    return plan;
+  }};
+}
+
+export function chooseTurn(engine, moves, profile, seed) {
+  const {state, tokens} = replay(moves);
+  const decision = prepareTurn(state, profile, seed);
+  if (decision.moves) return decision.moves;
+  const args = ['', tokens.join(' '), profile.nodes, profile.depth];
+  return decision.finish(decision.width === 1
+    ? engine.runSearch(...args, profile.skill, false)
+    : engine.runAnalysis(...args, decision.width));
 }
 export function fen(s){
   const rows=[];for(let y=0;y<8;y++){let row='',empty=0;for(let x=0;x<8;x++){const p=s.b[y*16+x];if(p==='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;rows.push(row);}
@@ -77,8 +170,7 @@ export function analysisTurnKey(state,pv){
     const end=status(probe);
     if(end.done||probe.t!==state.t){
       // Compare the completed-turn clock and repetition history as well.
-      return JSON.stringify([probe.b.join(''),probe.n,probe.t,probe.c,
-        [...probe.ep].sort((a,b)=>a-b),probe.half,probe.turnReset,[...probe.repetitions].sort(),end.done?end.text:null]);
+      return turnKey(probe,end);
     }
   }
   return null;

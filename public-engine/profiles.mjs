@@ -1,9 +1,109 @@
-// Native skill settings selected by minimising deviation from a linear Elo grid.
-// Conventional-chess fit, shifted to skill 20 = 2800; not measured variant Elo.
-export const skills = Object.freeze([-20,-11,-6,-4,-3,-2,-1,0,1,3,4,6,7,9,11,12,14,16,18,20]);
-export const estimatedElos = Object.freeze([347,480,622,727,807,917,1053,1196,1339,1544,1634,1804,1884,2039,2187,2259,2399,2536,2669,2800]);
-export const profiles = Object.fromEntries(skills.map((skill, i) => [i + 1, {
-  profile: {nodes: 1048576, depth: 20, skill, blunder: 0},
-  estimatedElo: estimatedElos[i],
-  provisional: true
-}]));
+export const settings = [
+  [
+    128,
+    1,
+    800,
+    1,
+    0,
+    0.995
+  ],
+  [
+    128,
+    1,
+    800,
+    1,
+    0,
+    0.62
+  ],
+  [
+    128,
+    1,
+    800,
+    0.98,
+    0
+  ],
+  [
+    128,
+    1,
+    800,
+    0.9,
+    0
+  ],
+  [
+    128,
+    1,
+    800,
+    0.733333,
+    0
+  ],
+  [
+    161,
+    1,
+    733.333333,
+    0.583333,
+    0
+  ],
+  [
+    323,
+    1,
+    550,
+    0.4,
+    0
+  ],
+  [
+    645,
+    2,
+    416.666667,
+    0.266667,
+    0
+  ],
+  [
+    1625,
+    3,
+    305,
+    0.163333,
+    0
+  ],
+  [
+    6502,
+    5,
+    185,
+    0.07,
+    0
+  ],
+  [
+    49152,
+    9,
+    90,
+    0.021,
+    0.2
+  ],
+  [
+    131072,
+    12,
+    55,
+    0.008,
+    0.45
+  ],
+  [
+    330281,
+    16,
+    28.333333,
+    0.002333,
+    0.716667
+  ],
+  [
+    1048576,
+    20,
+    0,
+    0,
+    1
+  ]
+];
+export function makeProfile([nodes,depth,temperature,blunder,guard,reluctance]){
+  const p = {nodes,depth,temperature,blunder,guard,skill:20};
+  if (reluctance) p.reluctance = reluctance;
+  return p;
+}
+export const profiles = Object.fromEntries(settings.map((row,i) =>
+  [i+1,{profile:makeProfile(row),provisional:true}]));

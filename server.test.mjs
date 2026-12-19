@@ -100,24 +100,25 @@ test('online king capture wins even while the capturing king is attacked',async 
  assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],409);
 });
 
-test('native skill presets and website slider expose exactly Levels 1–20', async () => {
- const {readFileSync}=await import('node:fs');
- const {runInNewContext}=await import('node:vm');
- const {profiles,skills,estimatedElos}=await import('./public-engine/profiles.mjs');
- assert.deepEqual(skills,[-20,-11,-6,-4,-3,-2,-1,0,1,3,4,6,7,9,11,12,14,16,18,20]);
- assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
- const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- const source=html.split('// Native Fairy-Stockfish skill presets')[1].split('// Server-authoritative online play.')[0];
- const elements=Object.fromEntries(['strength','strengthValue','strengthMin','strengthMax'].map(id=>[id,{value:0,setAttribute(){}}]));
- runInNewContext('//'+source+`
- publishedProfiles=profiles;updateStrengthOptions(profiles);
- assert.equal($('strength').max,'19');assert.equal($('strengthMin').textContent,'Level 1');assert.equal($('strengthMax').textContent,'Level 20');
- for(let i=0;i<20;i++){
-   $('strength').value=String(i);updateStrengthLabel();assert.equal(selectedStrength(),i+1);
-   assert.equal($('strengthValue').textContent,'Level '+(i+1)+' (~'+Math.round(estimatedElos[i]/100)*100+' Elo)');
-   assert.equal(profileForLevel(i+1),profiles[i+1].profile);
- }
- `,{profiles,estimatedElos,assert,$:id=>elements[id]});
+test('computer profiles and slider expose Levels 1–14 without Elo', async () => {
+  const {readFileSync}=await import('node:fs');
+  const {runInNewContext}=await import('node:vm');
+  const {profiles}=await import('./public-engine/profiles.mjs');
+  assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:14},(_,i)=>i+1));
+  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const source=html.slice(html.indexOf('let ratingsLoading='),html.indexOf('// Server-authoritative online play.'));
+  const elements=Object.fromEntries(['strength','strengthValue','strengthMin','strengthMax'].map(id=>[id,{value:0,setAttribute(){}}]));
+  const context={profiles,$:id=>elements[id]};
+  runInNewContext(source+';publishedProfiles=profiles;updateStrengthOptions(profiles);',context);
+  assert.equal(elements.strength.max,'13');
+  assert.equal(elements.strengthMin.textContent,'Level 1');
+  assert.equal(elements.strengthMax.textContent,'Level 14');
+  for(let i=0;i<14;i++){
+    elements.strength.value=String(i);
+    assert.equal(runInNewContext('updateStrengthLabel();profileForLevel(selectedStrength())',context),profiles[i+1].profile);
+    assert.equal(elements.strengthValue.textContent,'Level '+(i+1));
+    assert.equal(profiles[i+1].estimatedElo,undefined);
+  }
 });
 
 test('move sounds distinguish captures, castling, end-of-turn check and king capture', async () => {
@@ -563,7 +564,7 @@ test('homepage serves descriptive search metadata and visible game description w
  const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(data['@type'],'WebApplication');assert.equal(data.isAccessibleForFree,true);assert.equal(data.offers.price,0);
  const description=html.match(/<p class="setup-description">([^<]+)<\/p>/);
- assert.ok(description);assert.match(description[1],/single or double turns/);assert.match(description[1],/20 difficulty levels/);
+ assert.ok(description);assert.match(description[1],/single or double turns/);assert.match(description[1],/14 difficulty levels/);
  assert.ok(description.index>html.indexOf('</header>')&&description.index<html.indexOf('id="setup"'));
  assert.match(html,/main:has\(> #setup\[hidden\]\) > \.setup-description\{display:none\}/);
 });
@@ -746,3 +747,5 @@ test('illustrations contain the correct pieces, legal move sequences and termina
  const afterEnPassant=['d7d5','f7f5'].reduce(play,beforeEnPassant);
  assert.deepEqual(afterEnPassant.ep.map(i=>files[i&7]+(8-(i>>4))).sort(),['d6','f6']);
 });
+
+import './tools/ladder.test.mjs';

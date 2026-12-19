@@ -5,19 +5,18 @@ import {fixtures,position} from './fixtures.mjs';
 import {tacticalCases,verifyTactical,captureThisTurn,afterPlan} from './tactical-tests.mjs';
 import {start,status,legal,uci,apply,idx} from './reference.mjs';
 import {fen,parsePlan,parseAnalysis,replay,analysisTurnKey} from '../public-engine/transport.mjs';
-import {profiles,skills} from '../public-engine/profiles.mjs';
-assert.equal(skills.length,20);
-assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:20},(_,i)=>i+1));
-assert.deepEqual(skills,[-20,-11,-6,-4,-3,-2,-1,0,1,3,4,6,7,9,11,12,14,16,18,20]);
-assert.ok(Object.values(profiles).every(({profile:p})=>p.nodes===1048576&&p.depth===20&&p.blunder===0));
+import {profiles} from '../public-engine/profiles.mjs';
+import {chooseTurn} from '../public-engine/transport.mjs';
+const levels=Object.values(profiles).map(item=>item.profile);
+assert.equal(levels.length,14);
+assert.deepEqual(levels.at(-1),{nodes:1048576,depth:20,skill:20,blunder:0,temperature:0,guard:1});
 const tests=fixtures().filter(c=>!status(c.state).done);
 const tactics=tacticalCases();
 const requests=[...tests.map(c=>[fen(c.state),'',1,1,20,true]),...tactics.map(c=>[fen(c.state),'',c.profile.nodes,c.profile.depth,20,false]),['',replay(['b1c3']).tokens.join(' '),32768,20,20,false]];
 const fullTurnIndex=requests.length-1;
 const skillPosition=replay(['b1c3']);
-// Bounded smoke search for every skill to validate the bridge and full-turn output.
-for(const skill of skills)requests.push(['',skillPosition.tokens.join(' '),4096,20,skill,false]);
-// Black hands over at 99 quiet turns: White can still complete a double capture.
+// Bounded smoke search using each production depth.
+for(const p of levels)requests.push(['',skillPosition.tokens.join(' '),Math.min(4096,p.nodes),p.depth,20,false]);
 const drawBoundary=position({a1:'K',h8:'k',d2:'Q'},4,0,[],98);
 const boundaryIndex=requests.length;
 requests.push([fen(drawBoundary),'',32768,1,20,false]);
@@ -96,12 +95,16 @@ for(let i=0;i<drawCases.length;i++){
 assert.match(outputs[repetitionIndex],/^bestmove \(none\)/m);
 console.log('PASS completed-turn threefold repetition',repeatMoves.length,'real plies');
 
-for(let i=0;i<skills.length;i++){
- let plan;
- try{plan=parsePlan(outputs[fullTurnIndex+1+i],skillPosition.state);}
- catch(error){throw new Error(`Native skill ${skills[i]}: ${error.message}`,{cause:error});}
- assert.equal(plan.length,2,`Skill ${skills[i]}`);
- console.log('PASS native skill',skills[i],plan.join(' '));
+for(let i=0;i<levels.length;i++){
+  const output=outputs[fullTurnIndex+1+i];
+  const plan=parsePlan(output,skillPosition.state);
+  assert.equal(plan.length,2);
+  console.log('PASS level',i+1,plan.join(' '));
+}
+if(!process.argv[2]){
+  const {default:createEngine}=await import('../public-engine/fairy-engine.mjs');
+  const wasm=await createEngine({wasmBinary:readFileSync(new URL('../public-engine/fairy-engine.wasm',import.meta.url))});
+  for(const p of levels)assert.equal(chooseTurn(wasm,['b1c3'],p,12345).length,2);
 }
 
 // Exercise the analysis parser on the actual compiled engine's search output.
