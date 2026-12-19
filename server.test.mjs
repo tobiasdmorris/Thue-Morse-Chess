@@ -100,7 +100,7 @@ test('online king capture wins even while the capturing king is attacked',async 
  assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],409);
 });
 
-test('computer profiles and slider expose Levels 1–14 without Elo', async () => {
+test('computer profiles and slider expose Levels 1–14 with approximate Elo', async () => {
   const {readFileSync}=await import('node:fs');
   const {runInNewContext}=await import('node:vm');
   const {profiles}=await import('./public-engine/profiles.mjs');
@@ -116,7 +116,7 @@ test('computer profiles and slider expose Levels 1–14 without Elo', async () =
   for(let i=0;i<14;i++){
     elements.strength.value=String(i);
     assert.equal(runInNewContext('updateStrengthLabel();profileForLevel(selectedStrength())',context),profiles[i+1].profile);
-    assert.equal(elements.strengthValue.textContent,'Level '+(i+1));
+    assert.equal(elements.strengthValue.textContent,'Level '+(i+1)+' (~'+((i+1)*200)+' Elo)');
     assert.equal(profiles[i+1].estimatedElo,undefined);
   }
 });
