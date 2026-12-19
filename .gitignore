@@ -12,3 +12,5 @@ engine/Fairy-Stockfish-master/
 public-engine/source.zip
 public-engine/source.tar.gz
 /thue-native
+
+/dist-chess/

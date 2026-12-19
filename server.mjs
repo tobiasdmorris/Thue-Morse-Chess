@@ -1,3 +1,4 @@
+import {originOf,route} from './deploy/routing.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { randomBytes, createHash } from 'node:crypto';
@@ -51,10 +52,13 @@ const publicFiles = new Map([
   ['/sitemap.xml',['sitemap.xml','application/xml; charset=utf-8']],
   ['/robots.txt',['robots.txt','text/plain; charset=utf-8']]
 ]);
-export function createApp() {
+export function createApp({frontend='', redirect=false}={}) {
+  if(frontend) frontend=originOf(frontend);
+  if(redirect && !frontend) throw Error('Set FRONTEND_ORIGIN before enabling redirects');
   return createServer(async (req,res) => {
     try {
       const path = new URL(req.url,'http://localhost').pathname;
+      if(route(req,res,path,frontend,redirect)) return;
       if (req.method==='GET' || req.method==='HEAD') {
         const canonicalPath = ({'/index.html':'/', '/rules/':'/rules', '/strategy/':'/strategy', '/engine/':'/engine', '/notation/':'/notation'})[path];
         if (typeof canonicalPath==='string') {
@@ -145,5 +149,9 @@ export function createApp() {
 }
 if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]) {
   const port=Number(process.env.PORT||3100);
-  createApp().listen(port,'0.0.0.0',()=>console.log(`Thue–Morse Chess listening on ${port}`));
+  const frontend=process.env.FRONTEND_ORIGIN || '';
+  const redirect=process.env.REDIRECT_PUBLIC==='true';
+  if (redirect && frontend && process.env.RENDER_EXTERNAL_URL && originOf(frontend)===originOf(process.env.RENDER_EXTERNAL_URL))
+    throw Error('FRONTEND_ORIGIN must point to the static site');
+  createApp({frontend,redirect}).listen(port,'0.0.0.0',()=>console.log(`Thue–Morse Chess listening on ${port}`));
 }

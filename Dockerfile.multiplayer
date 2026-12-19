@@ -1,0 +1,15 @@
+FROM node:22-bookworm-slim AS checks
+WORKDIR /app
+COPY . ./
+RUN npm test && node --test deploy/split.test.mjs
+RUN mkdir -p /verification && find . -maxdepth 1 -name 'google*.html' -exec cp {} /verification/ \;
+
+FROM node:22-bookworm-slim
+WORKDIR /app
+COPY --from=checks /app/server.mjs /app/index.html ./
+COPY --from=checks /app/public-engine/profiles.mjs ./public-engine/
+COPY --from=checks /app/deploy/routing.mjs ./deploy/
+COPY --from=checks /verification/ ./
+ENV NODE_ENV=production PORT=10000 REDIRECT_PUBLIC=true
+EXPOSE 10000
+CMD ["node","server.mjs"]
