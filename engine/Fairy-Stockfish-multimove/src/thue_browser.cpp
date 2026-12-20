@@ -20,6 +20,7 @@
 using namespace Stockfish;
 
 namespace {
+int analysisMillis = 0;
 void initialize() {
     static bool initialized = false;
     if (initialized) return;
@@ -90,6 +91,7 @@ static std::string runSearchImpl(const std::string& fen, const std::string& hist
     }
     Search::LimitsType limits;
     limits.startTime = now();
+    limits.movetime = extended ? analysisMillis : 0;
     limits.nodes = nodes;
     limits.depth = depth;
     limits.perft = perft ? 1 : 0;
@@ -114,7 +116,20 @@ std::string runLiveAnalysis(const std::string& fen, const std::string& history, 
     return runSearchImpl(fen, history, nodes, depth, 20, false, multiPV, true,
         [callback](const std::string& report) { callback(report); });
 }
+bool configureAnalysis(int threads, int hash, int millis) {
+    if (threads < 1 || threads > 8 || hash < 16 || hash > 128 || millis < 0 || millis > 300000)
+        return false;
+#ifndef __EMSCRIPTEN_PTHREADS__
+    if (threads != 1) return false;
+#endif
+    initialize();
+    if (int(Options["Threads"]) != threads) Options["Threads"] = std::to_string(threads);
+    if (int(Options["Hash"]) != hash) Options["Hash"] = std::to_string(hash);
+    analysisMillis = millis;
+    return true;
+}
 EMSCRIPTEN_BINDINGS(thue_browser) {
+    emscripten::function("configureAnalysis", &configureAnalysis);
     emscripten::function("runLiveAnalysis", &runLiveAnalysis);
     emscripten::function("runSearch", &runSearch);
     emscripten::function("runAnalysis", &runAnalysis);

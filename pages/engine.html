@@ -145,9 +145,10 @@
                 <p>There are 14 difficulty levels. Levels 1 and 2 often pass up captures. Level 3 plays almost entirely at random. Levels 4–14 retain the previous eleven settings. Higher levels search more positions and make fewer random moves. Level 14 uses the full search budget of 1,048,576 nodes at a maximum depth of 20, including internal passes. Ratings use 500 self-play games per adjacent pair, with Level 14 set to 2800. Estimates are rounded to the nearest 100 and apply only to this site.</p>
 
                 <h2>Analysis</h2>
-                <p>Choose up to ten lines to compare possible moves. The engine groups double turns that reach the same position with the same rights and draw history. More lines divide the search budget, so choose one line for the deepest search.</p>
-                <p>Quick through Maximum give the engine a fixed budget. Maximum allows 33,554,432 nodes and a depth of 40. Depth includes internal passes between moves of a double turn. The search may finish before reaching the depth limit.</p>
-                <p>Unlimited removes the preset node, depth and time limits. The board updates as the engine completes each depth. Stop keeps the latest lines available for review. Changing the position starts a new search. Switch off Engine to explore without running a search.</p>
+                <p>Choose up to five lines to compare possible moves. The engine groups double turns that reach the same position with the same rights and draw history. More lines divide the search budget, so choose one line for the deepest search.</p>
+                <p>The engine searches for eight seconds by default. Choose Unlimited to keep it running until you stop it or it finishes. Stop keeps the latest lines on screen. Changing positions starts a new search.</p>
+                <p>Under Engine settings, the safe thread count reserves processing capacity for other tasks. Memory sets the size of the transposition table, which stores positions during a search. The optional search cap stops the engine early if it reaches a node or depth limit. Depth includes internal passes between moves of a double turn.</p>
+                <p>Opening preview shows previously calculated lines while the engine searches. Live analysis replaces the preview as the search catches up. These lines come from Thue–Morse Chess self-analysis and do not affect the computer opponents.</p>
 
                 <h2>Browser execution and source code</h2>
                 <p>The engine runs as WebAssembly inside a browser Web Worker. Computer searches run on your device; online games use the server for room synchronisation and move validation. Search speed depends on your device.</p>

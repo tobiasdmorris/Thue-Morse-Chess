@@ -50,7 +50,7 @@ test('Static build keeps levels, diagrams, verification and browser engine on th
   for(const file of ['index.html','pages','sitemap.xml','robots.txt','public-engine'])cpSync(file,join(root,file),{recursive:true});
   mkdirSync(join(root,'pieces/cburnett'),{recursive:true});
   for(const colour of 'wb')for(const piece of 'KQBNRP')writeFileSync(join(root,'pieces/cburnett',colour+piece+'.svg'),'<svg/>');
-  for(const file of ['google123.html','public-engine/fairy-engine.mjs','public-engine/fairy-engine.wasm','public-engine/source.tar.gz'])writeFileSync(join(root,file),'fixture');
+  for(const file of ['google123.html','public-engine/fairy-mt.mjs','public-engine/fairy-mt.wasm','public-engine/fairy-engine.mjs','public-engine/fairy-engine.wasm','public-engine/source.tar.gz'])writeFileSync(join(root,file),'fixture');
   build(root,frontend);
   const dist=join(root,'dist-chess');
   const read=file=>readFileSync(join(dist,file),'utf8');

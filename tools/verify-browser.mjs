@@ -126,7 +126,7 @@ if(process.argv[2]){
  const engine=await createEngine({wasmBinary:readFileSync(new URL('../public-engine/fairy-engine.wasm',import.meta.url))});
  multiOutput=engine.runAnalysis('',skillPosition.tokens.join(' '),131072,20,6);
  let lastDepth=0;
- const live=analyzePosition(engine,['b1c3'],131072,10,undefined,batch=>{
+ const live=analyzePosition(engine,['b1c3'],131072,5,undefined,batch=>{
    assert.ok(batch.depth>lastDepth);
    assert.ok(batch.lines.every(line=>line.depth===batch.depth));
    const turns=batch.lines.map(line=>analysisTurnKey(skillPosition.state,line.pv));
@@ -136,9 +136,14 @@ if(process.argv[2]){
  });
  assert.ok(lastDepth>0,'Expected live results before the search returned');
  assert.equal(live.depth,lastDepth);
- assert.equal(live.lines.length,10);
+ assert.equal(live.lines.length,5);
  assert.equal(live.moves.length,2);
- console.log('PASS live analysis and ten distinct double turns');
+ console.log('PASS live analysis and five distinct double turns');
+ assert.equal(engine.configureAnalysis(2,32,1000),false);
+ assert.equal(engine.configureAnalysis(1,32,1000),true);
+ const timed=analyzePosition(engine,[],0,3);
+ assert.ok(timed.elapsed>0 && timed.lines.length>0);
+ console.log('PASS timed analysis',timed.elapsed,'ms');
  resetOutput=engine.runSearch('',skillPosition.tokens.join(' '),32768,20,20,false);
 }
 const multi=parseAnalysis(multiOutput,skillPosition.state,3);

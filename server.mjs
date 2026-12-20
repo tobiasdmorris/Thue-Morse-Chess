@@ -60,6 +60,10 @@ export function createApp({frontend='', redirect=false}={}) {
     try {
       const path = new URL(req.url,'http://localhost').pathname;
       if(route(req,res,path,frontend,redirect)) return;
+      if (path==='/' || path.startsWith('/engine/')) {
+        res.setHeader('Cross-Origin-Opener-Policy','same-origin');
+        res.setHeader('Cross-Origin-Embedder-Policy','require-corp');
+      }
       if (req.method==='GET' || req.method==='HEAD') {
         const canonicalPath = ({'/index.html':'/', '/rules/':'/rules', '/strategy/':'/strategy', '/engine/':'/engine', '/notation/':'/notation', '/sequence/':'/sequence'})[path];
         if (typeof canonicalPath==='string') {
@@ -90,10 +94,10 @@ export function createApp({frontend='', redirect=false}={}) {
         if(!existsSync(join(directory,'public-engine','fairy-engine.wasm'))){send(res,503,{error:'Build the WebAssembly engine first.'});return;}
         send(res,200,{profiles,provisional:true});return;
       }
-      if (req.method==='GET' && /^\/engine\/(?:fairy-worker\.js|fairy-engine\.mjs|fairy-engine\.wasm|reference\.mjs|profiles\.mjs|turn-plan\.mjs|transport\.mjs|source\.tar\.gz)$/.test(path)) {
+      if (req.method==='GET' && /^\/engine\/(?:fairy-worker\.js|fairy-mt\.mjs|fairy-mt\.wasm|openings\.json|fairy-engine\.mjs|fairy-engine\.wasm|reference\.mjs|profiles\.mjs|turn-plan\.mjs|transport\.mjs|source\.tar\.gz)$/.test(path)) {
         try {
           const content=readFileSync(join(directory,'public-engine',path.split('/').at(-1)));
-          const type=path.endsWith('.wasm')?'application/wasm':path.endsWith('.gz')?'application/gzip':'text/javascript; charset=utf-8';
+          const type=path.endsWith('.json')?'application/json':path.endsWith('.wasm')?'application/wasm':path.endsWith('.gz')?'application/gzip':'text/javascript; charset=utf-8';
           res.writeHead(200,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'});res.end(content);
         } catch {send(res,404,{error:'Engine asset unavailable.'});}return;
       }

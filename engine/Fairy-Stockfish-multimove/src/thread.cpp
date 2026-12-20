@@ -36,11 +36,18 @@ ThreadPool Threads; // Global object
 /// Thread constructor launches the thread and waits until it goes to sleep
 /// in idle_loop(). Note that 'searching' and 'exit' should be already set.
 
-#ifdef TM_BROWSER
+#if defined(TM_BROWSER) && !defined(__EMSCRIPTEN_PTHREADS__)
 Thread::Thread(size_t n) : idx(n) { searching = false; }
 Thread::~Thread() = default;
 #else
+#ifdef __EMSCRIPTEN_PTHREADS__
+// Keep the principal search on the calling worker for JS progress callbacks.
+Thread::Thread(size_t n) : idx(n) {
+  if (!idx) { searching = false; return; }
+  stdThread = NativeThread(&Thread::idle_loop, this);
+#else
 Thread::Thread(size_t n) : idx(n), stdThread(&Thread::idle_loop, this) {
+#endif
 
   wait_for_search_finished();
 }
@@ -51,6 +58,9 @@ Thread::Thread(size_t n) : idx(n), stdThread(&Thread::idle_loop, this) {
 
 Thread::~Thread() {
 
+#ifdef __EMSCRIPTEN_PTHREADS__
+  if (!idx) return;
+#endif
   assert(!searching);
 
   exit = true;
@@ -82,12 +92,15 @@ void Thread::clear() {
 
 /// Thread::start_searching() wakes up the thread that will start the search
 
-#ifdef TM_BROWSER
+#if defined(TM_BROWSER) && !defined(__EMSCRIPTEN_PTHREADS__)
 void Thread::start_searching() { search(); }
 void Thread::wait_for_search_finished() {}
 void Thread::idle_loop() {}
 #else
 void Thread::start_searching() {
+#ifdef __EMSCRIPTEN_PTHREADS__
+  if (!idx) { search(); return; }
+#endif
 
   std::lock_guard<std::mutex> lk(mutex);
   searching = true;
@@ -147,7 +160,7 @@ void Thread::idle_loop() {
 /// Upon resizing, threads are recreated to allow for binding if necessary.
 
 void ThreadPool::set(size_t requested) {
-#ifdef TM_BROWSER
+#if defined(TM_BROWSER) && !defined(__EMSCRIPTEN_PTHREADS__)
   requested = requested ? 1 : 0;
 #endif
 

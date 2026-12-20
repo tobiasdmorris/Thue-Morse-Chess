@@ -1547,6 +1547,13 @@
       font-size: .85rem
     }
 
+    .engine-options { margin-top: 10px; font-size: .85rem }
+    .engine-options summary { cursor: pointer }
+    .engine-options .analysis-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)) }
+    .engine-options label { justify-content: space-between; min-width:0 }
+    .engine-options select { min-width:0; padding:6px }
+    .engine-options label:last-child { justify-content:flex-start }
+    #analysisThreadHint { margin:8px 0; font-size:.8rem }
     #analysisEvaluation {
       font-size: 1.25rem;
       font-weight: 650;
@@ -1877,21 +1884,35 @@
           <div class="analysis-heading">
             <h2>Engine analysis</h2><label><input id="analysisEnabled" type="checkbox" checked> Engine</label>
           </div>
-          <div class="analysis-controls"><label>Search <select id="analysisBudget">
-                <option value="32768">Quick</option>
-                <option value="131072" selected>Normal</option>
-                <option value="1048576">Deep</option>
-                <option value="4194304">Very deep</option>
-                <option value="16777216">Extensive</option>
-                <option value="33554432">Maximum</option>
-                <option value="0">Unlimited</option>
-              </select></label><label>Lines <select id="analysisLines">
-                <option>1</option>
-                <option>2</option>
-                <option selected>3</option>
-                <option>4</option>
-                <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
-              </select></label><button id="analysisStop" type="button">Stop</button><button id="analysisRetry" type="button" hidden>Retry</button></div>
+          <div class="analysis-controls">
+            <label>Lines <select id="analysisLines">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+            </select></label>
+            <label>Search time <select id="analysisTime">
+              <option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option>
+              <option value="8" selected>8 s</option><option value="12">12 s</option><option value="20">20 s</option>
+              <option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option>
+              <option value="300">5 min</option><option value="0">Unlimited</option>
+            </select></label>
+            <button id="analysisStop" type="button">Stop</button><button id="analysisRetry" type="button" hidden>Retry</button>
+          </div>
+          <details class="engine-options">
+            <summary>Engine settings</summary>
+            <div class="analysis-controls">
+              <label>Threads <select id="analysisThreads"></select></label>
+              <label>Memory <select id="analysisHash" title="Memory for the engine’s transposition table">
+                <option value="16">16 MB</option><option selected value="32">32 MB</option>
+                <option value="64">64 MB</option><option value="128">128 MB</option>
+              </select></label>
+              <label>Search cap <select id="analysisBudget">
+                <option value="0">None</option><option value="32768">Quick</option><option value="131072">Normal</option>
+                <option value="1048576">Deep</option><option value="4194304">Very deep</option>
+                <option value="16777216">Extensive</option><option value="33554432">Maximum</option>
+              </select></label>
+              <label><input type="checkbox" id="analysisBook" checked> Opening preview</label>
+            </div>
+            <p class="muted" id="analysisThreadHint"></p>
+          </details>
           <p id="analysisEvaluation" aria-live="polite">—</p>
           <div class="eval-track" aria-label="White and Black evaluation balance">
             <div id="evalWhite"></div>
@@ -2328,7 +2349,7 @@
 
     const remoteRoot = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/';
     const artworkCache = new Map();
-    let localArtwork = false;
+    let localArtwork = /^https?:$/.test(location.protocol);
     function pieceFilename(p) { return (side(p) === 1 ? 'w' : 'b') + p.toUpperCase() + '.svg'; }
     function artworkUrl(set, p) { return (localArtwork ? 'pieces/' : remoteRoot) + set + '/' + pieceFilename(p); }
     function pieceImage(p, context) {
@@ -2445,7 +2466,7 @@
       $('resetSettings').onclick = () => updatePreferences(DEFAULT_SETTINGS);
       // Optional locally downloaded artwork: no remote requests when available.
       if (/^https?:$/.test(location.protocol)) fetch('pieces/manifest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(data => {
-        if (data?.complete === true) { localArtwork = true; renderSettings(); if (config) render(); }
+        if (!data?.complete) { localArtwork = false; renderSettings(); if (config) render(); }
       }).catch(() => { });
     }
 
@@ -3357,9 +3378,35 @@
       panel.scrollTop = scrollTop;
       $('analysisRetry').hidden = !message.startsWith('Search failed');
     }
+    const cpuCount = navigator.hardwareConcurrency || 1;
+    const maxThreads = window.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined' ? Math.min(8, cpuCount) : 1;
+    const safeThreads = Math.min(maxThreads, Math.max(1, Math.floor(cpuCount / 2)), 4);
+    for (let n = 1; n <= maxThreads; n++) {
+      $('analysisThreads').add(new Option(n + (n === safeThreads ? ' (safe)' : ''), n, false, n === safeThreads));
+    }
+    $('analysisThreadHint').textContent = maxThreads === 1
+      ? 'Only one thread is available in this browser or site configuration.'
+      : 'Safe uses up to half the logical processors, capped at four. Memory controls the hash table.';
+    const analysisInputs = ['analysisTime','analysisLines','analysisThreads','analysisHash','analysisBudget','analysisBook'];
+    for (const id of analysisInputs) {
+      const field = $(id);
+      try {
+        const saved = localStorage.getItem('tm-' + id);
+        if (saved !== null && field.type === 'checkbox') field.checked = saved === 'true';
+        else if (saved !== null && Array.from(field.options).some(o => o.value === saved)) field.value = saved;
+      } catch {}
+      field.onchange = () => {
+        try { localStorage.setItem('tm-' + id, field.type === 'checkbox' ? field.checked : field.value); } catch {}
+        refreshAnalysis();
+      };
+    }
+    let openingData;
     function refreshAnalysis() {
       const state = history[cursor], moves = historyMoves(history, cursor), budget = Number($('analysisBudget').value), enabled = $('analysisEnabled').checked;
-      const multiPV = Number($('analysisLines').value), key = JSON.stringify([history[0].custom ? history[0] : null, moves, budget, enabled, multiPV]);
+      const millis = Number($('analysisTime').value) * 1000;
+      const threads = Number($('analysisThreads').value), hash = Number($('analysisHash').value);
+      const finite = millis > 0 || budget > 0, book = $('analysisBook').checked;
+      const multiPV = Number($('analysisLines').value), key = JSON.stringify([history[0].custom ? history[0] : null, moves, budget, enabled, multiPV, millis, threads, hash, book]);
       $('analysisMainline').disabled = history.length === originalAnalysis?.length && history.every((s, i) => s === originalAnalysis[i]);
       if (key === analysisKey) return;
       stopAnalysis();
@@ -3369,9 +3416,17 @@
       $('analysisStop').disabled = end.done || !enabled;
       if (end.done) { const score = end.winner === 0 ? { type: 'cp', value: 0 } : { type: 'mate', value: end.winner }; paintAnalysis({ score }, end.text); $('analysisEvaluation').textContent = end.winner === 0 ? 'Draw' : color(end.winner) + ' wins'; return; }
       if (!enabled) { paintAnalysis(null, 'Engine disabled.'); return; }
-      if (budget !== 0 && analysisCache.has(key)) { paintAnalysis(analysisCache.get(key)); return; }
+      if (finite && analysisCache.has(key)) { paintAnalysis(analysisCache.get(key)); return; }
       $('analysisStop').textContent = 'Stop';
       paintAnalysis(null, 'Analysing position', true);
+      if (book && !history[0].custom) {
+        openingData ??= fetch('/engine/openings.json').then(r => r.ok ? r.json() : null).catch(() => null);
+        openingData.then(entries => {
+          const preview = entries?.[moves.join(' ')];
+          if (preview && token === analysisToken && !analysisResult)
+            paintAnalysis({...preview, lines:preview.lines.slice(0,multiPV)}, 'Opening preview', true);
+        });
+      }
       const fail = message => { if (token !== analysisToken) return; const result = analysisResult; stopAnalysis(); analysisKey = key; paintAnalysis(result, 'Search failed: ' + message); $('analysisStop').textContent = 'Start'; };
       analysisTimer = setTimeout(() => {
         analysisTimer = null; analysisRunning = true;
@@ -3384,25 +3439,24 @@
             const result = data.analysis;
             if (!result || !Array.isArray(result.moves) || !Array.isArray(result.pv) || !Array.isArray(result.lines)) { fail('Invalid engine response'); return; }
             if (data.progress) {
+              if (analysisResult?.depth > result.depth) return;
               paintAnalysis(result, '', true);
               return;
             }
-            if (budget !== 0) {
+            if (finite) {
               analysisCache.set(key, result);
               if (analysisCache.size > 80) analysisCache.delete(analysisCache.keys().next().value);
             }
             paintAnalysis(result);
           };
           analysisWorker.onerror = () => fail('Engine worker unavailable');
-          if (budget !== 0) analysisTimeout = setTimeout(() => fail('Timed out'), 600000);
-          analysisWorker.postMessage({ type: 'analysis', moves, nodes: budget, multiPV, root: history[0].custom ? history[0] : undefined });
+          if (finite) analysisTimeout = setTimeout(() => fail('Timed out'), 600000);
+          analysisWorker.postMessage({ type: 'analysis', moves, nodes: budget, multiPV, millis, threads, hash, root: history[0].custom ? history[0] : undefined });
         } catch (error) { fail(error.message); }
       }, 180);
     }
     $('openAnalysis').onclick = openAnalysisBoard;
     $('analysisEnabled').onchange = refreshAnalysis;
-    $('analysisBudget').onchange = refreshAnalysis;
-    $('analysisLines').onchange = refreshAnalysis;
     $('analysisStop').onclick = () => {
       if (analysisRunning || analysisTimer !== null) {
         const result = analysisResult, key = analysisKey;

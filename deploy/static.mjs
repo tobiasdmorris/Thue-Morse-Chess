@@ -73,7 +73,7 @@ export function build(root,site,backend=old) {
   }
   for(const colour of 'wb')for(const piece of 'KQBNRP')
     if(!existsSync(join(out,'pieces/cburnett',colour+piece+'.svg')))throw Error('Default chess artwork incomplete');
-  for(const name of ['fairy-worker.js','fairy-engine.mjs','fairy-engine.wasm','profiles.mjs','turn-plan.mjs','transport.mjs','reference.mjs','source.tar.gz']){
+  for(const name of ['fairy-worker.js','fairy-mt.mjs','fairy-mt.wasm','openings.json','fairy-engine.mjs','fairy-engine.wasm','profiles.mjs','turn-plan.mjs','transport.mjs','reference.mjs','source.tar.gz']){
     const file='public-engine/'+name;
     if(!statSync(join(root,file)).size)throw Error('Empty '+file);
     copy(file,'engine/'+name);

@@ -256,7 +256,7 @@ function liveBatch(report, state, width, requested, previousDepth) {
 
 export function analyzePosition(engine, moves, nodes, multiPV = 3, root, onProgress) {
   if (!analysisDepths.has(nodes)) throw Error('Invalid analysis budget');
-  if (!Number.isInteger(multiPV) || multiPV < 1 || multiPV > 10) throw Error('Invalid line count');
+  if (!Number.isInteger(multiPV) || multiPV < 1 || multiPV > 5) throw Error('Invalid line count');
   const {state, tokens} = replay(moves, root);
   if (status(state).done) throw Error('Game finished');
   const width = candidateCount(state, multiPV);

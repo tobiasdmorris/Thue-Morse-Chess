@@ -291,7 +291,7 @@ test('MultiPV selects the latest complete common-depth batch, not mixed or bound
  assert.deepEqual(result.lines.map(x=>x.score.value),[-150,-100,-50]);
  assert.deepEqual(result.lines.map(x=>x.pv),[['d7d5','c7c6'],['e7e6','d7d5'],['g8f6','a7a6']]);
  assert.equal(parseAnalysis(reports,state,1).depth,5);
- assert.throws(()=>analyzePosition({},['b1c3'],131072,11),/Invalid line count/);
+ assert.throws(()=>analyzePosition({},['b1c3'],131072,6),/Invalid line count/);
 });
 
 test('TPGN exports and imports grouped SAN, headers, partial turns, and completed games',async()=>{
@@ -784,7 +784,7 @@ test('analysis forwards all budgets and keeps the verified turn after live updat
  for(const [nodes,depth] of [[32768,20],[131072,20],[1048576,25],[4194304,30],[16777216,35],[33554432,40],[0,0]]){
   const updates=[];
   const engine={runLiveAnalysis(fen,moves,budget,limit,width,emit){
-   assert.deepEqual([fen,moves,budget,limit,width],['','b1c3',nodes,depth,20]);
+   assert.deepEqual([fen,moves,budget,limit,width],['','b1c3',nodes,depth,10]);
    const rows=Array.from({length:width},(_,i)=>
     'info depth 5 multipv '+(i+1)+' score cp 150 nodes 2345 pv d7d5 pass c7c6');
    emit(rows.slice(0,-1).join('\n'));
@@ -793,11 +793,37 @@ test('analysis forwards all budgets and keeps the verified turn after live updat
    emit(rows.join('\n'));
    return [...rows,'info string bestturn g8f6 a7a6','bestmove g8f6'].join('\n');
   }};
-  const result=analyzePosition(engine,['b1c3'],nodes,10,undefined,batch=>updates.push(batch));
+  const result=analyzePosition(engine,['b1c3'],nodes,5,undefined,batch=>updates.push(batch));
   assert.deepEqual(updates.map(b=>b.depth),[5]);
   assert.equal(updates[0].lines.length,1);
   assert.deepEqual(updates[0].moves,['d7d5','c7c6']);
   assert.deepEqual(result.moves,['g8f6','a7a6']);
   assert.equal(result.depth,5);
+ }
+});
+
+test('analysis offers five line counts and defaults to eight seconds',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const options=id=>html.split('<select id="'+id+'">')[1].split('</select>')[0];
+ assert.deepEqual([...options('analysisLines').matchAll(/<option[^>]*>(\d+)</g)].map(m=>Number(m[1])),[1,2,3,4,5]);
+ assert.match(options('analysisTime'),/value="8" selected/);
+ assert.match(options('analysisBudget'),/^\s*<option value="0">None/);
+});
+
+test('opening previews contain legal full turns for the initial position and every first move',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {replay,analysisTurnKey}=await import('./public-engine/transport.mjs');
+ const {validatePlan}=await import('./public-engine/turn-plan.mjs');
+ const {start,legal,uci}=await import('./public-engine/reference.mjs');
+ const entries=JSON.parse(readFileSync(new URL('./public-engine/openings.json',import.meta.url),'utf8'));
+ for(const key of ['',...legal(start()).map(uci)]) assert.ok(entries[key]);
+ for(const [key,entry] of Object.entries(entries)){
+   const {state}=replay(key?key.split(' '):[]);
+   validatePlan(state,entry.moves);
+   assert.ok(entry.lines.length>=1 && entry.lines.length<=5);
+   const keys=entry.lines.map(line=>analysisTurnKey(state,line.pv));
+   assert.ok(keys.every(Boolean),key);
+   assert.equal(new Set(keys).size,keys.length);
  }
 });
