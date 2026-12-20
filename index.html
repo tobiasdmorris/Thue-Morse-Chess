@@ -3489,7 +3489,7 @@
           if(t===-1)el.className='pe-black';
           if(i===n)el.setAttribute('aria-current','step');
           el.textContent=(t===1?'W ':'B ')+(i+1);
-          const label=document.createElement('small');label.textContent='Mv'+num;el.append(label);
+          const label=document.createElement('small');label.textContent='Mv '+num;el.append(label);
           el.onclick=()=>{selectPly(i);scroll.focus({preventScroll:true});};fragment.append(el);
         }
         strip.replaceChildren(fragment);
