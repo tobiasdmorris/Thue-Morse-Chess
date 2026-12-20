@@ -143,10 +143,17 @@ main:has(> #setup[hidden]) > .setup-description{display:none}
 #analysisMessage{font-size:.82rem}#analysisPanel .actions{margin:8px 0}#analysisTools{margin-top:10px}
  .site-navigation{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0;font-size:.95rem}.site-navigation a{color:inherit;text-underline-offset:3px}.site-navigation a[aria-current="page"]{font-weight:650;text-decoration:none}.site-navigation a:focus-visible{outline:2px solid Highlight;outline-offset:3px}
 main:has(> #setup[hidden]) > .site-navigation{display:none}
-.setup .local-flip{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 8px;cursor:pointer}
-.local-flip input{width:20px;height:20px;flex:none;margin:0}
+.local-orientation{border:0;padding:0;margin:0 0 12px;min-width:0}
+.local-orientation legend{font-weight:600;padding:0;margin-bottom:4px}
+.setup .local-orientation label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;line-height:1.35}
+.local-orientation input{width:19px;height:19px;flex:none;margin:0}
 </style></head><body><main><header class="app-header"><h1><button id="homeButton" type="button" aria-label="Return to new game" title="New game"><img class="site-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E" alt="" aria-hidden="true" width="36" height="36"></button>Thue–Morse Chess</h1><button id="openSettings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.8a8 8 0 0 1 1.6.9L19 4.8l2 3.5-2.1 1.9a8 8 0 0 1 0 1.8l2.1 1.9-2 3.5-2.8-.9a8 8 0 0 1-1.6.9L14 20h-4l-.6-2.8a8 8 0 0 1-1.6-.9l-2.8.9-2-3.5L5.1 12a8 8 0 0 1 0-1.8L3 8.3l2-3.5 2.8.9a8 8 0 0 1 1.6-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><p class="setup-description">Play Thue-Morse chess online for free. Use single or double turns to checkmate or capture the king. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.</p><nav class="site-navigation" aria-label="Website navigation"><a href="/" aria-current="page">Play</a><a href="/rules">Rules</a><a href="/strategy">Strategy</a><a href="/engine">Engine</a><a href="/notation">Notation</a><a href="/sequence">Sequence</a></nav><section id="setup" class="setup"><h2>New game</h2><input type="hidden" id="mode" value="online"><div class="mode-tabs" role="tablist" aria-label="Game mode"><button type="button" id="tab-online" role="tab" aria-controls="panel-online" aria-selected="true" tabindex="0">Play a friend online</button><button type="button" id="tab-rated" role="tab" aria-controls="panel-rated" aria-selected="false" tabindex="-1">Computer</button><button type="button" id="tab-local" role="tab" aria-controls="panel-local" aria-selected="false" tabindex="-1">Local two-player</button><button type="button" id="tab-analysis" role="tab" aria-controls="panel-analysis" aria-selected="false" tabindex="-1">Analysis board</button></div><div id="panel-online" role="tabpanel" aria-labelledby="tab-online"><div id="modeControls"><div id="setupFields" class="setup-fields"><label id="colorField">Your colour<select id="human"><option value="1">White</option><option value="-1">Black</option><option value="random">Random</option></select></label><label id="strengthField"><span class="strength-heading"><span id="strengthLabel">Computer strength</span><output id="strengthValue" for="strength">—</output></span><input type="range" id="strength" min="0" max="0" step="1" value="0" aria-labelledby="strengthLabel" aria-valuetext="Unavailable" disabled><span class="strength-endpoints" aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div><div id="setupNotice" class="setup-notice"><p id="strengthHelp" class="muted"></p><p id="eloDisclaimer" class="muted">Approximate Elo from self-play, with Level 14 set to 2800. Ratings apply only to this site.</p><p id="engineSpeedWarning" class="muted" hidden>Computer moves may take longer on slower devices, at any level.</p></div><button id="begin">Start game</button><div id="joinPanel" hidden><p>Have an invitation? Paste the link or room code.</p><div class="actions"><input id="joinId" aria-label="Invitation link or room code" placeholder="Invitation link or code"><button id="joinRoom">Join game</button></div></div><p id="setupError" class="muted" aria-live="polite"></p></div></div><div id="panel-rated" role="tabpanel" aria-labelledby="tab-rated" hidden></div><div id="panel-local" role="tabpanel" aria-labelledby="tab-local" hidden>
-    <label class="local-flip"><input id="localAutoFlip" type="checkbox" checked>Flip board after each turn</label>
+    <fieldset class="local-orientation" id="localOrientation">
+        <legend>Board orientation</legend>
+        <label><input type="radio" name="localFlip" value="board" checked>Flip the board after each turn (on computer)</label>
+        <label><input type="radio" name="localFlip" value="pieces">Flip the pieces after each turn (on mobile)</label>
+        <label><input type="radio" name="localFlip" value="none">Don't flip</label>
+    </fieldset>
 </div><div id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden></div></section><div id="layout" class="layout" hidden><section><div id="status" class="status" aria-live="polite"></div><div id="seq" class="seq" aria-label="Turn sequence"></div><div class="board-area"><div class="material-rail" role="group" aria-label="Captured pieces and material advantage"><span id="materialTop" class="material-count"></span><span id="materialBottom" class="material-count"></span></div><div id="boardFrame" class="board-frame" data-coordinates="inside"><div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div><div id="board" class="board" aria-label="Chessboard"><div id="promotion" class="promotion-overlay" hidden><div class="promotion-shade" aria-hidden="true"></div><div id="choices" class="promotion-choices" role="dialog" aria-label="Choose promotion piece"></div></div></div><div id="outsideFiles" class="outside-files" aria-hidden="true"></div><button id="boardResize" type="button" title="Drag to resize board; double-click to reset" aria-label="Resize board. Use arrow keys to adjust size, Home to reset."><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 14 14 3M8 15 15 8M13 15 15 13"/></svg></button></div></div><nav class="history-nav" aria-label="Position history"><button id="historyFirst" title="Starting position (Up arrow)" aria-label="Starting position" aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)" aria-label="Previous position" aria-keyshortcuts="ArrowLeft">‹</button><span id="historyPosition" class="history-position" aria-live="polite"></span><button id="historyNext" title="Next position (Right arrow)" aria-label="Next position" aria-keyshortcuts="ArrowRight">›</button><button id="historyLive" title="Latest position (Down arrow)" aria-label="Latest position" aria-keyshortcuts="ArrowDown">›|</button></nav><p id="reviewStatus" class="review-status muted" hidden></p><div class="actions"><button id="undo">Undo</button><button id="resume" hidden>Resume computer</button><button id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip" title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="openAnalysis" hidden>Analysis board</button><button id="exportGame" type="button" hidden>Export .tpgn</button><button id="restart">New game</button></div><section id="roomPanel" hidden><h2>Private room</h2><p id="roomInfo" aria-live="polite"></p><div class="actions"><input id="inviteLink" readonly aria-label="Invitation link"><button id="copyInvite">Copy invitation</button></div><p id="drawStatus" aria-live="polite" hidden></p><div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button id="declineDraw">Decline draw</button></div><p id="netError" class="muted" aria-live="polite"></p></section><p id="engine" class="engine" aria-live="polite"></p><p id="engineCredits" class="muted" hidden>Computer engine: experimental Fairy-Stockfish multimove branch, GPLv3 or later. <a href="/engine/source.tar.gz">Engine source code</a>.</p><p id="help" class="muted" aria-live="polite"></p></section><aside><section id="analysisPanel" hidden aria-label="Analysis engine"><div class="analysis-heading"><h2>Engine analysis</h2><label><input id="analysisEnabled" type="checkbox" checked> Engine</label></div><div class="analysis-controls"><label>Search <select id="analysisBudget"><option value="32768">Quick</option><option value="131072" selected>Normal</option><option value="1048576">Deep</option></select></label><label>Lines <select id="analysisLines"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button id="analysisRetry" type="button" hidden>Retry</button></div><p id="analysisEvaluation" aria-live="polite">—</p><div class="eval-track" aria-label="White and Black evaluation balance"><div id="evalWhite"></div></div><p id="analysisDetails" class="muted" aria-live="polite"></p><button id="analysisBest" type="button" disabled>Recommended turn: —</button><div id="analysisPV" aria-label="Engine variations"></div><div class="actions"><button id="analysisMainline">Original game</button><button id="analysisCopy">Copy analysis link</button></div><details id="analysisTools"><summary>Import / export TPGN</summary><p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3; Nc6 *. Paste a record or open a .tpgn file.</p><textarea id="analysisImport" aria-label="TPGN game record" placeholder="1. e4; e5, d5 *" spellcheck="false"></textarea><div class="actions"><button id="analysisLoad">Load TPGN</button><button id="analysisOpenFile">Open .tpgn</button><input id="analysisTpgnFile" type="file" accept=".tpgn,text/plain" hidden><button id="analysisExport">Download .tpgn</button><button id="analysisNotation">Copy TPGN</button></div></details><p id="analysisMessage" class="muted" aria-live="polite"></p></section><h2 id="historyTitle">Move history</h2><div id="history" class="history"></div><div data-nosnippet><details class="rules">
     <summary>Rules</summary>
     <p><strong>Turn order.</strong> The Thue–Morse sequence gives each player one or two moves per turn. On a double turn you may move one piece twice or two pieces once each.</p>
@@ -458,7 +465,7 @@ const artworkCache=new Map();
 let localArtwork=false;
 function pieceFilename(p){return (side(p)===1?'w':'b')+p.toUpperCase()+'.svg';}
 function artworkUrl(set,p){return (localArtwork?'pieces/':remoteRoot)+set+'/'+pieceFilename(p);}
-function pieceImage(p){
+function pieceImage(p,context){
   const img=document.createElement('img');img.className='piece';img.alt='';img.draggable=false;
   const set=preferences.pieces,url=artworkUrl(set,p),cached=artworkCache.get(url);
   img.src=cached===false?pieceImages[p]:url;
@@ -469,7 +476,16 @@ function pieceImage(p){
     if(preferences.pieces===set)$('pieceLoadNotice').hidden=false;
   });
   if(cached===false)$('pieceLoadNotice').hidden=false;
+  if(context && rotateTurnView){
+    img.style.transform=context==='drag'?'translate(-50%,-50%) rotate(180deg)':'rotate(180deg)';
+  }
   return img;
+}
+let rotateTurnView=false;
+function orientTurnView(state,done,at){
+  const player=done&&at>0?history[at-1].t:state.t;
+  rotateTurnView=config?.mode==='local' && !!config.rotatePieces && player!==boardOrientation;
+  $('seq').style.transform=rotateTurnView?'rotate(180deg)':'';
 }
 function allowsClick(){return preferences.input!=='drag';}
 function allowsDrag(){return preferences.input!=='click';}
@@ -621,7 +637,7 @@ function moveDrag(event){
   if(!drag.active){
     if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<5)return;
     drag.active=true;selected=drag.from;
-    const ghost=pieceImage(drag.state.b[drag.from]),size=drag.element.getBoundingClientRect().width*.9;
+    const ghost=pieceImage(drag.state.b[drag.from],'drag'),size=drag.element.getBoundingClientRect().width*.9;
     ghost.className='drag-ghost';ghost.style.width=ghost.style.height=size+'px';
     document.body.append(ghost);drag.ghost=ghost;
     $('board').setPointerCapture(event.pointerId);render();
@@ -828,6 +844,7 @@ function renderMaterial(s){
     el.className='material-count '+name.toLowerCase();
     el.replaceChildren();
     const strip=document.createElement('span');strip.className='material-strip';
+    if(rotateTurnView)strip.style.transform='rotate(180deg)';
     const pieces=document.createElement('span');pieces.className='material-pieces';
     for(const piece of data.captured){
       const img=pieceImage(piece);
@@ -880,14 +897,14 @@ function renderPromotion(s,review,done){
   squares.find(([i])=>i===from)?.[1].classList.add('promoting-source');
   const previousFocus=choices.contains(document.activeElement)?document.activeElement.dataset.promotion:null;
   const opening=renderedPromotion!==pending;
-  const signature=[from,to,s.t,preferences.pieces,localArtwork].join(':');
+  const signature=[from,to,s.t,preferences.pieces,localArtwork,boardOrientation,rotateTurnView].join(':');
   if(opening||choices.dataset.signature!==signature){
     choices.dataset.signature=signature;choices.replaceChildren();
     for(const type of promotionOrder){
       if(!pending.some(m=>m[2]===type))continue;
       const b=document.createElement('button');b.type='button';b.dataset.promotion=type;
       b.title=promotionNames[type];b.setAttribute('aria-label','Promote to '+promotionNames[type]);
-      b.append(pieceImage(s.t===1?type.toUpperCase():type));
+      b.append(pieceImage(s.t===1?type.toUpperCase():type,'promotion'));
       b.onclick=()=>selectPromotion(type);choices.append(b);
     }
     const focus=choices.querySelector(`[data-promotion="${previousFocus||'q'}"]`);
@@ -981,8 +998,9 @@ $('historyFirst').disabled=$('historyPrev').disabled=at===0;
 $('historyNext').disabled=$('historyLive').disabled=at===end;
 $('historyPosition').textContent=(at?'Move '+moveNumber(history[at-1].n)+' · '+color(history[at-1].t)+(at>1&&history[at-2].t===history[at-1].t?' (2/2)':history[at].t===history[at-1].t?' (1/2)':''):'Start')+(end?' / '+moveNumber(history[end-1].n):'')+(analysisMode()?' · Analysis':review?' · Review':' · Live');
 $('reviewStatus').hidden=!review;
-$('reviewStatus').textContent=review?'Read-only history. Live game: '+finished(history[cursor]).text+(thinking?' · Thinking…':'')+'. Return to the latest position to play.':'';$('engineCredits').hidden=config?.mode!=='rated'&&!analysisMode();$('engine').textContent=config?.mode==='rated'?'Computer · Level '+config.level+' (~'+(config.level*200)+' Elo)'+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=review||!paused||!isBotTurn()||st.done;renderSequence(s.n,st.done);renderMaterial(s);
-for(const [i,el] of squares){const p=s.b[i];el.className='square '+(((i>>4)+(i&7))%2?'dark':'light')+(highlights.first.includes(i)?' first':'')+(highlights.last.includes(i)?' last':'')+(selected===i?' selected':'')+(targets.has(i)?' target':'')+(targets.has(i)&&p!=='.'?' capture':'');el.disabled=review||isBotTurn()||st.done||onlineBlocked();el.replaceChildren();el.setAttribute('aria-label',sq(i)+(p==='.'?' empty':' '+color(side(p))+' '+({p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'})[p.toLowerCase()]));if(p!=='.')el.append(pieceImage(p));if(drag?.active&&drag.from===i)el.classList.add('drag-source');for(const [show,cl,label] of [[(i&7)===(boardOrientation===-1?7:0),'rank',8-(i>>4)],[(i>>4)===(boardOrientation===-1?0:7),'file',sq(i)[0]]])if(show&&preferences.coordinates==='inside'){const c=document.createElement('span');c.className='coord '+cl;c.textContent=label;el.append(c);}}
+$('reviewStatus').textContent=review?'Read-only history. Live game: '+finished(history[cursor]).text+(thinking?' · Thinking…':'')+'. Return to the latest position to play.':'';$('engineCredits').hidden=config?.mode!=='rated'&&!analysisMode();$('engine').textContent=config?.mode==='rated'?'Computer · Level '+config.level+' (~'+(config.level*200)+' Elo)'+(engineDetail?' · '+engineDetail:''):'';$('resume').hidden=review||!paused||!isBotTurn()||st.done;
+orientTurnView(s,st.done,at);renderSequence(s.n,st.done);renderMaterial(s);
+for(const [i,el] of squares){const p=s.b[i];el.className='square '+(((i>>4)+(i&7))%2?'dark':'light')+(highlights.first.includes(i)?' first':'')+(highlights.last.includes(i)?' last':'')+(selected===i?' selected':'')+(targets.has(i)?' target':'')+(targets.has(i)&&p!=='.'?' capture':'');el.disabled=review||isBotTurn()||st.done||onlineBlocked();el.replaceChildren();el.setAttribute('aria-label',sq(i)+(p==='.'?' empty':' '+color(side(p))+' '+({p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'})[p.toLowerCase()]));if(p!=='.')el.append(pieceImage(p,'board'));if(drag?.active&&drag.from===i)el.classList.add('drag-source');for(const [show,cl,label] of [[(i&7)===(boardOrientation===-1?7:0),'rank',8-(i>>4)],[(i>>4)===(boardOrientation===-1?0:7),'file',sq(i)[0]]])if(show&&preferences.coordinates==='inside'){const c=document.createElement('span');c.className='coord '+cl;c.textContent=label;el.append(c);}}
 syncAnnotations(s);renderPromotion(s,review,st.done);
 $('undo').disabled=review||cursor===0;$('help').textContent=review?'Use the arrows or select a move to review.':st.done?'Game finished.':onlineBlocked()?(!room?.joined?'Share the invitation link.':!netConnected?'Connection interrupted.':netBusy?'Sending move…':'Waiting for your friend to move.'):isBotTurn()?(paused?'Computer paused. Resume to continue.':'Computer to move.'):pending?'Choose a promotion piece.':selected>=0?'Choose a highlighted destination.':(preferences.input==='click'?'Click':preferences.input==='drag'?'Drag':'Click or drag')+' a '+color(s.t).toLowerCase()+' piece.';renderHistory(at,end,review);onlineInfo();$('analysisPanel').hidden=!analysisMode();$('historyTitle').textContent=analysisMode()?'Analysis moves':'Move history';const showReviewTools=!analysisMode()&&finished(history[cursor]).done;$('exportGame').hidden=!showReviewTools;$('openAnalysis').hidden=!showReviewTools;$('openAnalysis').disabled=!showReviewTools;$('openAnalysis').title='Open a separate analysis board';if(analysisMode())refreshAnalysis();showGameResult();}
 
@@ -1011,14 +1029,25 @@ function scheduleBot(){
   };
   try{if(!variantWorker)variantWorker=new Worker('/engine/fairy-worker.js',{type:'module'});variantWorker.onmessage=e=>{if(e.data.error){clearTimeout(timeout);fail();}else finish(e.data.moves);};variantWorker.onerror=()=>{clearTimeout(timeout);fail();};variantWorker.postMessage({moves:historyMoves(history,cursor),level:config.level,seed:crypto.getRandomValues(new Uint32Array(1))[0]});}catch{clearTimeout(timeout);fail();}
 }
-function initLocalAutoFlip(){
-  const checkbox=$('localAutoFlip'),key='tm-chess-local-auto-flip';
-  try{checkbox.checked=localStorage.getItem(key)!=='false';}catch{}
-  checkbox.addEventListener('change',()=>{
-    try{localStorage.setItem(key,String(checkbox.checked));}catch{}
+function initLocalOrientation(){
+  const group=$('localOrientation'),key='tm-chess-local-orientation';
+  let choice=window.matchMedia?.('(pointer: coarse)').matches?'pieces':'board';
+  try{
+    const saved=localStorage.getItem(key);
+    if(['board','pieces','none'].includes(saved)){
+      choice=saved;
+    }else{
+      const auto=localStorage.getItem('tm-chess-local-auto-flip');
+      if(auto==='true')choice='board';
+      if(auto==='false')choice=localStorage.getItem('tm-chess-local-rotate-pieces')==='false'?'none':'pieces';
+    }
+  }catch{}
+  for(const option of group.querySelectorAll('input'))option.checked=option.value===choice;
+  group.addEventListener('change',event=>{
+    try{localStorage.setItem(key,event.target.value);}catch{}
   });
 }
-initLocalAutoFlip();
+initLocalOrientation();
 const GAME_MODES=Object.freeze(['online','rated','local','analysis']);
 function syncModeTabs(mode){
   for(const value of GAME_MODES){
@@ -1079,7 +1108,11 @@ $('begin').onclick=()=>{
   cancelBot();
   const h=$('human').value;
   config={mode,human:h==='random'?(Math.random()<.5?1:-1):Number(h),level:mode==='rated'?level:null,profile};
-  if(mode==='local')config.autoFlip=$('localAutoFlip').checked;
+  if(mode==='local'){
+    const orientation=$('localOrientation').querySelector('input:checked').value;
+    config.autoFlip=orientation==='board';
+    config.rotatePieces=orientation==='pieces';
+  }
   shownResult=null;history=[start()];cursor=0;reviewCursor=null;paused=false;engineDetail='';resetSelection();orientBoard(mode==='local'?1:config.human);
   $('setup').hidden=true;$('layout').hidden=false;render();scheduleBot();
 };
