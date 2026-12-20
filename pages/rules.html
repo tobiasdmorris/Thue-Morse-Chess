@@ -200,6 +200,21 @@
                     max-width:460px
                 }
             }
+
+            :root { --ink:#12695f; --wash:#e6f4ef; --line:#80808055 }
+            @media(prefers-color-scheme:dark) {
+                :root { --ink:#78dfca; --wash:#183630 }
+            }
+            figure,fieldset { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:12px; min-width:0 }
+            figcaption,.note { font-size:.9rem; line-height:1.5; margin:12px 0 0 }
+            .bits,.turns { display:flex; justify-content:center; gap:clamp(2px,.65vw,6px); margin:6px auto }
+            .bits span,.turns span { display:grid; place-items:center; height:clamp(24px,6vw,40px); flex:0 1 40px;
+                font:bold clamp(12px,3.6vw,19px) monospace; border-radius:4px; border:1px solid #899398 }
+            .bits span { width:calc((100% - 15 * clamp(2px,.65vw,6px)) / 16); flex:none; max-width:40px }
+            .zero { background:#fff; color:#192429 }
+            .one { background:#223137; color:white }
+            .turns .double { flex-basis:86px }
+            .turns { max-width:720px }
         </style>
     </head>
     <body>
@@ -219,36 +234,17 @@
 
             <article>
                 <h1>Thue–Morse Chess Rules</h1>
-                <p class="lede">Thue–Morse chess uses the usual board and pieces. The side to move follows the Thue–Morse sequence, giving each player one or two consecutive moves per turn.</p>
+                <p class="lede">Thue–Morse chess uses the usual board and pieces. Piece movement and promotion otherwise follow ordinary chess. Players may also agree to a draw or resign.
 
                 <h2>Turn order</h2>
-                <p>White moves once, Black twice, White once, Black once, White twice, then Black twice. The sequence continues according to the parity of the number of ones in the binary representation of the zero-based ply index: even means White, odd means Black.</p>
-                <div class="turn-visual" aria-label="Opening turn order">
-                    <div class="turn-card white">
-                        <b>White</b>
-                        <span>ply 1</span>
-                    </div>
-                    <div class="turn-card black">
-                        <b>Black</b>
-                        <span>plies 2–3</span>
-                    </div>
-                    <div class="turn-card white">
-                        <b>White</b>
-                        <span>ply 4</span>
-                    </div>
-                    <div class="turn-card black">
-                        <b>Black</b>
-                        <span>ply 5</span>
-                    </div>
-                    <div class="turn-card white">
-                        <b>White</b>
-                        <span>plies 6–7</span>
-                    </div>
-                    <div class="turn-card black">
-                        <b>Black</b>
-                        <span>plies 8–9</span>
-                    </div>
-                </div>
+                <p>The side to move follows the <a href="/sequence">Thue–Morse sequence</a>, giving each player one or two consecutive moves per turn.</p>White moves once, Black twice, White once, Black once, White twice, then Black twice.</p>
+            <div class="turns" aria-hidden="true">
+                1. <span class="zero">W</span><span class="one">B</span><span class="one">B</span>
+                 2. <span class="zero">W</span><span class="one">B</span>
+                 3. <span class="zero">W</span><span class="zero">W</span><span class="one">B</span><span class="one">B</span>
+                 4. <span class="zero">W</span><span class="zero">W</span><span class="one">B</span>
+                 5. <span class="zero">W</span><span class="one">B</span><span class="one">B</span>
+            </div>      
                 <p>Notation groups White and Black turns into numbered moves: <code>1. e4; e5, d5 2. Nf3; Nc6</code>. See <a href="/notation">TPGN notation</a>.</p>
 
                 <h2>Winning the game</h2>
@@ -1044,6 +1040,7 @@
                 <h2>Draws</h2>
                 <p><strong>50-move rule:</strong> The game is drawn after 50 numbered moves (100 player turns) without a pawn move or capture.</p>
                 <p><strong>Threefold repetition:</strong> The game is drawn if the same position occurs three times with the same legal rights, side to move and turn length.</p>
+                <p><strong>Insufficient material:</strong> There is no automatic draw for insufficient material.</p>
                 <p><strong>Stalemate:</strong> The player to move is not in check and has no legal turn.</p>
                 <div class="diagram-grid">
                     <figure class="chess-figure">
@@ -1463,10 +1460,6 @@
                         </figcaption>
                     </figure>
                 </div>
-
-                <h2>Other rules</h2>
-                <p>Piece movement and promotion otherwise follow ordinary chess. Players may also agree to a draw; a player who resigns loses. There is no automatic draw for insufficient material.</p>
-            </article>
 
             <footer>
                 <a href="/">Play Thue–Morse chess</a>
