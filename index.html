@@ -189,6 +189,29 @@
       right: 4px
     }
 
+    @keyframes loading-spin {
+      to { transform: rotate(1turn); }
+    }
+
+    .is-loading::before {
+      content: "";
+      display: inline-block;
+      box-sizing: border-box;
+      width: 1em;
+      height: 1em;
+      margin-inline-end: .45em;
+      vertical-align: -.14em;
+      border: .14em solid currentColor;
+      border-inline-end-color: transparent;
+      border-bottom-color: color-mix(in srgb, currentColor 28%, transparent);
+      border-radius: 50%;
+      animation: loading-spin .8s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .is-loading::before { animation: none; }
+    }
+
     .status {
       font-weight: 700;
       font-size: 1.15rem;
@@ -1808,8 +1831,9 @@
             <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3; Nc6 *. Paste a record or open a .tpgn file.</p>
             <textarea id="analysisImport" aria-label="TPGN game record" placeholder="1. e4; e5, d5 *"
               spellcheck="false"></textarea>
-            <div class="actions"><button
-                id="analysisExport">Download .tpgn file</button><button id="analysisOpenFile">Open .tpgn file</button><input id="analysisTpgnFile" type="file" accept=".tpgn,text/plain" hidden><button id="analysisNotation">Copy TPGN</button><button id="analysisLoad">Load TPGN</button></div>
+            <div class="actions"><button id="analysisLoad">Load TPGN</button><button id="analysisOpenFile">Open
+                .tpgn</button><input id="analysisTpgnFile" type="file" accept=".tpgn,text/plain" hidden><button
+                id="analysisExport">Download .tpgn</button><button id="analysisNotation">Copy TPGN</button></div>
           </details>
           <p id="analysisMessage" class="muted" aria-live="polite"></p>
         </section>
@@ -2760,6 +2784,8 @@
     }
     function render() {
       renderOutsideCoordinates(); if (drag && drag.orientation !== boardOrientation) cancelDrag(); const at = displayedCursor(), review = viewingHistory(), end = historyEnd(), s = history[at], moves = legal(s), st = review ? status(s, moves) : finished(s, moves), highlights = moveHighlights(history, at), targets = new Set(review ? [] : moves.filter(m => m[0] === selected).map(m => m[1])); $('status').textContent = (analysisMode() ? 'Analysis · ' : review ? 'Review · ' : '') + st.text + (!review && thinking ? ' · Thinking…' : '');
+      $('status').classList.toggle('is-loading', thinking && !review);
+      $('reviewStatus').classList.toggle('is-loading', thinking && review);
       $('historyFirst').disabled = $('historyPrev').disabled = at === 0;
       $('historyNext').disabled = $('historyLive').disabled = at === end;
       $('historyPosition').textContent = (at ? 'Move ' + moveNumber(history[at - 1].n) + ' · ' + color(history[at - 1].t) + (at > 1 && history[at - 2].t === history[at - 1].t ? ' (2/2)' : history[at].t === history[at - 1].t ? ' (1/2)' : '') : 'Start') + (end ? ' / ' + moveNumber(history[end - 1].n) : '') + (analysisMode() ? ' · Analysis' : review ? ' · Review' : ' · Live');
@@ -2973,7 +2999,9 @@
       $('setup').hidden = true; $('layout').hidden = false; orientBoard(data.color); render(); queuePoll(netGeneration);
     }
     async function enterRoom(joinId = '') {
-      if (setupBusy) return; setupBusy = true; setupFields(); $('setupError').textContent = 'Connecting…';
+      if (setupBusy) return; setupBusy = true; setupFields();
+      $('setupError').classList.add('is-loading');
+      $('setupError').textContent = 'Connecting…';
       try {
         if (!/^https?:$/.test(location.protocol)) throw new Error('Start the included Node server or open the published site to play online.');
         if (joinId && !roomPattern.test(joinId)) throw new Error('Invalid room link.');
@@ -2983,7 +3011,11 @@
         const data = joinId ? await api('/' + joinId + '/join', token, {}) : await api('', token, { color: h === 'random' ? 'random' : Number(h) });
         openRoom(data, token); $('setupError').textContent = '';
       } catch (e) { $('setupError').textContent = e.message; }
-      finally { setupBusy = false; setupFields(); }
+      finally {
+        $('setupError').classList.remove('is-loading');
+        setupBusy = false;
+        setupFields();
+      }
     }
     async function sendOnline(action, move, offerId) {
       if (!room || netBusy || !netConnected) return;
@@ -3141,6 +3173,7 @@
     let originalAnalysis = null, analysisWorker = null, analysisTimer = null, analysisTimeout = null, analysisToken = 0, analysisKey = '', analysisRunning = false, analysisResult = null;
     const analysisCache = new Map();
     function stopAnalysis() {
+      $('analysisDetails').classList.remove('is-loading');
       analysisToken++; clearTimeout(analysisTimer); clearTimeout(analysisTimeout); analysisTimer = analysisTimeout = null;
       if (analysisWorker) { analysisWorker.terminate(); analysisWorker = null; }
       analysisRunning = false; analysisKey = ''; analysisResult = null;
@@ -3199,7 +3232,8 @@
       if (score.type === 'mate') return value > 0 ? '+M' + value : value < 0 ? '−M' + Math.abs(value) : 'M0';
       return (value > 0 ? '+' : value < 0 ? '−' : '') + (Math.abs(value) / 100).toFixed(2);
     }
-    function paintAnalysis(result, message = '') {
+    function paintAnalysis(result, message = '', loading = false) {
+      $('analysisDetails').classList.toggle('is-loading', loading);
       analysisResult = result; const state = history[cursor]; const score = result?.score;
       $('analysisEvaluation').textContent = formatEvaluation(score);
       $('evalWhite').style.width = (score ? score.type === 'mate' ? (score.value > 0 ? 100 : score.value < 0 ? 0 : 50) : 50 + 50 * Math.tanh(score.value / 400) : 50) + '%';
@@ -3233,7 +3267,7 @@
       if (end.done) { const score = end.winner === 0 ? { type: 'cp', value: 0 } : { type: 'mate', value: end.winner }; paintAnalysis({ score }, end.text); $('analysisEvaluation').textContent = end.winner === 0 ? 'Draw' : color(end.winner) + ' wins'; return; }
       if (!enabled) { paintAnalysis(null, 'Engine disabled.'); return; }
       if (analysisCache.has(key)) { paintAnalysis(analysisCache.get(key)); return; }
-      paintAnalysis(null, 'Analysing position…');
+      paintAnalysis(null, 'Analysing position…', true);
       const fail = message => { if (token !== analysisToken) return; stopAnalysis(); analysisKey = key; paintAnalysis(null, 'Search failed: ' + message); };
       analysisTimer = setTimeout(() => {
         analysisTimer = null; analysisRunning = true;
@@ -3489,7 +3523,7 @@
           if(t===-1)el.className='pe-black';
           if(i===n)el.setAttribute('aria-current','step');
           el.textContent=(t===1?'W ':'B ')+(i+1);
-          const label=document.createElement('small');label.textContent='Mv '+num;el.append(label);
+          const label=document.createElement('small');label.textContent='Mv'+num;el.append(label);
           el.onclick=()=>{selectPly(i);scroll.focus({preventScroll:true});};fragment.append(el);
         }
         strip.replaceChildren(fragment);
@@ -3503,7 +3537,7 @@
         const second = i > 0 && turn(i - 1) === t;
         const double = second || turn(i + 1) === t;
         $('peSide').textContent=color(t)+' to move';
-        $('peInfo').textContent='Move '+num+' · Ply '+(i+1)+' · '+(!double?'Single turn':second?'Second of two':'First of two');
+        $('peInfo').textContent='Mv'+num+' · Ply '+(i+1)+' · '+(!double?'Single turn':second?'Second of two':'First of two');
         $('pePrev').disabled=!n;$('peNext').disabled=num===9999&&i+1===starts[num];
         scroll.scrollLeft=(i+.5)*step-scroll.clientWidth/2;drawStrip();
       }
