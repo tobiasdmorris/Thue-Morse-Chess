@@ -3,6 +3,10 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <functional>
+#ifdef __EMSCRIPTEN__
+#include <emscripten/val.h>
+#endif
 #include "bitboard.h"
 #include "endgame.h"
 #include "position.h"
@@ -38,20 +42,25 @@ void initialize() {
     initialized = true;
 }
 
-class OutputCapture {
-    std::ostringstream stream;
+class OutputCapture : public std::stringbuf {
+    std::function<void(const std::string&)> callback;
+    size_t offset = 0;
     std::streambuf* previous;
 public:
-    OutputCapture() : previous(std::cout.rdbuf(stream.rdbuf())) {}
+    OutputCapture(std::function<void(const std::string&)> cb) : callback(cb), previous(std::cout.rdbuf(this)) {}
+    int sync() override {
+        if (callback) { auto output = str(); callback(output.substr(offset)); offset = output.size(); }
+        return 0;
+    }
     ~OutputCapture() { std::cout.rdbuf(previous); }
-    std::string text() const { return stream.str(); }
+    std::string text() const { return str(); }
 };
 }
 
 static std::string runSearchImpl(const std::string& fen, const std::string& history,
-                      int nodes, int depth, int skill, bool perft, int multiPV) {
+                      int nodes, int depth, int skill, bool perft, int multiPV, bool extended = false, std::function<void(const std::string&)> callback = {}) {
     initialize();
-    if (nodes < 1 || nodes > 1048576 || depth < 1 || depth > 20 || skill < -20 || skill > 20 || multiPV < 1 || multiPV > 10)
+    if (nodes < (extended ? 0 : 1) || nodes > (extended ? 33554432 : 1048576) || depth < (extended ? 0 : 1) || depth > (extended ? 40 : 20) || skill < -20 || skill > 20 || multiPV < 1 || multiPV > (extended ? 20 : 10))
         return "error Invalid search profile";
     Options["Skill Level"] = std::to_string(skill);
     Options["MultiPV"] = std::to_string(multiPV);
@@ -73,7 +82,7 @@ static std::string runSearchImpl(const std::string& fen, const std::string& hist
     limits.nodes = nodes;
     limits.depth = depth;
     limits.perft = perft ? 1 : 0;
-    OutputCapture capture;
+    OutputCapture capture(callback);
     Threads.start_thinking(pos, states, limits);
     return capture.text();
 }
@@ -90,7 +99,12 @@ std::string runAnalysis(const std::string& fen, const std::string& history,
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/bind.h>
+std::string runLiveAnalysis(const std::string& fen, const std::string& history, int nodes, int depth, int multiPV, emscripten::val callback) {
+    return runSearchImpl(fen, history, nodes, depth, 20, false, multiPV, true,
+        [callback](const std::string& report) { callback(report); });
+}
 EMSCRIPTEN_BINDINGS(thue_browser) {
+    emscripten::function("runLiveAnalysis", &runLiveAnalysis);
     emscripten::function("runSearch", &runSearch);
     emscripten::function("runAnalysis", &runAnalysis);
 }

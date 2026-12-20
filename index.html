@@ -1871,13 +1871,17 @@
                 <option value="32768">Quick</option>
                 <option value="131072" selected>Normal</option>
                 <option value="1048576">Deep</option>
+                <option value="4194304">Very deep</option>
+                <option value="16777216">Extensive</option>
+                <option value="33554432">Maximum</option>
+                <option value="0">Unlimited</option>
               </select></label><label>Lines <select id="analysisLines">
                 <option>1</option>
                 <option>2</option>
                 <option selected>3</option>
                 <option>4</option>
-                <option>5</option>
-              </select></label><button id="analysisRetry" type="button" hidden>Retry</button></div>
+                <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+              </select></label><button id="analysisStop" type="button">Stop</button><button id="analysisRetry" type="button" hidden>Retry</button></div>
           <p id="analysisEvaluation" aria-live="polite">—</p>
           <div class="eval-track" aria-label="White and Black evaluation balance">
             <div id="evalWhite"></div>
@@ -3314,7 +3318,7 @@
       $('analysisEvaluation').textContent = formatEvaluation(score);
       $('evalWhite').style.width = (score ? score.type === 'mate' ? (score.value > 0 ? 100 : score.value < 0 ? 0 : 50) : 50 + 50 * Math.tanh(score.value / 400) : 50) + '%';
       if (loading) $('analysisDetails').replaceChildren(loadingText(message));
-      else $('analysisDetails').textContent = message || [result?.depth != null ? 'Depth ' + result.depth : '', result?.nodes != null ? result.nodes.toLocaleString() + ' nodes' : '', score ? score.value > 0 ? 'White advantage' : score.value < 0 ? 'Black advantage' : 'Equal' : ''].filter(Boolean).join(' · ');
+      else $('analysisDetails').textContent = message || [result?.depth != null ? 'Depth ' + result.depth : '', result?.nodes != null ? result.nodes.toLocaleString() + ' nodes' : '', result?.nps != null ? result.nps.toLocaleString() + ' n/s' : '', result?.elapsed != null ? (result.elapsed / 1000).toFixed(1) + ' s' : '', score ? score.value > 0 ? 'White advantage' : score.value < 0 ? 'Black advantage' : 'Equal' : ''].filter(Boolean).join(' · ');
       const best = result?.moves ?? [], pv = result?.pv ?? [], labels = lineLabels(state, best);
       $('analysisBest').disabled = !best.length || labels.length !== best.length;
       $('analysisBest').textContent = labels.length ? 'Recommended: ' + groupedNotation(labels) : 'Recommended turn: —';
@@ -3335,31 +3339,33 @@
     }
     function refreshAnalysis() {
       const state = history[cursor], moves = historyMoves(history, cursor), budget = Number($('analysisBudget').value), enabled = $('analysisEnabled').checked;
-      const multiPV = Number($('analysisLines').value), key = JSON.stringify([moves, budget, enabled, multiPV]);
+      const multiPV = Number($('analysisLines').value), key = JSON.stringify([history[0].custom ? history[0] : null, moves, budget, enabled, multiPV]);
       $('analysisMainline').disabled = history.length === originalAnalysis?.length && history.every((s, i) => s === originalAnalysis[i]);
-      if (key === analysisKey) { if (analysisResult?.lines?.length) paintAnalysis(analysisResult); return; }
-      if (analysisRunning || analysisTimer !== null) stopAnalysis();
+      if (key === analysisKey) return;
+      stopAnalysis();
+      $('analysisStop').textContent = 'Stop';
       analysisKey = key; const token = ++analysisToken;
       const end = status(state);
       if (end.done) { const score = end.winner === 0 ? { type: 'cp', value: 0 } : { type: 'mate', value: end.winner }; paintAnalysis({ score }, end.text); $('analysisEvaluation').textContent = end.winner === 0 ? 'Draw' : color(end.winner) + ' wins'; return; }
       if (!enabled) { paintAnalysis(null, 'Engine disabled.'); return; }
-      if (analysisCache.has(key)) { paintAnalysis(analysisCache.get(key)); return; }
+      if (budget !== 0 && analysisCache.has(key)) { paintAnalysis(analysisCache.get(key)); return; }
       paintAnalysis(null, 'Analysing position', true);
-      const fail = message => { if (token !== analysisToken) return; stopAnalysis(); analysisKey = key; paintAnalysis(null, 'Search failed: ' + message); };
+      const fail = message => { if (token !== analysisToken) return; const result = analysisResult; stopAnalysis(); analysisKey = key; paintAnalysis(result, 'Search failed: ' + message); $('analysisStop').textContent = 'Start'; };
       analysisTimer = setTimeout(() => {
         analysisTimer = null; analysisRunning = true;
         try {
           analysisWorker ??= new Worker('/engine/fairy-worker.js', { type: 'module' });
           analysisWorker.onmessage = ({ data }) => {
             if (token !== analysisToken) return;
-            clearTimeout(analysisTimeout); analysisTimeout = null; analysisRunning = false;
+            if (!data.progress) { clearTimeout(analysisTimeout); analysisTimeout = null; analysisRunning = false; $('analysisStop').textContent = 'Start'; }
             if (data.error) { fail(data.error); return; }
             const result = data.analysis;
             if (!result || !Array.isArray(result.moves) || !Array.isArray(result.pv) || !Array.isArray(result.lines)) { fail('Invalid engine response'); return; }
-            analysisCache.set(key, result); if (analysisCache.size > 80) analysisCache.delete(analysisCache.keys().next().value); paintAnalysis(result);
+            if (data.progress) { paintAnalysis(result); return; }
+            if (budget !== 0) analysisCache.set(key, result); if (analysisCache.size > 80) analysisCache.delete(analysisCache.keys().next().value); paintAnalysis(result);
           };
           analysisWorker.onerror = () => fail('Engine worker unavailable');
-          analysisTimeout = setTimeout(() => fail('Timed out'), 180000);
+          if (budget !== 0) analysisTimeout = setTimeout(() => fail('Timed out'), 600000);
           analysisWorker.postMessage({ type: 'analysis', moves, nodes: budget, multiPV, root: history[0].custom ? history[0] : undefined });
         } catch (error) { fail(error.message); }
       }, 180);
@@ -3368,6 +3374,11 @@
     $('analysisEnabled').onchange = refreshAnalysis;
     $('analysisBudget').onchange = refreshAnalysis;
     $('analysisLines').onchange = refreshAnalysis;
+    $('analysisStop').onclick = () => {
+      if (analysisRunning || analysisTimer !== null) {
+        const result = analysisResult, key = analysisKey; stopAnalysis(); analysisKey = key; paintAnalysis(result); $('analysisDetails').append(' · Stopped'); $('analysisStop').textContent = 'Start';
+      } else { $('analysisEnabled').checked = true; analysisCache.delete(analysisKey); stopAnalysis(); refreshAnalysis(); }
+    };
     $('analysisRetry').onclick = () => { stopAnalysis(); refreshAnalysis(); };
     $('analysisBest').onclick = () => { if (analysisResult?.moves?.length) playAnalysisMoves(analysisResult.moves); };
     $('analysisMainline').onclick = () => { if (!analysisMode() || !originalAnalysis) return; history = originalAnalysis.slice(); cursor = Math.min(cursor, history.length - 1); resetSelection(); render(); };

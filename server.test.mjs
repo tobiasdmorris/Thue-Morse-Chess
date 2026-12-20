@@ -291,7 +291,7 @@ test('MultiPV selects the latest complete common-depth batch, not mixed or bound
  assert.deepEqual(result.lines.map(x=>x.score.value),[-150,-100,-50]);
  assert.deepEqual(result.lines.map(x=>x.pv),[['d7d5','c7c6'],['e7e6','d7d5'],['g8f6','a7a6']]);
  assert.equal(parseAnalysis(reports,state,1).depth,5);
- assert.throws(()=>analyzePosition({},['b1c3'],131072,6),/Invalid line count/);
+ assert.throws(()=>analyzePosition({},['b1c3'],131072,11),/Invalid line count/);
 });
 
 test('TPGN exports and imports grouped SAN, headers, partial turns, and completed games',async()=>{
