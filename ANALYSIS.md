@@ -9,7 +9,7 @@ node tools/verify-browser.mjs
 npm start
 ```
 
-Open http://localhost:3100/#analysis=b1c3 and expand Engine settings. By default, analysis uses three lines, eight seconds of engine time and a 32 MB hash table. Engine startup adds some latency. A search can finish early or run slightly over the selected time. For continuous analysis choose Unlimited with the search cap set to None. Stop retains the displayed lines. Start launches a fresh search.
+Open http://localhost:3100/#analysis=b1c3 and expand Engine settings. By default, analysis uses three lines, eight seconds of engine time and a 32 MB hash table. Engine startup adds some latency. A search can finish early or run slightly over the selected time. For continuous analysis choose Unlimited. Stop retains the displayed lines. Start launches a fresh search.
 
 ## Hosting
 

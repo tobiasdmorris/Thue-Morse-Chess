@@ -808,7 +808,8 @@ test('analysis offers five line counts and defaults to eight seconds',async()=>{
  const options=id=>html.split('<select id="'+id+'">')[1].split('</select>')[0];
  assert.deepEqual([...options('analysisLines').matchAll(/<option[^>]*>(\d+)</g)].map(m=>Number(m[1])),[1,2,3,4,5]);
  assert.match(options('analysisTime'),/value="8" selected/);
- assert.match(options('analysisBudget'),/^\s*<option value="0">None/);
+ assert.doesNotMatch(html,/analysisBudget|Search cap/i);
+ assert.match(html,/analysisWorker\.postMessage\(\{ type: 'analysis', moves, nodes: 0, multiPV, millis/);
 });
 
 test('opening previews contain legal full turns for the initial position and every first move',async()=>{

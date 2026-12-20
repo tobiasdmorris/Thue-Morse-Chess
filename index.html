@@ -1904,11 +1904,6 @@
                 <option value="16">16 MB</option><option selected value="32">32 MB</option>
                 <option value="64">64 MB</option><option value="128">128 MB</option>
               </select></label>
-              <label>Search cap <select id="analysisBudget">
-                <option value="0">None</option><option value="32768">Quick</option><option value="131072">Normal</option>
-                <option value="1048576">Deep</option><option value="4194304">Very deep</option>
-                <option value="16777216">Extensive</option><option value="33554432">Maximum</option>
-              </select></label>
               <label><input type="checkbox" id="analysisBook" checked> Opening preview</label>
             </div>
             <p class="muted" id="analysisThreadHint"></p>
@@ -3373,7 +3368,7 @@
         row.append(scoreLabel, notationLine); panel.append(row);
       }
       if (!loading && result && lines.length < Math.min(Number($('analysisLines').value), legal(state).length) && !message) {
-        const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Only ' + lines.length + ' complete search line(s) within this budget.'; panel.append(note);
+        const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Only ' + lines.length + ' complete search line(s) available for this position.'; panel.append(note);
       }
       panel.scrollTop = scrollTop;
       $('analysisRetry').hidden = !message.startsWith('Search failed');
@@ -3387,7 +3382,7 @@
     $('analysisThreadHint').textContent = maxThreads === 1
       ? 'Only one thread is available in this browser or site configuration.'
       : 'Safe uses up to half the logical processors, capped at four. Memory controls the hash table.';
-    const analysisInputs = ['analysisTime','analysisLines','analysisThreads','analysisHash','analysisBudget','analysisBook'];
+    const analysisInputs = ['analysisTime','analysisLines','analysisThreads','analysisHash','analysisBook'];
     for (const id of analysisInputs) {
       const field = $(id);
       try {
@@ -3402,11 +3397,11 @@
     }
     let openingData;
     function refreshAnalysis() {
-      const state = history[cursor], moves = historyMoves(history, cursor), budget = Number($('analysisBudget').value), enabled = $('analysisEnabled').checked;
+      const state = history[cursor], moves = historyMoves(history, cursor), enabled = $('analysisEnabled').checked;
       const millis = Number($('analysisTime').value) * 1000;
       const threads = Number($('analysisThreads').value), hash = Number($('analysisHash').value);
-      const finite = millis > 0 || budget > 0, book = $('analysisBook').checked;
-      const multiPV = Number($('analysisLines').value), key = JSON.stringify([history[0].custom ? history[0] : null, moves, budget, enabled, multiPV, millis, threads, hash, book]);
+      const finite = millis > 0, book = $('analysisBook').checked;
+      const multiPV = Number($('analysisLines').value), key = JSON.stringify([history[0].custom ? history[0] : null, moves, enabled, multiPV, millis, threads, hash, book]);
       $('analysisMainline').disabled = history.length === originalAnalysis?.length && history.every((s, i) => s === originalAnalysis[i]);
       if (key === analysisKey) return;
       stopAnalysis();
@@ -3451,7 +3446,7 @@
           };
           analysisWorker.onerror = () => fail('Engine worker unavailable');
           if (finite) analysisTimeout = setTimeout(() => fail('Timed out'), 600000);
-          analysisWorker.postMessage({ type: 'analysis', moves, nodes: budget, multiPV, millis, threads, hash, root: history[0].custom ? history[0] : undefined });
+          analysisWorker.postMessage({ type: 'analysis', moves, nodes: 0, multiPV, millis, threads, hash, root: history[0].custom ? history[0] : undefined });
         } catch (error) { fail(error.message); }
       }, 180);
     }
