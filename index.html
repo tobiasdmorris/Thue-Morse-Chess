@@ -485,7 +485,6 @@ let rotateTurnView=false;
 function orientTurnView(state,done,at){
   const player=done&&at>0?history[at-1].t:state.t;
   rotateTurnView=config?.mode==='local' && !!config.rotatePieces && player!==boardOrientation;
-  $('seq').style.transform=rotateTurnView?'rotate(180deg)':'';
 }
 function allowsClick(){return preferences.input!=='drag';}
 function allowsDrag(){return preferences.input!=='click';}
@@ -802,6 +801,7 @@ function renderSequence(ply,done){
     const number=document.createElement('span'), sideLabel=document.createElement('span');
     number.className='token-number';number.textContent=String(n+1);
     sideLabel.className='token-side';sideLabel.textContent=player===1?'W':'B';
+    if(rotateTurnView)number.style.transform=sideLabel.style.transform='rotate(180deg)';
     el.append(number,sideLabel);fragment.append(el);
   }
   $('seq').replaceChildren(fragment);
