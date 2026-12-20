@@ -219,10 +219,10 @@
 
             <article>
                 <h1>The Thue–Morse sequence</h1>
-                <p>You and a friend are sharing some chocolate. The pieces are all different sizes, and you both want the biggest one. You get first pick. What would be a fair way to choose the rest?</p>
-                <p>Suppose you’re A and your friend is B. You take the biggest piece and your friend takes the next biggest. You’ve each had a turn, but you got the better deal.</p>
+                <p>You and a friend are sharing some chocolate. The pieces are all different sizes, and you both want the most chocolate. You get first pick. What would be a fair way to choose the rest?</p>
+                <p>Suppose you’re A and your friend is B. You take the biggest piece and your friend takes the next biggest. You’ve each had a turn, but you got the better deal because you went first.</p>
                 <p>So for the next two pieces, let your friend choose first. That makes the order <strong>A B B A</strong>. You get the biggest and the smallest of the four. Your friend gets the two in the middle.</p>
-                <p>But what if the biggest piece is <em>much</em> bigger? To give your friend the same chance, swap roles for the next four picks. Then swap roles for the next eight.</p>
+                <p>We can continue on like this, <strong>ABBA ABBA ...</strong>, but then your friend would have the advantage. So to give eachother the same chance, you swap roles for the next four picks. Then swap roles for the next eight.</p>
                 <figure>
                     <div class="order" aria-hidden="true">
                         <div>A</div>
@@ -233,25 +233,16 @@
                     </div>
                     <figcaption>Each time, keep the order so far and add a copy with A and B swapped. The shaded letters are the new picks.</figcaption>
                 </figure>
-                <p>Keep going forever and you get the <strong>Thue–Morse sequence</strong>. It can’t guarantee a fair split for arbitrary pieces of chocolate. But for one particular set of eight pieces, it gets the split exactly right. We’ll come back to those.</p>
+                <p>Keep going forever and you get the <strong>Thue–Morse sequence</strong>.</p>
 
                 <h2>Whose move is it?</h2>
-                <p>Give A the white pieces and B the black pieces. Mathematicians usually write the sequence with 0 and 1, so let <strong>0 mean White</strong> and <strong>1 mean Black</strong>.</p>
-                <figure>
-                    <div class="bits" aria-hidden="true"><span class="zero">0</span></div>
-                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span></div>
-                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span></div>
-                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span><span class="one">1</span><span class="zero">0</span><span class="zero">0</span><span class="one">1</span></div>
-                    <div class="bits" aria-hidden="true"><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span><span class="one">1</span><span class="zero">0</span><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span><span class="zero">0</span><span class="one">1</span><span class="zero">0</span><span class="one">1</span><span class="one">1</span><span class="zero">0</span></div>
-                    <figcaption>The same pattern in binary. The first 16 digits are <code>0110 1001 1001 0110</code>. You can also see them in the site icon.</figcaption>
-                </figure>
-                <p>In <a href="/">Thue–Morse chess</a>, each digit gives one player a move. When two neighbouring digits are the same, the player makes both moves in a single turn.</p>
+                <p>In <a href="/">Thue–Morse chess</a>, you give A the white pieces and B the black pieces. This gives the opportunity for players to make two moves in a single turn.</p>
                 <figure>
                     <div class="turns" aria-hidden="true">
-                        <span class="zero">W</span><span class="one double">BB</span><span class="zero">W</span>
-                        <span class="one">B</span><span class="zero double">WW</span><span class="one double">BB</span>
-                        <span class="zero double">WW</span><span class="one">B</span><span class="zero">W</span>
-                        <span class="one double">BB</span><span class="zero">W</span>
+                        <span class="zero">W</span><span class="one">B</span><span class="one">B</span><span class="zero">W</span>
+                        <span class="one">B</span><span class="zero">W</span><span class="zero">W</span><span class="one">B</span><span class="one">B</span>
+                        <span class="zero">W</span><span class="zero">W</span><span class="one">B</span><span class="zero">W</span>
+                        <span class="one">B</span><span class="one">B</span><span class="zero">W</span>
                     </div>
                     <figcaption>The first 16 moves make 11 turns. White plays once, Black twice, White once, Black once, then White twice. Each wide tile is a double turn.</figcaption>
                 </figure>
