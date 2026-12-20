@@ -1587,7 +1587,7 @@
       flex: none;
       margin: 0
     }
-    #positionEditor{width:min(940px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(10px,2vw,20px);border:1px solid #8887;border-radius:14px;background:Canvas;color:CanvasText;overflow:auto}
+    #positionEditor{width:min(1160px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(10px,2vw,20px);border:1px solid #8887;border-radius:14px;background:Canvas;color:CanvasText;overflow:auto}
     #positionEditor::backdrop{background:#10171dcc}
     #positionEditor h2{font-size:1.2rem;margin:0}
     #positionEditor button{min-width:0;min-height:36px;padding:5px 8px;cursor:pointer;touch-action:manipulation}
@@ -1596,7 +1596,7 @@
     .pe-row{justify-content:space-between}
     .pe-tools button,#peScroll{flex:1;min-width:0}
     #peClose,.pe-track>button{font-size:1.4rem;width:34px;line-height:1}
-    .pe-grid{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;margin-top:10px;align-items:start}
+    .pe-grid{display:grid;grid-template-columns:1.22fr 1fr;gap:clamp(18px,2vw,28px);margin-top:10px;align-items:start}
     #peBoard,#pePalette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%}
     #peBoard{aspect-ratio:1;overflow:hidden;border-radius:6px;grid-template-rows:repeat(8,1fr)}
     #pePalette{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
@@ -1608,6 +1608,7 @@
     #positionEditor .piece{position:absolute;width:89%;height:89%;object-fit:contain;pointer-events:none}
     #positionEditor [aria-pressed=true],#peStrip [aria-current=step]{box-shadow:inset 0 0 0 3px #e99522}
     .pe-controls{min-width:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-size:.92rem}
+    .pe-tools + .pe-row{margin-top:clamp(12px,1.5vw,22px)}
     #peScroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:4px}
     #peStrip{position:relative;height:56px}
     #peStrip button{position:absolute;top:0;width:55px;height:56px;font-size:13px;border:1px solid #8e8a83;border-radius:6px;background:#fffcf6;color:#20242b}
@@ -1631,6 +1632,22 @@
     #peBoard button:focus-visible,#pePalette button:focus-visible{outline:3px solid #146fcc;outline-offset:-3px}
     #peBoard button,#pePalette button{width:100%;max-width:100%}
     #peBoard button{height:100%}
+    #positionEditor button[data-draggable] {
+      touch-action: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      cursor: grab;
+    }
+    #peBoard [data-held] .piece { visibility: hidden; }
+    #peBoard [data-drop] { outline: 3px solid #ffcc43; outline-offset: -3px; }
+    #positionEditor .pe-ghost {
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 4px #0005);
+    }
   </style>
 </head>
 
@@ -1843,13 +1860,10 @@
           <button id="peNext" aria-label="Next ply">›</button>
         </div>
         <div id="peInfo" aria-live="polite"></div>
-        <details><summary>Castling and draw rules</summary>
+        <details><summary>Castling rights</summary>
           <div id="peRights"></div>
-          <label>En passant targets <input id="peEp" placeholder="d6, f6" size="9"></label>
-          <label>Quiet turns <input id="peHalf" type="number" min="0" max="99"></label>
-          <label id="pePending"><input id="peReset" type="checkbox"> Pawn move or capture on first ply</label>
         </details>
-        <small>Choose a piece, then tap a square. Right-click to erase. Applying starts a new analysis line.</small>
+        <small>Drag pieces from the palette or board, or tap to place them. Drag off the board or right-click to erase. Applying starts a new analysis line.</small>
         <div id="peError" role="alert"></div>
         <button id="peApply">Analyse position</button>
       </div>
@@ -3290,7 +3304,7 @@
     function initPositionEditor(){
       const dialog=$('positionEditor'),board=$('peBoard'),strip=$('peStrip'),scroll=$('peScroll');
       const turnInput=$('peTurn'),step=60,starts=[0];
-      let b,n,tool,from,rights;
+      let b,n,tool,from,rights,sourcePosition;
       const controls=new Map([['move',$('peMove')],['.',$('peErase')]]);
       const button=label=>{
         const el=document.createElement('button');
@@ -3298,8 +3312,113 @@
       };
       const names={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
       const describe=p=>p==='.'?'empty':color(side(p))+' '+names[p.toLowerCase()];
+      let held = null, suppressClick = false, cancelled = false;
+      const squareIndex = new WeakMap();
+
+      function enableDrag(el, piece, origin = null) {
+        el.setAttribute('data-draggable', 'true');
+        el.onpointerdown = event => {
+          if (held || !event.isPrimary || event.button !== 0) return;
+          el.setPointerCapture(event.pointerId);
+          held = { el, piece, origin, id: event.pointerId, x: event.clientX, y: event.clientY };
+        };
+      }
+
+      function clearHeld() {
+        if (!held) return;
+        const { el, id, ghost, target } = held;
+        held = null;
+        ghost?.remove();
+        target?.removeAttribute('data-drop');
+        el.removeAttribute('data-held');
+        if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+      }
+
+      function cancelHeld() {
+        if (!held) return;
+        cancelled = suppressClick = true;
+        clearHeld();
+      }
+
+      function updateHeld(event) {
+        const { clientX: x, clientY: y } = event;
+        if (!held.ghost) {
+          if (Math.hypot(x - held.x, y - held.y) < 5) return;
+          const ghost = pieceImage(held.piece);
+          ghost.className = 'pe-ghost';
+          ghost.style.width = ghost.style.height = board.getBoundingClientRect().width / 8 + 'px';
+          if (held.origin !== null) held.el.setAttribute('data-held', '');
+          held.ghost = ghost;
+          dialog.append(ghost);
+          suppressClick = true;
+        }
+        held.ghost.style.left = x + 'px';
+        held.ghost.style.top = y + 'px';
+        const target = document.elementFromPoint(x, y)?.closest('#peBoard button');
+        if (target !== held.target) {
+          held.target?.removeAttribute('data-drop');
+          held.target = target;
+          target?.setAttribute('data-drop', '');
+        }
+      }
+
+      dialog.addEventListener('pointerdown', event => {
+        if (!held && event.isPrimary) cancelled = suppressClick = false;
+      }, true);
+      dialog.addEventListener('pointermove', event => {
+        if (held?.id !== event.pointerId) return;
+        if (!(event.buttons & 1) || event.buttons & 2) return cancelHeld();
+        updateHeld(event);
+      });
+      dialog.addEventListener('pointerup', event => {
+        if (held?.id !== event.pointerId) return;
+        updateHeld(event);
+        const { ghost, origin, piece, target } = held;
+        const destination = squareIndex.get(target);
+        clearHeld();
+        if (!ghost || destination === origin) return;
+        if (destination === undefined) {
+          const { left, right, top, bottom } = board.getBoundingClientRect();
+          const outside = event.clientX < left || event.clientX >= right ||
+            event.clientY < top || event.clientY >= bottom;
+          if (outside && origin !== null) edit(origin, '.');
+          return;
+        }
+        from = origin;
+        edit(destination, origin === null ? piece : 'move');
+      });
+      for (const type of ['pointercancel', 'lostpointercapture']) {
+        dialog.addEventListener(type, event => {
+          if (held?.id === event.pointerId) cancelHeld();
+        });
+      }
+      dialog.addEventListener('mousedown', event => {
+        if (event.button === 2 && held) {
+          event.preventDefault();
+          cancelHeld();
+        }
+      }, true);
+      dialog.addEventListener('contextmenu', event => {
+        if (held || cancelled || event.target.closest('#pePalette')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          cancelHeld();
+        }
+      }, true);
+      dialog.addEventListener('click', event => {
+        if (suppressClick && event.detail !== 0) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+      dialog.addEventListener('cancel', event => {
+        if (held) { event.preventDefault(); cancelHeld(); }
+      });
+      dialog.addEventListener('close', clearHeld);
+      document.defaultView?.addEventListener('blur', cancelHeld);
+
       for(const p of 'KQRBNPkqrbnp'){
-        const el=button(describe(p));el.append(pieceImage(p));controls.set(p,el);$('pePalette').append(el);
+        const el=button(describe(p));el.append(pieceImage(p));enableDrag(el,p);controls.set(p,el);$('pePalette').append(el);
       }
       const boxes=['K','Q','k','q'].map((name,i)=>{
         const label=document.createElement('label'),input=document.createElement('input');
@@ -3315,7 +3434,11 @@
           const el=button(sq(i)+' '+describe(b[i]));
           if(((i>>4)+(i%8))%2)el.className='pe-dark';
           if(i===from)el.setAttribute('aria-pressed','true');
-          if(b[i]!=='.')el.append(pieceImage(b[i]));
+          squareIndex.set(el, i);
+          if (b[i] !== '.') {
+            el.append(pieceImage(b[i]));
+            enableDrag(el, b[i], i);
+          }
           const coord=(value,corner)=>{
             const span=document.createElement('span');span.textContent=value;
             if(corner)span.style.inset='auto 2px 0 auto';el.append(span);
@@ -3333,11 +3456,9 @@
           if(p==='move'){p=b[from];b[from]='.';}
           if(p==='K'||p==='k'){const old=b.indexOf(p);if(old>=0)b[old]='.';}
           b[i]=p;from=null;
-          $('peEp').value=epTargets({b,ep:targets()}).map(sq).join(', ');
         }
         $('peError').textContent='';drawBoard();
       }
-      function targets(){return $('peEp').value.toLowerCase().split(/[,\s]+/).filter(Boolean).map(s=>/^[a-h][36]$/.test(s)?idx(s):-1);}
       function selectTool(p){
         from=null;tool=p;
         for(const [key,el] of controls)el.setAttribute('aria-pressed',String(key===p));
@@ -3373,10 +3494,8 @@
         const t=turn(i),num=2*moveNumber(i)-(t===1?1:0);
         if(num>9999){extendTo(9999);selectPly(starts[9999]-1);return;}
         extendTo(num+24);
-        if(n!==i)$('peReset').checked=false;
         n=i;turnInput.value=num;
         const second=n!==starts[num-1],count=starts[num]-starts[num-1];
-        $('pePending').hidden=!second;
         $('peSide').textContent=color(t)+' to move';
         $('peInfo').textContent='Move '+moveNumber(i)+' · Ply '+(i+1)+' · '+(count===1?'Single turn':second?'Second of two':'First of two');
         $('pePrev').disabled=!n;$('peNext').disabled=num===9999&&i+1===starts[num];
@@ -3401,9 +3520,8 @@
       $('peNext').onclick=()=>selectPly(n+1);
       function load(s){
         b=s.b.slice();rights=s.c;
-        $('peHalf').value=s.half;
-        $('peError').textContent='';selectTool('move');selectPly(s.n);$('peReset').checked=s.turnReset;
-        $('peEp').value=s.ep.map(sq).join(', ');
+        sourcePosition=s;
+        $('peError').textContent='';selectTool('move');selectPly(s.n);
       }
       $('peClear').onclick=()=>{load({...start(),b:Array(128).fill('.'),c:0,n});selectTool('K');};
       $('peCurrent').onclick=()=>load(history[cursor]);
@@ -3416,7 +3534,13 @@
       $('peApply').onclick=()=>{
         try{
           if(!turnInput.value||!turnInput.checkValidity())throw Error('Choose a turn from 1 to 9999.');
-          const root=setupRoot({b,n,c:rights,ep:targets(),half:$('peHalf').valueAsNumber,turnReset:$('peReset').checked});
+          const unchanged = n === sourcePosition.n && b.every((piece, i) => piece === sourcePosition.b[i]);
+          const root = setupRoot({
+            b, n, c: rights,
+            ep: unchanged ? sourcePosition.ep : [],
+            half: unchanged ? sourcePosition.half : 0,
+            turnReset: unchanged && Boolean(sourcePosition.turnReset)
+          });
           startAnalysis([],0,boardOrientation,{root});dialog.close();
         }catch(error){$('peError').textContent=error.message;}
       };
