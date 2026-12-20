@@ -1846,14 +1846,17 @@
     </div>
   </main>
   <dialog id="positionEditor" aria-labelledby="positionTitle">
-    <div class="pe-row"><h2 id="positionTitle">Set up position</h2><button id="peClose" aria-label="Cancel setup">×</button></div>
+    <div class="pe-row"><h2 id="positionTitle">Set up position</h2><div class="pe-row">
+      <button type="button" id="peFlip" title="Flip board (X)" aria-keyshortcuts="x">Flip board</button>
+      <button id="peClose" aria-label="Cancel setup">×</button>
+    </div></div>
     <div class="pe-grid">
       <div id="peBoard" aria-label="Position editor board"></div>
       <div class="pe-controls">
         <div id="pePalette" aria-label="Piece palette"></div>
         <div class="pe-tools"><button id="peMove">Move</button><button id="peErase">Erase</button><button id="peClear">Clear</button></div>
         <div class="pe-tools"><button id="peCurrent">Current position</button><button id="peStart">Starting position</button></div>
-        <div class="pe-row"><label>Turn <input type="number" id="peTurn" min="1" max="9999"></label><strong id="peSide"></strong></div>
+        <div class="pe-row"><label>Move <input type="number" id="peMoveNumber" min="1" max="9999"></label><strong id="peSide"></strong></div>
         <div class="pe-track">
           <button id="pePrev" aria-label="Previous ply">‹</button>
           <div id="peScroll" tabindex="0" aria-label="Scroll through plies. Select a ply or use the left and right arrow keys."><div id="peStrip"></div></div>
@@ -3303,8 +3306,8 @@
     $('resign').onclick = () => { if (confirm('Resign this game?')) sendOnline('resign'); };
     function initPositionEditor(){
       const dialog=$('positionEditor'),board=$('peBoard'),strip=$('peStrip'),scroll=$('peScroll');
-      const turnInput=$('peTurn'),step=60,starts=[0];
-      let b,n,tool,from,rights,sourcePosition;
+      const moveInput=$('peMoveNumber'),step=60,starts=[0];
+      let b,n,tool,from,rights,sourcePosition,editorOrientation;
       const controls=new Map([['move',$('peMove')],['.',$('peErase')]]);
       const button=label=>{
         const el=document.createElement('button');
@@ -3430,7 +3433,7 @@
         boxes.forEach((box,i)=>{box.checked=!!(rights&(1<<i));box.disabled=!(possibleRights(b)&(1<<i));});
         board.replaceChildren();
         for(let j=0;j<64;j++){
-          const pos=boardOrientation===1?j:63-j,i=(pos>>3)*16+(pos%8);
+          const pos=editorOrientation===1?j:63-j,i=(pos>>3)*16+(pos%8);
           const el=button(sq(i)+' '+describe(b[i]));
           if(((i>>4)+(i%8))%2)el.className='pe-dark';
           if(i===from)el.setAttribute('aria-pressed','true');
@@ -3465,12 +3468,15 @@
         drawBoard();
       }
       for(const [p,el] of controls)el.onclick=()=>selectTool(p);
-      // Each turn starts a new run of one or two equal sequence terms.
-      function extendTo(count){
-        while(starts.length<=count&&starts.length<=9999){
-          const k=starts.at(-1);starts.push(k+(turn(k)===turn(k+1)?2:1));
+      // Each numbered move contains one White turn and one Black turn.
+      function extendTo(count) {
+        while (starts.length <= Math.min(count, 9999)) {
+          let next = starts.at(-1);
+          while (turn(next) === 1) next++;
+          while (turn(next) === -1) next++;
+          starts.push(next);
         }
-        strip.style.width=starts.at(-1)*step+'px';
+        strip.style.width = starts.at(-1) * step + 'px';
       }
       function drawStrip(){
         const left=Math.max(0,Math.floor(scroll.scrollLeft/step)-3);
@@ -3478,26 +3484,27 @@
         if(end>=starts.at(-1))extendTo(starts.length+48);
         const fragment=document.createDocumentFragment();
         for(let i=left;i<Math.min(end,starts.at(-1));i++){
-          const t=turn(i),num=2*moveNumber(i)-(t===1?1:0);
-          const el=button('Turn '+num+' · '+color(t)+' · ply '+(i+1));
+          const t=turn(i),num=moveNumber(i);
+          const el=button('Move '+num+' · '+color(t)+' · ply '+(i+1));
           el.style.left=i*step+'px';el.tabIndex=-1;
           if(t===-1)el.className='pe-black';
           if(i===n)el.setAttribute('aria-current','step');
           el.textContent=(t===1?'W ':'B ')+(i+1);
-          const label=document.createElement('small');label.textContent='T'+num;el.append(label);
+          const label=document.createElement('small');label.textContent='Mv'+num;el.append(label);
           el.onclick=()=>{selectPly(i);scroll.focus({preventScroll:true});};fragment.append(el);
         }
         strip.replaceChildren(fragment);
       }
       function selectPly(i){
         if(i<0)return;
-        const t=turn(i),num=2*moveNumber(i)-(t===1?1:0);
+        const t=turn(i),num=moveNumber(i);
         if(num>9999){extendTo(9999);selectPly(starts[9999]-1);return;}
         extendTo(num+24);
-        n=i;turnInput.value=num;
-        const second=n!==starts[num-1],count=starts[num]-starts[num-1];
+        n=i;moveInput.value=num;
+        const second = i > 0 && turn(i - 1) === t;
+        const double = second || turn(i + 1) === t;
         $('peSide').textContent=color(t)+' to move';
-        $('peInfo').textContent='Move '+moveNumber(i)+' · Ply '+(i+1)+' · '+(count===1?'Single turn':second?'Second of two':'First of two');
+        $('peInfo').textContent='Mv'+num+' · Ply '+(i+1)+' · '+(!double?'Single turn':second?'Second of two':'First of two');
         $('pePrev').disabled=!n;$('peNext').disabled=num===9999&&i+1===starts[num];
         scroll.scrollLeft=(i+.5)*step-scroll.clientWidth/2;drawStrip();
       }
@@ -3512,8 +3519,8 @@
         if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selectPly(n+(e.key==='ArrowRight'?1:-1));}
       };
       new ResizeObserver(()=>{if(dialog.open)drawStrip();}).observe(scroll);
-      turnInput.oninput=()=>{
-        const num=turnInput.valueAsNumber;
+      moveInput.oninput=()=>{
+        const num=moveInput.valueAsNumber;
         if(Number.isInteger(num)&&num>=1&&num<=9999){extendTo(num);selectPly(starts[num-1]);}
       };
       $('pePrev').onclick=()=>selectPly(n-1);
@@ -3526,14 +3533,27 @@
       $('peClear').onclick=()=>{load({...start(),b:Array(128).fill('.'),c:0,n});selectTool('K');};
       $('peCurrent').onclick=()=>load(history[cursor]);
       $('peStart').onclick=()=>load(start());
+      function flipEditor() {
+        cancelHeld();
+        editorOrientation *= -1;
+        drawBoard();
+      }
+      $('peFlip').onclick = flipEditor;
+      dialog.addEventListener('keydown', event => {
+        if (event.key.toLowerCase() !== 'x' || event.ctrlKey || event.metaKey ||
+            event.altKey || event.isComposing || event.defaultPrevented) return;
+        event.preventDefault();
+        if (!event.repeat) flipEditor();
+      });
       $('peClose').onclick=()=>dialog.close();
       $('positionSetup').onclick=()=>{
         for(const [p,el] of controls)if(p.length===1&&p!=='.')el.replaceChildren(pieceImage(p));
+        editorOrientation = boardOrientation;
         dialog.showModal();dialog.scrollTop=0;load(history[cursor]);
       };
       $('peApply').onclick=()=>{
         try{
-          if(!turnInput.value||!turnInput.checkValidity())throw Error('Choose a turn from 1 to 9999.');
+          if(!moveInput.value||!moveInput.checkValidity())throw Error('Choose a move from 1 to 9999.');
           const unchanged = n === sourcePosition.n && b.every((piece, i) => piece === sourcePosition.b[i]);
           const root = setupRoot({
             b, n, c: rights,
@@ -3541,7 +3561,7 @@
             half: unchanged ? sourcePosition.half : 0,
             turnReset: unchanged && Boolean(sourcePosition.turnReset)
           });
-          startAnalysis([],0,boardOrientation,{root});dialog.close();
+          startAnalysis([],0,editorOrientation,{root});dialog.close();
         }catch(error){$('peError').textContent=error.message;}
       };
     }
