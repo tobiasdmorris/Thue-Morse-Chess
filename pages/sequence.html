@@ -222,7 +222,7 @@
                 <p>You and a friend are sharing some chocolate. The pieces are all different sizes, and you both want the most chocolate. You get first pick. What would be a fair way to choose the rest?</p>
                 <p>Suppose you’re A and your friend is B. You take the biggest piece and your friend takes the next biggest. You’ve each had a turn, but you got the better deal because you went first.</p>
                 <p>So for the next two pieces, let your friend choose first. That makes the order <strong>A B B A</strong>. You get the biggest and the smallest of the four. Your friend gets the two in the middle.</p>
-                <p>We can continue on like this, <strong>ABBA ABBA ...</strong>, but then your friend would have the advantage. So to give eachother the same chance, you swap roles for the next four picks. Then swap roles for the next eight.</p>
+                <p>We can continue on like this, <strong>ABBA ABBA ...</strong>, but then your friend would have the advantage. So to give each other the same chance, you swap roles for the next four picks. Then swap roles for the next eight.</p>
                 <figure>
                     <div class="order" aria-hidden="true">
                         <div>A</div>
@@ -246,14 +246,13 @@
                     </div>
                     <figcaption>The first 16 moves make 11 turns. White plays once, Black twice, White once, Black once, then White twice. Each wide tile is a double turn.</figcaption>
                 </figure>
-                <p>Read the digits in pairs from the beginning. You get <code>01 | 10 | 10 | 01</code>. Each pair is either White then Black or Black then White. That’s because however many times you swap the colours of a pair, it still contains one of each.</p>
-                <p><strong>Both players keep pace.</strong> After any even number of moves, each player has made exactly half. After an odd number, one player is ahead by a single move.</p>
-                <p><strong>Nobody gets three moves in a row.</strong> Look at the middle of <code>01 | 10</code>. Black moves twice across the gap between pairs. The next move has to be White’s. Any run of three would contain at least one complete pair, and a pair always includes both colours.</p>
-                <p>Timing still matters. After <code>1. Nc3</code>, Black gets two moves. White then has a single move to set a trap, Black has just one move to respond, and White gets a double turn. See the <a href="/strategy">knight trap</a> in action.</p>
+                <p><strong>Both players keep pace.</strong> After any even number of moves, each player has made exactly half of all moves. After an odd number, either White or Black will be ahead by a single move.</p>
+                <p><strong>Nobody gets three moves in a row.</strong> Read the digits in pairs from the beginning. You get AB | BA | BA | AB. Each pair is either White then Black or Black then White. However many times you swap the colours of a pair, it still contains one of each. Look at the middle of <code>AB | BA</code>. Black moves twice across the gap between pairs. The next move has to be White’s. Any run of three would contain at least one complete pair, and a pair always includes both colours.</p>
+                <p>Timing still matters. After <code>1. Nc3</code>, Black gets two moves. White then has a single move to set a trap, Black has just one move to respond, and White gets a double turn. See the <a href="/strategy">knight trap or e4 trap</a> in action.</p>
 
                 <details>
                     <summary>Can you tell who makes the 100th move without writing out all 100 digits?</summary>
-                    <p>Yes. Start counting at zero, so the 100th move has number 99. Write 99 in binary and count the 1s. An even count gives White and an odd count gives Black.</p>
+                    <p>Yes. We start counting at zero, so the 100th move has number 99. Then, write 99 in binary and count the 1s. An even count gives White's move and an odd count gives Black's move.</p>
                     <div class="math">99 = 64 + 32 + 2 + 1<br><code><b>11</b>000<b>11</b></code> &nbsp;→&nbsp; four ones &nbsp;→&nbsp; <b>White</b></div>
                     <p>Each time we double the sequence, the new half has the same move numbers in binary as the first half with an extra 1 at the front. For instance, 0 through 3 are <code>00, 01, 10, 11</code> and 4 through 7 are <code>100, 101, 110, 111</code>. That extra 1 turns every even count odd and every odd count even. It does exactly what swapping the colours does.</p>
                 </details>
@@ -341,29 +340,29 @@
                 </figure>
                 <p>Now give each of those four short lines its own outward point. That leaves 16 even shorter lines. Repeat on all three sides of the triangle. Each round adds smaller points, and the shape you approach is the <strong>Koch snowflake</strong>.</p>
 
-                <h3>Now draw one side using the digits</h3>
-                <p>Imagine three arrows from the centre of a clock to 3, 11 and 7 o’clock. They point right, up and left, then down and left. Use them in that order, then start again with the first arrow. The arrows stay fixed on the page even when your pen changes direction.</p>
-                <p>Read one digit for each arrow. A <strong>0</strong> means follow the arrow. A <strong>1</strong> means go the opposite way. Draw every step the same length, starting where the last one ended.</p>
+                <h3>Now draw one side using the Thue-Morse sequence</h3>
+                <p>Imagine three arrows from the centre of a clock to 3, 11 and 7 o’clock. They point right, up-left, then down-left. Use them in that order, then repeat starting again with the first arrow.</p>
+                <p>Take one turn for each arrow. An <strong>A</strong> means follow the arrow. A <strong>B</strong> means go the exact opposite direction. Draw every step the same length, starting where the last one ended. If it was all AAAA..., we would just draw a triangle. Using the Thue-Morse sequence we get this:</p>
                 <figure>
                     <div class="commands" aria-hidden="true">
                         <div>
                             <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <span>0 · keep</span>
+                            <span>A · keep</span>
                             <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
                         </div>
                         <div>
                             <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(-120 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <span>1 · flip</span>
+                            <span>B · flip</span>
                             <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(60 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
                         </div>
                         <div>
                             <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(120 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <span>1 · flip</span>
+                            <span>B · flip</span>
                             <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(-60 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
                         </div>
                         <div>
                             <svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <span>0 · keep</span>
+                            <span>A · keep</span>
                             <b><svg width="42" height="40" viewBox="0 0 44 44"><path transform="rotate(0 22 22)" d="M6 22H38 M28 13L38 22L28 31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
                         </div>
                     </div>
@@ -381,9 +380,9 @@
                             <text x="212" y="85">3</text><text x="260" y="24">4</text>
                         </g>
                     </svg>
-                    <figcaption>Read <code>0110</code> from left to right. Keep the first arrow, flip the middle two and keep the last. The pen goes right, down-right, up-right and right. There’s the first point.</figcaption>
+                    <figcaption>Read <code>ABBA</code> from left to right. Keep the first arrow, flip the middle two and keep the last. The pen goes right, down-right, up-right and right. There’s the first shape.</figcaption>
                 </figure>
-                <p>Want to add the smaller points? Draw the first 16 digits from scratch, using steps a third as long, and every line in that first point grows a point of its own. After 64 digits, it happens again.</p>
+                <p>Want to make it more detailed? Draw the first 16 turns from scratch, using steps a third as long, and every line in that first point grows a point of its own. After 64 turns, it happens again.</p>
                 <fieldset class="choices">
                     <legend>Build the snowflake</legend>
                     <input type="radio" id="stage1" name="stage"><label for="stage1">1</label>
@@ -396,7 +395,7 @@
                             <svg viewBox="0 0 330 118" role="img" aria-label="One Koch side drawn from 4 digits">
                                 <path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M13.00,14.00 114.33,14.00 165.00,101.76 215.67,14.00 317.00,14.00"/>
                             </svg>
-                            <strong>One side</strong>4 digits
+                            <strong>One side</strong>4 turns
                         </div>
                         <div>
                             <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
@@ -416,7 +415,7 @@
                                     165.00,101.76 181.89,72.50 215.67,72.50 198.78,43.25 215.67,14.00 249.44,14.00 266.33,43.25 283.22,14.00
                                     317.00,14.00"/>
                             </svg>
-                            <strong>One side</strong>16 digits
+                            <strong>One side</strong>16 turns
                         </div>
                         <div>
                             <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
@@ -447,7 +446,7 @@
                                     266.33,43.25 271.96,33.50 283.22,33.50 277.59,23.75 283.22,14.00 294.48,14.00 300.11,23.75 305.74,14.00
                                     317.00,14.00"/>
                             </svg>
-                            <strong>One side</strong>64 digits
+                            <strong>One side</strong>64 turns
                         </div>
                         <div>
                             <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
@@ -520,7 +519,7 @@
                                     300.11,23.75 301.99,20.50 305.74,20.50 303.86,17.25 305.74,14.00 309.49,14.00 311.37,17.25 313.25,14.00
                                     317.00,14.00"/>
                             </svg>
-                            <strong>One side</strong>256 digits
+                            <strong>One side</strong>256 turns
                         </div>
                         <div>
                             <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
@@ -761,7 +760,7 @@
                                     311.37,17.25 312.00,16.17 313.25,16.17 312.62,15.08 313.25,14.00 314.50,14.00 315.12,15.08 315.75,14.00
                                     317.00,14.00"/>
                             </svg>
-                            <strong>One side</strong>1,024 digits
+                            <strong>One side</strong>1,024 turns
                         </div>
                         <div>
                             <svg viewBox="0 0 330 330" role="img" aria-label="Three copies of that side, with the lower one highlighted">
@@ -1157,13 +1156,13 @@
                             <strong>All three sides</strong>3,072 segments
                         </div>
                     </div>
-                    <p class="note">Select 1, then 2, and follow the highlighted bottom edge. Each stage uses four times as many digits and shortens every step to a third of its previous length. Two rotated copies complete the snowflake.</p>
+                    <p class="note">Select 1, then 2, and follow the highlighted bottom edge. Each stage uses four times as many turns and shortens every step to a third of its previous length. Two rotated copies complete the snowflake.</p>
                 </fieldset>
                 <details>
-                    <summary>Why does the same point keep appearing?</summary>
-                    <p>Look at the first 16 digits in groups of four. They are <code>0110 1001 1001 0110</code>. Each 0 in the first four digits has become <code>0110</code>, and each 1 has become <code>1001</code>.</p>
-                    <p>You’ve seen how <code>0110</code> draws a point. The opposite digits, <code>1001</code>, reverse all four arrows, so the whole point turns around. And because there are four steps but only three arrows, each new group begins one arrow further along the cycle.</p>
-                    <p>Try the second group. Start on the up-left arrow and read <code>1001</code>. You get down-right, down-left, right, down-right. That’s the same point, tilted to follow the second line of the original drawing. The same rule works on every line, however small.</p>
+                    <summary>Why does the same shape keep appearing?</summary>
+                    <p>Look at the first 16 turns in groups of four. They are <code>ABBA BAAB BAAB ABBA</code>. Each A in the first four digits has become <code>ABBA</code>, and each B has become <code>BAAB</code>.</p>
+                    <p>You’ve seen how <code>ABBA</code> draws a curve. The opposite turns, <code>BAAB</code>, reverse all four arrows, so the whole curve turns around. And because there are four steps but only three arrows, each new group begins one arrow further along the cycle.</p>
+                    <p>Try the second group. Start on the up-left arrow and read <code>BAAB</code>. You get down-right, down-left, right, down-right. That’s the same point, tilted to follow the second line of the original drawing. The same rule works on every line, however small.</p>
 
                 </details>
 
