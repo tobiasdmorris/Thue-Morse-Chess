@@ -1,8 +1,8 @@
 import {start,turn,legal,apply,status,uci,seeded} from './reference.mjs';
 import {validatePlan} from './turn-plan.mjs';
-export function replay(moves) {
+export function replay(moves,root=start()) {
   if(!Array.isArray(moves)||moves.length>4096)throw Error('Invalid game history');
-  let state=start();const tokens=[];
+  let state=root;const tokens=[];
   for(const text of moves){
     if(typeof text!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(text)||status(state).done)throw Error('Invalid move history');
     const move=legal(state).find(m=>uci(m)===text);if(!move)throw Error('Illegal move in history');
@@ -212,10 +212,10 @@ export function parseAnalysis(output,state,requested=1){
   const first=best[0];
   return {moves,pv:first?.pv??[],score:first?.score??null,depth:first?.depth??null,nodes:first?.nodes??null,lines:best};
 }
-export function analyzePosition(engine,moves,nodes,multiPV=3){
+export function analyzePosition(engine,moves,nodes,multiPV=3,root){
   if(![32768,131072,1048576].includes(nodes))throw Error('Invalid analysis budget');
   if(!Number.isInteger(multiPV)||multiPV<1||multiPV>5)throw Error('Invalid line count');
-  const {state,tokens}=replay(moves);
+  const {state,tokens}=replay(moves,root);
   if(status(state).done)throw Error('Game finished');
-  return parseAnalysis(engine.runAnalysis('',tokens.join(' '),nodes,20,candidateCount(state,multiPV)),state,multiPV);
+  return parseAnalysis(engine.runAnalysis(root?fen(root):'',tokens.join(' '),nodes,20,candidateCount(state,multiPV)),state,multiPV);
 }

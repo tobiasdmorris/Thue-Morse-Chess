@@ -22,8 +22,11 @@ export function build(root,site,backend=old) {
   const copy=(file,target=file)=>copyFileSync(join(root,file),dest(target));
   const pageLinks=text=>text.replaceAll(old,site).replace(/(\/(?:rules|notation|strategy|engine|sequence))(?=["'<])/g,'$1/');
   const home=read('index.html');
-  if(!home.includes("fetch('/api/rooms'+path") || !home.includes("fetch('/api/fairy-levels'") ||
-     !home.includes('async function enterRoom(')) throw Error('Unrecognised multiplayer client');
+  function rewriteOnce(source, pattern, replacement) {
+    const matches = [...source.matchAll(pattern)];
+    if (matches.length !== 1) throw Error('Expected one multiplayer client match for ' + pattern + ', found ' + matches.length);
+    return source.replace(pattern, replacement);
+  }
   const wake=`async function wakeMultiplayer(){
     $('setupError').textContent='Connecting to multiplayer. The server may take a minute to start.';
     const deadline=Date.now()+95000;
@@ -37,13 +40,13 @@ export function build(root,site,backend=old) {
     throw Error('Multiplayer did not respond. Please retry or select another game mode.');
   }
   `;
-  const html=pageLinks(home)
-    .replace("fetch('/api/fairy-levels'", "fetch('/engine/levels.json'")
-    .replace("fetch('/api/rooms'+path", "fetch('"+backend+"/api/rooms'+path")
-    .replace('async function enterRoom(',wake+'async function enterRoom(')
-    .replace('const token=joinId?', 'await wakeMultiplayer();\n    const token=joinId?')
-    .replace('Multiplayer server unavailable. Use the Node-hosted site.', 'Multiplayer server unavailable. Please try again.');
-  if (!html.includes('await wakeMultiplayer();') || html.includes("fetch('/api/")) throw Error('Incomplete room split');
+  let html=pageLinks(home);
+  html=rewriteOnce(html,/\bfetch\s*\(\s*(['"])\/api\/fairy-levels\1/g, "fetch('/engine/levels.json'");
+  html=rewriteOnce(html,/\bfetch\s*\(\s*(['"])\/api\/rooms\1\s*\+\s*path\b/g, ()=>"fetch('"+backend+"/api/rooms'+path");
+  html=rewriteOnce(html,/async\s+function\s+enterRoom\s*\(/g, match=>wake+match);
+  html=rewriteOnce(html,/const\s+token\s*=\s*joinId\s*\?/g, match=>'await wakeMultiplayer();\n    '+match);
+  html=html.replace('Multiplayer server unavailable. Use the Node-hosted site.', 'Multiplayer server unavailable. Please try again.');
+  if (/\bfetch\s*\(\s*['"]\/api\//.test(html)) throw Error('Incomplete room split');
   const siteIdentity={
     '@context':'https://schema.org',
     '@type':'WebSite',

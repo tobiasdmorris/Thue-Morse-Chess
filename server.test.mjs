@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import { createApp } from './server.mjs';
 import { randomBytes } from 'node:crypto';
 const token=()=>randomBytes(16).toString('hex');
+
+function sourceBetween(html, begin, end) {
+  const first = html.search(begin);
+  assert.ok(first >= 0, 'Missing start marker ' + begin);
+  const source = html.slice(first);
+  const last = source.search(end);
+  assert.ok(last > 0, 'Missing end marker ' + end);
+  return source.slice(0, last);
+}
+
+function styleText(html) {
+  return [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map(match => match[1]).join('\n')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}:;,()>])\s*/g, '$1')
+    .replace(/;}/g, '}');
+}
+
 const ix=s=>(8-Number(s[1]))*16+'abcdefgh'.indexOf(s[0]);
 const move=(a,b)=>[ix(a),ix(b),'',''];
 test('private room, synchronized Thue–Morse turns, auth, refresh, resignation and capture',async t=>{
@@ -106,7 +124,7 @@ test('computer profiles and slider expose Levels 1–14 with approximate Elo', a
   const {profiles}=await import('./public-engine/profiles.mjs');
   assert.deepEqual(Object.keys(profiles).map(Number),Array.from({length:14},(_,i)=>i+1));
   const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
-  const source=html.slice(html.indexOf('let ratingsLoading='),html.indexOf('// Server-authoritative online play.'));
+ const source=sourceBetween(html,/let\s+ratingsLoading\b/,/\/\/ Server-authoritative online play/);
   const elements=Object.fromEntries(['strength','strengthValue','strengthMin','strengthMax'].map(id=>[id,{value:0,setAttribute(){}}]));
   const context={profiles,$:id=>elements[id]};
   runInNewContext(source+';publishedProfiles=profiles;updateStrengthOptions(profiles);',context);
@@ -148,7 +166,7 @@ test('right mouse chord cancels a held piece without a move or annotation', asyn
  const {readFileSync}=await import('node:fs');
  const {runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- const source=html.slice(html.indexOf('let drag=null,'),html.indexOf('function renderOutsideCoordinates()'));
+ const source=sourceBetween(html,/let\s+drag\s*=\s*null\s*,/,/function\s+renderOutsideCoordinates\b/);
  runInNewContext(`
  const events=new Map();
  const target=name=>({addEventListener(type,fn,options){const key=name+':'+type;const entries=events.get(key)||[];entries.push({fn,capture:options===true});events.set(key,entries);}});
@@ -196,7 +214,7 @@ test('analysis history replay preserves original moves and branches only on dive
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
- const analysis=html.split('// ANALYSIS MODE START')[1].split('let originalAnalysis=')[0];
+ const analysis=html.split('// ANALYSIS MODE START')[1].split(/let\s+originalAnalysis\s*=/)[0];
  runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+analysis+`
  const moves=['b1c3','g8f6','a7a5','c3b5'];
  const original=replayAnalysisMoves(moves);
@@ -241,8 +259,8 @@ test('turn-pair notation groups real plies, including mid-turn variations',async
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
- const notation=html.slice(html.indexOf('const moveNumbers='),html.indexOf('function renderMoveLabel'));
- const replay=html.split('// ANALYSIS MODE START')[1].split('let originalAnalysis=')[0];
+ const notation=sourceBetween(html,/const\s+moveNumbers\b/,/function\s+renderMoveLabel\b/);
+ const replay=html.split('// ANALYSIS MODE START')[1].split(/let\s+originalAnalysis\s*=/)[0];
  const labels=html.slice(html.indexOf('function lineLabels('),html.indexOf('function formatEvaluation('));
  runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+labels+`
  const states=replayAnalysisMoves(['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6']);
@@ -280,8 +298,8 @@ test('TPGN exports and imports grouped SAN, headers, partial turns, and complete
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
- const notation=html.slice(html.indexOf('const moveNumbers='),html.indexOf('function renderMoveLabel'));
- const replay=html.split('// ANALYSIS MODE START')[1].split('let analysisRecord=')[0];
+ const notation=sourceBetween(html,/const\s+moveNumbers\b/,/function\s+renderMoveLabel\b/);
+ const replay=html.split('// ANALYSIS MODE START')[1].split(/let\s+analysisRecord\s*=/)[0];
  runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+`
  const moves=['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6'];
  const tags={White:'White "quoted"',Black:'Black '+String.fromCharCode(92)+' name',Date:'2026.12.17'};
@@ -371,8 +389,8 @@ test('home mode order, analysis note removal and coordinate sizes',async()=>{
  assert.deepEqual([...tabs.matchAll(/id="tab-([^"]+)"/g)].map(x=>x[1]),['online','rated','local','analysis']);
  assert.doesNotMatch(html,/setupImportGame|setupTpgnFile|Scores are from White’s perspective/);
  assert.match(html,/id="analysisTpgnFile"/);
- assert.match(html,/\.coord\{[^}]*font:600 20px/);
- assert.match(html,/\.outside-ranks,\.outside-files\{[^}]*font:600 24px/);
+ assert.match(styleText(html),/\.coord\{[^}]*font:600 20px/);
+ assert.match(styleText(html),/\.outside-ranks,\.outside-files\{[^}]*font:600 24px/);
 });
 
 test('50-move clock counts completed turns and either submove resets it',async()=>{
@@ -417,7 +435,7 @@ test('history rows group White and Black turns while keeping every ply selectabl
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
- const source=html.slice(html.indexOf('const moveNumbers='),html.indexOf('function render(){'));
+ const source=sourceBetween(html,/const\s+moveNumbers\b/,/function\s+render\s*\(/);
  runInNewContext(rules+`
  class Element {
    constructor(){this.childNodes=[];this.attributes={};this.value='';this.scrollTop=0;this.scrollHeight=100;this.clientHeight=50;}
@@ -453,8 +471,8 @@ test('local play flips on turn handover only, including undo; review tools are h
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
  const play=html.slice(html.indexOf('function orientLocalTurn('),html.indexOf('function choose('));
- const undo=html.slice(html.indexOf("$('undo').onclick="),html.indexOf("$('resume').onclick="));
- const reviewTools=html.slice(html.indexOf('const showReviewTools='),html.indexOf('if(analysisMode())refreshAnalysis()'));
+ const undo=sourceBetween(html,/\$\('undo'\)\.onclick\s*=/,/\$\('resume'\)\.onclick\s*=/);
+ const reviewTools=sourceBetween(html,/const\s+showReviewTools\b/,/if\s*\(\s*analysisMode\(\)\s*\)\s*refreshAnalysis/);
  assert.match(html,/<button id="openAnalysis" hidden>/);assert.match(html,/<button id="exportGame" type="button" hidden>/);
  runInNewContext(rules+`
  let config={mode:'local'},history=[start()],cursor=0,paused=false,orientation=1;
@@ -488,7 +506,7 @@ test('local play flips on turn handover only, including undo; review tools are h
 test('rules panel defaults to collapsed, documents completed-turn draws, and retains history navigation',async()=>{
  const {readFileSync}=await import('node:fs');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- const rules=html.match(/<details class="rules">[\s\S]*?<\/details>/)?.[0];
+ const rules=html.match(/<details class="rules">[\s\S]*?<\/details>/)?.[0]?.replace(/\s+/g,' ');
  assert.ok(rules);
  assert.match(rules,/no legal turn/);
  assert.match(rules,/checkmate/);
@@ -507,15 +525,15 @@ test('rules panel defaults to collapsed, documents completed-turn draws, and ret
  assert.doesNotMatch(html,/id="redo"|\$\('redo'\)/);
  for(const id of ['undo','historyFirst','historyPrev','historyNext','historyLive']){
    assert.ok(html.includes('id="'+id+'"'),id);
-   assert.ok(html.includes("$('"+id+"').onclick="),id);
+   assert.ok(html.replace(/\.onclick\s*=/g,'.onclick=').includes("$('"+id+"').onclick="),id);
  }
 });
 
 test('home tabs switch mode-specific controls, preserve selection and handle invitations',async()=>{
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- const source=html.slice(html.indexOf('const GAME_MODES='),html.indexOf("$('strength').oninput="));
- const invite=html.slice(html.indexOf('function loadInvite(){'),html.indexOf('initSettings();initBoardResize();'));
+ const source=sourceBetween(html,/const\s+GAME_MODES\b/,/\$\('strength'\)\.oninput/);
+ const invite=sourceBetween(html,/function\s+loadInvite\b/,/initSettings\(\)\s*;\s*initBoardResize\(/);
  assert.match(html,/<input type="hidden" id="mode" value="online">/);
  runInNewContext(`
  class Element {
@@ -553,8 +571,8 @@ test('settings has no board-size slider but the resize handle retains persisted 
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/id="boardSize(?:Value)?"|\$\('boardSize(?:Value)?'\)/);
  assert.match(html,/id="boardResize"/);
- assert.match(html,/function setBoardSize\(value,save=true\)/);
- assert.match(html,/localStorage.setItem\(SETTINGS_KEY,JSON.stringify\(preferences\)\)/);
+ assert.match(html,/function\s+setBoardSize\s*\(\s*value\s*,\s*save\s*=\s*true\s*\)/);
+ assert.match(html,/localStorage\.setItem\(\s*SETTINGS_KEY\s*,\s*JSON\.stringify\(preferences\)\s*\)/);
  assert.match(html,/handle.addEventListener\('pointermove'/);
  assert.match(html,/handle.addEventListener\('dblclick'/);
  assert.match(html,/handle.addEventListener\('keydown'/);
@@ -567,25 +585,26 @@ test('homepage serves descriptive search metadata and visible game description w
  assert.match(response.headers.get('content-type'),/text\/html/);
  const html=await response.text();
  assert.match(html,/<title>Thue-Morse Chess – Play Online &amp; Analysis Board<\/title>/);
- assert.match(html,/<meta name="description" content="Play Thue-Morse chess online[^"\n]+">/);
- assert.match(html,/<meta name="robots" content="index, follow">/);
- assert.match(html,/<meta property="og:title"/);
- assert.match(html,/<meta name="twitter:description"/);
+ const meta=markupTags(html,'meta');
+ assert.match(meta.find(m=>m.name==='description')?.content,/^Play Thue-Morse chess online.+/);
+ assert.equal(meta.find(m=>m.name==='robots')?.content,'index, follow');
+ assert.ok(meta.some(m=>m.property==='og:title'&&m.content));
+ assert.ok(meta.some(m=>m.name==='twitter:description'&&m.content));
  const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(data['@type'],'WebApplication');assert.equal(data.isAccessibleForFree,true);assert.equal(data.offers.price,0);
  const description=html.match(/<p class="setup-description">([^<]+)<\/p>/);
- assert.ok(description);assert.match(description[1],/single or double turns/);assert.match(description[1],/14 difficulty levels/);
+ assert.ok(description);description[1]=description[1].replace(/\s+/g,' ');assert.match(description[1],/single or double turns/);assert.match(description[1],/14 difficulty levels/);
  assert.ok(description.index>html.indexOf('</header>')&&description.index<html.indexOf('id="setup"'));
- assert.match(html,/main:has\(> #setup\[hidden\]\) > \.setup-description\{display:none\}/);
+ assert.match(styleText(html),/main:has\(>#setup\[hidden\]\)>\.setup-description\{display:none\}/);
 });
 
 
 test('board coordinates shrink on mobile while retaining desktop sizes',async()=>{
  const {readFileSync}=await import('node:fs');
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
- assert.match(html,/\.coord\{position:absolute;font:600 20px system-ui/);
- assert.match(html,/\.outside-ranks,\.outside-files\{[^}]*font:600 24px system-ui/);
- assert.match(html,/@media\(max-width:700px\)\{\s*\.board-area\{--coord-gutter:clamp\(20px,5vw,28px\)\}\s*\.coord\{font-size:clamp\(10px,3vw,16px\)\}\s*\.outside-ranks,\.outside-files\{font-size:clamp\(12px,3.5vw,18px\)\}/);
+ assert.match(styleText(html),/\.coord\{position:absolute;font:600 20px system-ui/);
+ assert.match(styleText(html),/\.outside-ranks,\.outside-files\{[^}]*font:600 24px system-ui/);
+ assert.match(styleText(html),/@media\(max-width:700px\)\{\s*\.board-area\{--coord-gutter:clamp\(20px,5vw,28px\)\}\s*\.coord\{font-size:clamp\(10px,3vw,16px\)\}\s*\.outside-ranks,\.outside-files\{font-size:clamp\(12px,3\.5vw,18px\)\}/);
 });
 
 test('public information pages, canonical metadata, navigation and sitemap are served without JavaScript',async t=>{
