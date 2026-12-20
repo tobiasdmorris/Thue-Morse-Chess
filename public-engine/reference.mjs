@@ -138,6 +138,27 @@ function status(s,moves){
 }
 
 // RULES END
+
+// Capturing a king is a legal finish even if our own king is attacked.
+// A first move that enables the capture therefore always has a legal completion.
+export function kingCapturePlan(state) {
+  const target = state.b.indexOf(state.t === 1 ? 'k' : 'K');
+  if (target < 0 || drawReason(state)) return null;
+  const double = turn(state.n + 1) === state.t;
+  if (!double && !attacks(state, target, state.t)) return null;
+  const firstMoves = pseudo(state);
+  const direct = firstMoves.find(m => m[1] === target);
+  if (direct) return [uci(direct)];
+  if (!double) return null;
+  for (const first of firstMoves) {
+    const next = advance(state, first);
+    if (!attacks(next, target, state.t)) continue;
+    const capture = pseudo(next).find(m => m[1] === target);
+    if (capture) return [uci(first), uci(capture)];
+  }
+  return null;
+}
+
 const LEVELS=[null,{depth:1,ms:90,noise:180,sf:1,sfms:80},{depth:2,ms:220,noise:90,sf:4,sfms:120},{depth:3,ms:650,noise:28,sf:10,sfms:180},{depth:5,ms:1700,noise:5,sf:16,sfms:300},{depth:8,ms:4000,noise:0,sf:20,sfms:500}];
 const RATED=[null,{depth:12,nodes:32,noise:220},{depth:12,nodes:128,noise:100},{depth:12,nodes:512,noise:35},{depth:12,nodes:2048,noise:8},{depth:12,nodes:8192,noise:0}];
 const VALUE={p:100,n:320,b:335,r:510,q:950,k:20000};
