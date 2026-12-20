@@ -212,29 +212,69 @@ export function parseAnalysis(output,state,requested=1){
   const first=best[0];
   return {moves,pv:first?.pv??[],score:first?.score??null,depth:first?.depth??null,nodes:first?.nodes??null,lines:best};
 }
-export function analyzePosition(engine,moves,nodes,multiPV=3,root,onProgress){
-  const depths = new Map([[32768,20],[131072,20],[1048576,25],[4194304,30],[16777216,35],[33554432,40],[0,0]]);
-  if(!depths.has(nodes))throw Error('Invalid analysis budget');
-  if(!Number.isInteger(multiPV)||multiPV<1||multiPV>10)throw Error('Invalid line count');
-  const {state,tokens}=replay(moves,root);
-  if(status(state).done)throw Error('Game finished');
-  const args = [root?fen(root):'',tokens.join(' '),nodes,depths.get(nodes),candidateCount(state,multiPV)];
-  if (!engine.runLiveAnalysis) return parseAnalysis(engine.runAnalysis(...args),state,multiPV);
-  let latestDepth = 0, latestResult = null;
-  const metrics = report => ({nps:Number(report.match(/\bnps (\d+)/)?.[1])||null, elapsed:Number(report.match(/\btime (\d+)/)?.[1])||null});
+const analysisDepths = new Map([
+  [32768, 20], [131072, 20], [1048576, 25], [4194304, 30],
+  [16777216, 35], [33554432, 40], [0, 0]
+]);
+
+function searchMetrics(report) {
+  return {
+    nodes: Number(report.match(/\bnodes (\d+)/)?.[1]) || null,
+    nps: Number(report.match(/\bnps (\d+)/)?.[1]) || null,
+    elapsed: Number(report.match(/\btime (\d+)/)?.[1] ?? 0)
+  };
+}
+
+// During an iteration Stockfish may mix old and new ranks. Only publish a
+// completed iteration, and compare turns after both moves have been played.
+function liveBatch(report, state, width, requested, previousDepth) {
+  const rows = report.trim().split(/\r?\n/);
+  const depth = Number(rows[0].match(/^info depth (\d+)\b/)?.[1]);
+  if (!depth || depth <= previousDepth || rows.length !== width) return null;
+  for (const [i, row] of rows.entries()) {
+    if (!row.startsWith('info depth ' + depth + ' ') ||
+        Number(row.match(/\bmultipv (\d+)/)?.[1] ?? 1) !== i + 1 ||
+        /\b(?:upperbound|lowerbound)\b/.test(row)) return null;
+  }
+  const seen = new Set(), lines = [];
+  for (const row of rows) {
+    const line = readPV(row, state);
+    if (!line) continue;
+    const key = analysisTurnKey(state, line.pv);
+    if (key === null || seen.has(key)) continue;
+    seen.add(key);
+    lines.push(line);
+    if (lines.length === requested) break;
+  }
+  if (lines[0]?.rank !== 1) return null;
+  const {pv, score} = lines[0];
+  const first = legal(state).find(m => uci(m) === pv[0]);
+  const next = apply(state, first, false);
+  const moves = pv.slice(0, next.t === state.t && !status(next).done ? 2 : 1);
+  return {moves, lines, pv, score, depth, ...searchMetrics(rows[0])};
+}
+
+export function analyzePosition(engine, moves, nodes, multiPV = 3, root, onProgress) {
+  if (!analysisDepths.has(nodes)) throw Error('Invalid analysis budget');
+  if (!Number.isInteger(multiPV) || multiPV < 1 || multiPV > 10) throw Error('Invalid line count');
+  const {state, tokens} = replay(moves, root);
+  if (status(state).done) throw Error('Game finished');
+  const width = candidateCount(state, multiPV);
+  const args = [root ? fen(root) : '', tokens.join(' '), nodes, analysisDepths.get(nodes), width];
+  if (!engine.runLiveAnalysis) {
+    if (!nodes || args[3] > 20 || width > 10) throw Error('Reload the site to update the analysis engine.');
+    return parseAnalysis(engine.runAnalysis(...args), state, multiPV);
+  }
+  let latest;
   const output = engine.runLiveAnalysis(...args, report => {
-    if (!onProgress) return;
-    const entries = report.split(/\r?\n/).map(line => readPV(line,state)).filter(Boolean);
-    if (entries.length !== args[4] || entries.some((e,i) => e.rank !== i+1 || e.depth !== entries[0].depth)) return;
-    const first = entries[0];
-    if (first.depth <= latestDepth || analysisTurnKey(state,first.pv) === null) return;
-    const next = apply(state,legal(state).find(m=>uci(m)===first.pv[0]),false);
-    const plan = first.pv.slice(0,next.t===state.t&&!status(next).done?2:1);
-    const result = parseAnalysis(report+'\ninfo string bestturn '+plan.join(' ')+'\nbestmove '+plan[0],state,multiPV);
-    latestDepth = first.depth;
-    latestResult = {...result,...metrics(report)};
-    onProgress(latestResult);
+    const batch = liveBatch(report, state, width, multiPV, latest?.depth ?? 0);
+    if (!batch) return;
+    latest = batch;
+    onProgress?.(batch);
   });
-  const final = parseAnalysis(output,state,multiPV);
-  return latestResult && latestResult.depth > final.depth ? latestResult : {...final,...metrics(output.split(/\r?\n/).findLast(line=>line.startsWith("info depth "))??"")};
+  // The engine's tactical check can change the recommended turn after search.
+  const movesVerified = parsePlan(output, state);
+  const finalReport = output.split(/\r?\n/).findLast(line => line.startsWith('info depth '));
+  const result = latest ?? parseAnalysis(output, state, multiPV);
+  return {...result, moves: movesVerified, ...(finalReport ? searchMetrics(finalReport) : {})};
 }

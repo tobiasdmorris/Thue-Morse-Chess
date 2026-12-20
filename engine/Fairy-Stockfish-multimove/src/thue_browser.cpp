@@ -44,16 +44,27 @@ void initialize() {
 
 class OutputCapture : public std::stringbuf {
     std::function<void(const std::string&)> callback;
-    size_t offset = 0;
+    std::string latestReport, finalMoves;
     std::streambuf* previous;
 public:
     OutputCapture(std::function<void(const std::string&)> cb) : callback(cb), previous(std::cout.rdbuf(this)) {}
     int sync() override {
-        if (callback) { auto output = str(); callback(output.substr(offset)); offset = output.size(); }
+        // Live searches can run for hours. Forward each PV batch once and
+        // retain only the last report plus the engine's final turn.
+        if (callback) {
+            const std::string chunk = str();
+            str("");
+            if (chunk.compare(0, 11, "info depth ") == 0) {
+                latestReport = chunk;
+                callback(latestReport);
+            } else if (chunk.compare(0, 20, "info string bestturn") == 0 ||
+                       chunk.compare(0, 9, "bestmove ") == 0)
+                finalMoves += chunk;
+        }
         return 0;
     }
     ~OutputCapture() { std::cout.rdbuf(previous); }
-    std::string text() const { return str(); }
+    std::string text() const { return latestReport + finalMoves + str(); }
 };
 }
 

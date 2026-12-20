@@ -6,7 +6,7 @@ import {tacticalCases,verifyTactical,captureThisTurn,afterPlan} from './tactical
 import {start,status,legal,uci,apply,idx} from './reference.mjs';
 import {fen,parsePlan,parseAnalysis,replay,analysisTurnKey} from '../public-engine/transport.mjs';
 import {profiles} from '../public-engine/profiles.mjs';
-import {chooseTurn} from '../public-engine/transport.mjs';
+import {chooseTurn,analyzePosition} from '../public-engine/transport.mjs';
 const levels=Object.values(profiles).map(item=>item.profile);
 assert.equal(levels.length,14);
 assert.deepEqual(levels.at(-1),{nodes:1048576,depth:20,skill:20,blunder:0,temperature:0,guard:1});
@@ -125,6 +125,20 @@ if(process.argv[2]){
  const {default:createEngine}=await import('../public-engine/fairy-engine.mjs');
  const engine=await createEngine({wasmBinary:readFileSync(new URL('../public-engine/fairy-engine.wasm',import.meta.url))});
  multiOutput=engine.runAnalysis('',skillPosition.tokens.join(' '),131072,20,6);
+ let lastDepth=0;
+ const live=analyzePosition(engine,['b1c3'],131072,10,undefined,batch=>{
+   assert.ok(batch.depth>lastDepth);
+   assert.ok(batch.lines.every(line=>line.depth===batch.depth));
+   const turns=batch.lines.map(line=>analysisTurnKey(skillPosition.state,line.pv));
+   assert.ok(turns.every(Boolean));
+   assert.equal(new Set(turns).size,turns.length);
+   lastDepth=batch.depth;
+ });
+ assert.ok(lastDepth>0,'Expected live results before the search returned');
+ assert.equal(live.depth,lastDepth);
+ assert.equal(live.lines.length,10);
+ assert.equal(live.moves.length,2);
+ console.log('PASS live analysis and ten distinct double turns');
  resetOutput=engine.runSearch('',skillPosition.tokens.join(' '),32768,20,20,false);
 }
 const multi=parseAnalysis(multiOutput,skillPosition.state,3);

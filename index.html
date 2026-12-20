@@ -1467,6 +1467,16 @@
       line-height: 1
     }
 
+    #analysisStop {
+      min-width: 5em;
+    }
+
+    #analysisPV {
+      max-height: min(54vh, 600px);
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+
     .analysis-line {
       display: grid;
       grid-template-columns: 4.4rem minmax(0, 1fr);
@@ -2394,7 +2404,7 @@
           setBoardSize(event.key === 'Home' ? DEFAULT_SETTINGS.boardSize : Math.min(maxVisibleWidth(), $('boardFrame').getBoundingClientRect().width + changes[event.key]));
         }
       });
-      const observer = new ResizeObserver(refreshMaterialPlacement);
+      const observer = new ResizeObserver(() => requestAnimationFrame(refreshMaterialPlacement));
       observer.observe(document.querySelector('main')); observer.observe(document.querySelector('.board-area'));
       window.addEventListener('resize', refreshMaterialPlacement);
     }
@@ -3254,6 +3264,7 @@
     const analysisCache = new Map();
     function stopAnalysis() {
       $('analysisDetails').classList.remove('is-loading');
+      $('analysisStop').textContent = 'Start';
       analysisToken++; clearTimeout(analysisTimer); clearTimeout(analysisTimeout); analysisTimer = analysisTimeout = null;
       if (analysisWorker) { analysisWorker.terminate(); analysisWorker = null; }
       analysisRunning = false; analysisKey = ''; analysisResult = null;
@@ -3317,12 +3328,20 @@
       analysisResult = result; const state = history[cursor]; const score = result?.score;
       $('analysisEvaluation').textContent = formatEvaluation(score);
       $('evalWhite').style.width = (score ? score.type === 'mate' ? (score.value > 0 ? 100 : score.value < 0 ? 0 : 50) : 50 + 50 * Math.tanh(score.value / 400) : 50) + '%';
-      if (loading) $('analysisDetails').replaceChildren(loadingText(message));
-      else $('analysisDetails').textContent = message || [result?.depth != null ? 'Depth ' + result.depth : '', result?.nodes != null ? result.nodes.toLocaleString() + ' nodes' : '', result?.nps != null ? result.nps.toLocaleString() + ' n/s' : '', result?.elapsed != null ? (result.elapsed / 1000).toFixed(1) + ' s' : '', score ? score.value > 0 ? 'White advantage' : score.value < 0 ? 'Black advantage' : 'Equal' : ''].filter(Boolean).join(' · ');
+      const details = $('analysisDetails');
+      const summary = [
+        result?.depth != null ? 'Depth ' + result.depth : '',
+        result?.nodes != null ? result.nodes.toLocaleString() + ' nodes' : '',
+        result?.nps != null ? result.nps.toLocaleString() + ' n/s' : '',
+        result?.elapsed != null ? (result.elapsed / 1000).toFixed(1) + ' s' : '',
+        score ? score.value > 0 ? 'White advantage' : score.value < 0 ? 'Black advantage' : 'Equal' : ''
+      ].filter(Boolean).join(' · ');
+      if (loading && !result) details.replaceChildren(loadingText(message));
+      else details.textContent = [summary, message].filter(Boolean).join(' · ');
       const best = result?.moves ?? [], pv = result?.pv ?? [], labels = lineLabels(state, best);
       $('analysisBest').disabled = !best.length || labels.length !== best.length;
       $('analysisBest').textContent = labels.length ? 'Recommended: ' + groupedNotation(labels) : 'Recommended turn: —';
-      const panel = $('analysisPV'); panel.replaceChildren();
+      const panel = $('analysisPV'), scrollTop = panel.scrollTop; panel.replaceChildren();
       const lines = result?.lines ?? [];
       for (const line of lines) {
         const row = document.createElement('div'); row.className = 'analysis-line';
@@ -3332,9 +3351,10 @@
         renderNotation(notationLine, lineLabels(state, line.pv), count => playAnalysisMoves(line.pv.slice(0, count)));
         row.append(scoreLabel, notationLine); panel.append(row);
       }
-      if (result && lines.length < Math.min(Number($('analysisLines').value), legal(state).length) && !message) {
+      if (!loading && result && lines.length < Math.min(Number($('analysisLines').value), legal(state).length) && !message) {
         const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Only ' + lines.length + ' complete search line(s) within this budget.'; panel.append(note);
       }
+      panel.scrollTop = scrollTop;
       $('analysisRetry').hidden = !message.startsWith('Search failed');
     }
     function refreshAnalysis() {
@@ -3343,12 +3363,14 @@
       $('analysisMainline').disabled = history.length === originalAnalysis?.length && history.every((s, i) => s === originalAnalysis[i]);
       if (key === analysisKey) return;
       stopAnalysis();
-      $('analysisStop').textContent = 'Stop';
+      $('analysisPV').scrollTop = 0;
       analysisKey = key; const token = ++analysisToken;
       const end = status(state);
+      $('analysisStop').disabled = end.done || !enabled;
       if (end.done) { const score = end.winner === 0 ? { type: 'cp', value: 0 } : { type: 'mate', value: end.winner }; paintAnalysis({ score }, end.text); $('analysisEvaluation').textContent = end.winner === 0 ? 'Draw' : color(end.winner) + ' wins'; return; }
       if (!enabled) { paintAnalysis(null, 'Engine disabled.'); return; }
       if (budget !== 0 && analysisCache.has(key)) { paintAnalysis(analysisCache.get(key)); return; }
+      $('analysisStop').textContent = 'Stop';
       paintAnalysis(null, 'Analysing position', true);
       const fail = message => { if (token !== analysisToken) return; const result = analysisResult; stopAnalysis(); analysisKey = key; paintAnalysis(result, 'Search failed: ' + message); $('analysisStop').textContent = 'Start'; };
       analysisTimer = setTimeout(() => {
@@ -3361,8 +3383,15 @@
             if (data.error) { fail(data.error); return; }
             const result = data.analysis;
             if (!result || !Array.isArray(result.moves) || !Array.isArray(result.pv) || !Array.isArray(result.lines)) { fail('Invalid engine response'); return; }
-            if (data.progress) { paintAnalysis(result); return; }
-            if (budget !== 0) analysisCache.set(key, result); if (analysisCache.size > 80) analysisCache.delete(analysisCache.keys().next().value); paintAnalysis(result);
+            if (data.progress) {
+              paintAnalysis(result, '', true);
+              return;
+            }
+            if (budget !== 0) {
+              analysisCache.set(key, result);
+              if (analysisCache.size > 80) analysisCache.delete(analysisCache.keys().next().value);
+            }
+            paintAnalysis(result);
           };
           analysisWorker.onerror = () => fail('Engine worker unavailable');
           if (budget !== 0) analysisTimeout = setTimeout(() => fail('Timed out'), 600000);
@@ -3376,10 +3405,17 @@
     $('analysisLines').onchange = refreshAnalysis;
     $('analysisStop').onclick = () => {
       if (analysisRunning || analysisTimer !== null) {
-        const result = analysisResult, key = analysisKey; stopAnalysis(); analysisKey = key; paintAnalysis(result); $('analysisDetails').append(' · Stopped'); $('analysisStop').textContent = 'Start';
+        const result = analysisResult, key = analysisKey;
+        stopAnalysis();
+        analysisKey = key;
+        paintAnalysis(result, 'Stopped');
       } else { $('analysisEnabled').checked = true; analysisCache.delete(analysisKey); stopAnalysis(); refreshAnalysis(); }
     };
     $('analysisRetry').onclick = () => { stopAnalysis(); refreshAnalysis(); };
+    window.addEventListener('pagehide', () => { if (analysisMode()) stopAnalysis(); });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && analysisMode()) refreshAnalysis();
+    });
     $('analysisBest').onclick = () => { if (analysisResult?.moves?.length) playAnalysisMoves(analysisResult.moves); };
     $('analysisMainline').onclick = () => { if (!analysisMode() || !originalAnalysis) return; history = originalAnalysis.slice(); cursor = Math.min(cursor, history.length - 1); resetSelection(); render(); };
     async function copyAnalysis(text) { try { await navigator.clipboard.writeText(text); $('analysisMessage').textContent = 'Copied.'; } catch { $('analysisImport').value = text; $('analysisTools').open = true; $('analysisImport').select(); $('analysisMessage').textContent = 'Copy the selected text.'; } }

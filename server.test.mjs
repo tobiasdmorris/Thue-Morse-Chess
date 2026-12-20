@@ -778,3 +778,26 @@ test('illustrations contain the correct pieces, legal move sequences and termina
 });
 
 import './tools/ladder.test.mjs';
+
+test('analysis forwards all budgets and keeps the verified turn after live updates',async()=>{
+ const {analyzePosition}=await import('./public-engine/transport.mjs');
+ for(const [nodes,depth] of [[32768,20],[131072,20],[1048576,25],[4194304,30],[16777216,35],[33554432,40],[0,0]]){
+  const updates=[];
+  const engine={runLiveAnalysis(fen,moves,budget,limit,width,emit){
+   assert.deepEqual([fen,moves,budget,limit,width],['','b1c3',nodes,depth,20]);
+   const rows=Array.from({length:width},(_,i)=>
+    'info depth 5 multipv '+(i+1)+' score cp 150 nodes 2345 pv d7d5 pass c7c6');
+   emit(rows.slice(0,-1).join('\n'));
+   emit(rows.join('\n'));
+   rows[0]=rows[0].replace('depth 5','depth 6');
+   emit(rows.join('\n'));
+   return [...rows,'info string bestturn g8f6 a7a6','bestmove g8f6'].join('\n');
+  }};
+  const result=analyzePosition(engine,['b1c3'],nodes,10,undefined,batch=>updates.push(batch));
+  assert.deepEqual(updates.map(b=>b.depth),[5]);
+  assert.equal(updates[0].lines.length,1);
+  assert.deepEqual(updates[0].moves,['d7d5','c7c6']);
+  assert.deepEqual(result.moves,['g8f6','a7a6']);
+  assert.equal(result.depth,5);
+ }
+});
