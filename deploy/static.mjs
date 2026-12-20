@@ -44,7 +44,18 @@ export function build(root,site,backend=old) {
     .replace('const token=joinId?', 'await wakeMultiplayer();\n    const token=joinId?')
     .replace('Multiplayer server unavailable. Use the Node-hosted site.', 'Multiplayer server unavailable. Please try again.');
   if (!html.includes('await wakeMultiplayer();') || html.includes("fetch('/api/")) throw Error('Incomplete room split');
-  write('index.html',html);
+  const siteIdentity={
+    '@context':'https://schema.org',
+    '@type':'WebSite',
+    name:'Thue–Morse Chess',
+    alternateName:'Thue-Morse Chess',
+    url:site+'/'
+  };
+  const iconLink='<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">';
+  const homepage=html.replace(/<link\b[^>]*\brel=["']icon["'][^>]*>/gi,'')
+    .replace('</head>',iconLink+'\n<script type="application/ld+json">'+JSON.stringify(siteIdentity)+'</script>\n</head>');
+  copyFileSync(new URL('./favicon.png',import.meta.url),dest('favicon.png'));
+  write('index.html',homepage);
   for(const page of ['rules','strategy','engine','notation','sequence'])
     write(page+'/index.html',pageLinks(read('pages/'+page+'.html')));
   write('robots.txt',read('robots.txt').replaceAll(old,site));

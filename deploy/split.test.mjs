@@ -55,6 +55,17 @@ test('Static build keeps levels, diagrams, verification and browser engine on th
   const dist=join(root,'dist-chess');
   const read=file=>readFileSync(join(dist,file),'utf8');
   const html=read('index.html');
+  const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+  assert.ok(schemas.some(item=>item['@type']==='WebApplication'));
+  const sites=schemas.filter(item=>item['@type']==='WebSite');
+  assert.equal(sites.length,1);
+  assert.equal(sites[0].name,'Thue–Morse Chess');
+  assert.equal(sites[0].url,frontend+'/');
+  assert.ok(html.includes('rel="icon" type="image/png" sizes="192x192" href="/favicon.png"'));
+  const png=readFileSync(join(dist,'favicon.png'));
+  assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16),192);
+  assert.equal(png.readUInt32BE(20),192);
   new Script(html.split('<script>').at(-1).split('</script>')[0]);
   assert.ok(html.includes("fetch('/engine/levels.json'"));
   assert.ok(html.includes("fetch('https://thue-morse-chess.onrender.com/api/rooms'+path"));
