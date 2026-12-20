@@ -490,9 +490,19 @@ test('rules panel defaults to collapsed, documents completed-turn draws, and ret
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const rules=html.match(/<details class="rules">[\s\S]*?<\/details>/)?.[0];
  assert.ok(rules);
- assert.match(rules,/100 consecutive completed player turns/);
- assert.match(rules,/either ply resets the counter to zero at turn completion/);
- assert.match(rules,/intermediate positions within a double turn do not/);
+ assert.match(rules,/no legal turn/);
+ assert.match(rules,/checkmate/);
+ assert.match(rules,/stalemate/);
+ assert.match(rules,/King capture wins immediately/);
+ assert.match(rules,/must finish your turn with your king safe/);
+ assert.match(rules,/cannot castle out of, through or into check/);
+ assert.match(rules,/en passant on either move of your next turn/);
+ assert.ok(rules.includes('50 numbered moves (100 player turns) without a pawn move or capture'));
+ assert.match(rules,/double turn counts as one turn/);
+ assert.match(rules,/same position occurs three times at the start of a turn/);
+ assert.match(rules,/turn length, castling rights and available en passant captures/);
+ assert.match(rules,/no automatic draw for insufficient material/);
+ assert.ok(rules.includes('href="/rules" target="_blank"'));
  assert.doesNotMatch(rules,/100 consecutive plies/);
  assert.doesNotMatch(html,/id="redo"|\$\('redo'\)/);
  for(const id of ['undo','historyFirst','historyPrev','historyNext','historyLive']){
