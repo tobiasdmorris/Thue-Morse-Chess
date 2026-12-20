@@ -3503,7 +3503,7 @@
         const second = i > 0 && turn(i - 1) === t;
         const double = second || turn(i + 1) === t;
         $('peSide').textContent=color(t)+' to move';
-        $('peInfo').textContent='Mv '+num+' · Ply '+(i+1)+' · '+(!double?'Single turn':second?'Second of two':'First of two');
+        $('peInfo').textContent='Move '+num+' · Ply '+(i+1)+' · '+(!double?'Single turn':second?'Second of two':'First of two');
         $('pePrev').disabled=!n;$('peNext').disabled=num===9999&&i+1===starts[num];
         scroll.scrollLeft=(i+.5)*step-scroll.clientWidth/2;drawStrip();
       }
