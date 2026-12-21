@@ -1154,6 +1154,47 @@
       }
     }
 
+    .board-frame.shared-view[data-coordinates="outside"] {
+      padding: var(--coord-gutter)
+    }
+
+    .board-frame.shared-view[data-coordinates="outside"] .outside-ranks {
+      top: calc(var(--coord-gutter) + 1px)
+    }
+
+    .board-frame.shared-view[data-coordinates="outside"] .outside-files {
+      right: calc(var(--coord-gutter) + 1px)
+    }
+
+    .board-frame.rotated-labels[data-coordinates="outside"] .outside-ranks {
+      left: auto;
+      right: 0
+    }
+
+    .board-frame.rotated-labels[data-coordinates="outside"] .outside-files {
+      bottom: auto;
+      top: 0
+    }
+
+    .rotated-labels .outside-ranks span,
+    .rotated-labels .outside-files span,
+    .rotated-labels .coord {
+      transform: rotate(180deg)
+    }
+
+    .rotated-labels .rank {
+      inset: auto 4px 3px auto
+    }
+
+    .rotated-labels .file {
+      inset: 3px auto auto 4px
+    }
+
+    @media(max-width:700px) {
+      .rotated-labels .rank { inset: auto 2px 2px auto }
+      .rotated-labels .file { inset: 2px auto auto 2px }
+    }
+
     /* A contrasting edge keeps captured pieces legible on either colour scheme. */
     .material-piece.captured-black {
       filter: drop-shadow(.65px 0 0 #e1e1e1) drop-shadow(-.65px 0 0 #e1e1e1) drop-shadow(0 .65px 0 #e1e1e1) drop-shadow(0 -.65px 0 #e1e1e1)
@@ -1798,8 +1839,7 @@
                 aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div>
           <div id="setupNotice" class="setup-notice">
             <p id="strengthHelp" class="muted"></p>
-            <p id="eloDisclaimer" class="muted">Approximate Elo from self-play, with Level 14 set to 2800. Ratings apply
-              only to this site.</p>
+            <p id="eloDisclaimer" class="muted">Elo estimates are provisional after the latest bot update. Level 14 is set to 2800.</p>
             <p id="engineSpeedWarning" class="muted" hidden>Computer moves may take longer on slower devices, at any
               level.</p>
           </div><button id="begin">Start game</button>
@@ -2366,7 +2406,10 @@
     let rotateTurnView = false;
     function orientTurnView(state, done, at) {
       const player = done && at > 0 ? history[at - 1].t : state.t;
-      rotateTurnView = config?.mode === 'local' && !!config.rotatePieces && player !== boardOrientation;
+      const sharedView = config?.mode === 'local' && !!config.rotatePieces;
+      rotateTurnView = sharedView && player !== boardOrientation;
+      $('boardFrame').classList.toggle('shared-view', sharedView);
+      $('boardFrame').classList.toggle('rotated-labels', rotateTurnView);
     }
     function allowsClick() { return preferences.input !== 'drag'; }
     function allowsDrag() { return preferences.input !== 'click'; }
@@ -2883,7 +2926,7 @@
     }
 
     function render() {
-      renderOutsideCoordinates(); if (drag && drag.orientation !== boardOrientation) cancelDrag(); const at = displayedCursor(), review = viewingHistory(), end = historyEnd(), s = history[at], moves = legal(s), st = review ? status(s, moves) : finished(s, moves), highlights = moveHighlights(history, at), targets = new Set(review ? [] : moves.filter(m => m[0] === selected).map(m => m[1])); $('status').textContent = (analysisMode() ? 'Analysis · ' : review ? 'Review · ' : '') + st.text;
+      if (drag && drag.orientation !== boardOrientation) cancelDrag(); const at = displayedCursor(), review = viewingHistory(), end = historyEnd(), s = history[at], moves = legal(s), st = review ? status(s, moves) : finished(s, moves), highlights = moveHighlights(history, at), targets = new Set(review ? [] : moves.filter(m => m[0] === selected).map(m => m[1])); $('status').textContent = (analysisMode() ? 'Analysis · ' : review ? 'Review · ' : '') + st.text;
       if (thinking && !review) $('status').append(loadingText(' · Thinking'));
       $('status').classList.toggle('is-loading', thinking && !review);
       $('reviewStatus').classList.toggle('is-loading', thinking && review);
@@ -2897,8 +2940,11 @@
         $('reviewStatus').append((thinking ? ' ' : '. ') + 'Return to the latest position to play.');
       }
       $('engineCredits').hidden = config?.mode !== 'rated' && !analysisMode(); $('engine').textContent = config?.mode === 'rated' ? 'Computer · Level ' + config.level + ' (~' + (config.level * 200) + ' Elo)' + (engineDetail ? ' · ' + engineDetail : '') : ''; $('resume').hidden = review || !paused || !isBotTurn() || st.done;
-      orientTurnView(s, st.done, at); renderSequence(s.n, st.done); renderMaterial(s);
-      for (const [i, el] of squares) { const p = s.b[i]; el.className = 'square ' + (((i >> 4) + (i & 7)) % 2 ? 'dark' : 'light') + (highlights.first.includes(i) ? ' first' : '') + (highlights.last.includes(i) ? ' last' : '') + (selected === i ? ' selected' : '') + (targets.has(i) ? ' target' : '') + (targets.has(i) && p !== '.' ? ' capture' : ''); el.disabled = review || isBotTurn() || st.done || onlineBlocked(); el.replaceChildren(); el.setAttribute('aria-label', sq(i) + (p === '.' ? ' empty' : ' ' + color(side(p)) + ' ' + ({ p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' })[p.toLowerCase()])); if (p !== '.') el.append(pieceImage(p, 'board')); if (drag?.active && drag.from === i) el.classList.add('drag-source'); for (const [show, cl, label] of [[(i & 7) === (boardOrientation === -1 ? 7 : 0), 'rank', 8 - (i >> 4)], [(i >> 4) === (boardOrientation === -1 ? 0 : 7), 'file', sq(i)[0]]]) if (show && preferences.coordinates === 'inside') { const c = document.createElement('span'); c.className = 'coord ' + cl; c.textContent = label; el.append(c); } }
+      orientTurnView(s, st.done, at);
+      renderOutsideCoordinates();
+      const labelSide = rotateTurnView ? -boardOrientation : boardOrientation;
+      renderSequence(s.n, st.done); renderMaterial(s);
+      for (const [i, el] of squares) { const p = s.b[i]; el.className = 'square ' + (((i >> 4) + (i & 7)) % 2 ? 'dark' : 'light') + (highlights.first.includes(i) ? ' first' : '') + (highlights.last.includes(i) ? ' last' : '') + (selected === i ? ' selected' : '') + (targets.has(i) ? ' target' : '') + (targets.has(i) && p !== '.' ? ' capture' : ''); el.disabled = review || isBotTurn() || st.done || onlineBlocked(); el.replaceChildren(); el.setAttribute('aria-label', sq(i) + (p === '.' ? ' empty' : ' ' + color(side(p)) + ' ' + ({ p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' })[p.toLowerCase()])); if (p !== '.') el.append(pieceImage(p, 'board')); if (drag?.active && drag.from === i) el.classList.add('drag-source'); for (const [show, cl, label] of [[(i & 7) === (labelSide === -1 ? 7 : 0), 'rank', 8 - (i >> 4)], [(i >> 4) === (labelSide === -1 ? 0 : 7), 'file', sq(i)[0]]]) if (show && preferences.coordinates === 'inside') { const c = document.createElement('span'); c.className = 'coord ' + cl; c.textContent = label; el.append(c); } }
       syncAnnotations(s); renderPromotion(s, review, st.done);
       $('undo').disabled = review || cursor === 0; $('help').textContent = review ? 'Use the arrows or select a move to review.' : st.done ? 'Game finished.' : onlineBlocked() ? (!room?.joined ? 'Share the invitation link.' : !netConnected ? 'Connection interrupted.' : netBusy ? 'Sending move…' : 'Waiting for your friend to move.') : isBotTurn() ? (paused ? 'Computer paused. Resume to continue.' : 'Computer to move.') : pending ? 'Choose a promotion piece.' : selected >= 0 ? 'Choose a highlighted destination.' : (preferences.input === 'click' ? 'Click' : preferences.input === 'drag' ? 'Drag' : 'Click or drag') + ' a ' + color(s.t).toLowerCase() + ' piece.'; renderHistory(at, end, review); onlineInfo(); $('analysisPanel').hidden = !analysisMode(); $('historyTitle').textContent = analysisMode() ? 'Analysis moves' : 'Move history'; const showReviewTools = !analysisMode() && finished(history[cursor]).done; $('exportGame').hidden = !showReviewTools; $('openAnalysis').hidden = !showReviewTools; $('openAnalysis').disabled = !showReviewTools; $('openAnalysis').title = 'Open a separate analysis board'; if (analysisMode()) refreshAnalysis(); showGameResult();
     }
@@ -3777,7 +3823,7 @@
 
     initSettings(); initBoardResize(); setupFields(); if (location.hash.startsWith('#analysis=')) { loadAnalysisLink(); } else loadInvite();
     async function loadPublishedRatings() {
-      try { const response = await fetch('/api/fairy-levels', { cache: 'no-store' }); if (!response.ok) throw Error('Engine unavailable'); const data = await response.json(); publishedProfiles = data.profiles; $('eloDisclaimer').textContent = 'Approximate Elo from self-play, with Level 14 set to 2800. Ratings apply only to this site.'; }
+      try { const response = await fetch('/api/fairy-levels', { cache: 'no-store' }); if (!response.ok) throw Error('Engine unavailable'); const data = await response.json(); publishedProfiles = data.profiles; $('eloDisclaimer').textContent = 'Elo estimates are provisional after the latest bot update. Level 14 is set to 2800.'; }
       catch { publishedProfiles = null; } finally { ratingsLoading = false; setupFields(); }
     }
     loadPublishedRatings();
