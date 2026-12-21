@@ -996,7 +996,7 @@ Bitboard Position::tm_relevant_ep() {
     if (!active) return relevant;
     if (!tm_double()) {
         for (const auto& move:MoveList<NON_EVASIONS>(*this))
-            if (type_of(move)==EN_PASSANT && tm_finish_legal(move)) relevant |= to_sq(move);
+            if (type_of(move)==EN_PASSANT && tm_safe_finish(move)) relevant |= to_sq(move);
         return relevant;
     }
     for (const auto& move:MoveList<NON_EVASIONS>(*this)) {
@@ -1008,7 +1008,7 @@ Bitboard Position::tm_relevant_ep() {
         bool continuation=false;
         for (const auto& next:MoveList<NON_EVASIONS>(*this)) {
             if (type_of(next)!=EN_PASSANT && type_of(move)!=EN_PASSANT) continue;
-            if (!tm_finish_legal(next)) continue;
+            if (!tm_safe_finish(next)) continue;
             continuation=true;
             if (type_of(next)==EN_PASSANT) relevant |= to_sq(next);
         }
@@ -1113,7 +1113,7 @@ bool Position::tm_finish_legal(Move m) const {
     Color us=sideToMove;
     Square from=from_sq(m), to=to_sq(m);
     if (!pieces(us, COMMONER)) return false;
-    if (type_of(m)!=CASTLING && piece_on(to)==make_piece(~us,COMMONER)) return true;
+    if (type_of(m)!=CASTLING && piece_on(to)==make_piece(~us,COMMONER)) return false;
     Square king=lsb(pieces(us, COMMONER));
     Bitboard occ=(pieces() ^ from) | to;
     if (type_of(m)==CASTLING) {
@@ -1128,14 +1128,52 @@ bool Position::tm_finish_legal(Move m) const {
     return !(attackers_to(king,occ,~us) & occ & ~square_bb(to));
 }
 
+// Threats use geometry, never recursive legal-move generation. A first
+// step may expose the attacking king, but ordinary castling limits apply.
+bool Position::tm_threatens_in_two() const {
+    for (const auto& move : MoveList<NON_EVASIONS>(*this))
+        if (tm_attack_after(move)) return true;
+    return false;
+}
+
+bool Position::tm_safe_finish(Move m) const {
+    if (!tm_finish_legal(m)) return false;
+    if (!multimove_pass(gamePly+2)) return true;
+    Position& p=const_cast<Position&>(*this);
+    StateInfo next;
+    p.do_move(m,next,false,false,false);
+    const bool safe=!p.tm_threatens_in_two();
+    p.undo_move(m);
+    return safe;
+}
+
+bool Position::tm_in_check() const {
+    if (tm_king_attacked(sideToMove)) return true;
+    const int handover=tm_double()?3:1;
+    if (tm_pass() || !multimove_pass(gamePly+handover+1)) return false;
+    // Test the opponent's next scheduled turn with the current board.
+    Position& p=const_cast<Position&>(*this);
+    StateInfo* saved=p.st;
+    StateInfo probe=*saved;
+    probe.tmEp=0;
+    p.st=&probe;
+    p.gamePly+=handover;
+    p.sideToMove=~p.sideToMove;
+    const bool attacked=p.tm_threatens_in_two();
+    p.sideToMove=~p.sideToMove;
+    p.gamePly-=handover;
+    p.st=saved;
+    return attacked;
+}
+
 bool Position::tm_legal(Move m) const { return tm_legal(m, false); }
 
 bool Position::tm_legal(Move m, bool /*ignoreDraw*/) const {
     if (is_pass(m)) return tm_pass();
     if (tm_pass() || !pieces(WHITE,COMMONER) || !pieces(BLACK,COMMONER)) return false;
     if (type_of(m)==CASTLING && !tm_finish_legal(m)) return false;
-    if (!tm_double() || (type_of(m)!=CASTLING && piece_on(to_sq(m))==make_piece(~sideToMove,COMMONER)))
-        return tm_finish_legal(m);
+    if (type_of(m)!=CASTLING && piece_on(to_sq(m))==make_piece(~sideToMove,COMMONER)) return false;
+    if (!tm_double()) return tm_safe_finish(m);
     // The first move must leave at least one legal way to complete the turn.
     // Make/undo here is local to this thread and does not charge search nodes.
     Position& pos=const_cast<Position&>(*this);
@@ -1146,7 +1184,7 @@ bool Position::tm_legal(Move m, bool /*ignoreDraw*/) const {
     Move skip=make<SPECIAL>(passer,passer);
     pos.do_move(skip,passState,false,false,false);
     for (const auto& reply:MoveList<NON_EVASIONS>(pos))
-        if (pos.tm_finish_legal(reply)) { ok=true; break; }
+        if (pos.tm_safe_finish(reply)) { ok=true; break; }
     pos.undo_move(skip);
     pos.undo_move(m);
     return ok;
@@ -2564,7 +2602,7 @@ bool Position::is_optional_game_end(Value& result, int ply, int countStarted) co
 
   if (thue_morse()) {
       if (tm_draw()) {
-          result = !tm_pass() && tm_king_attacked(sideToMove) && !tm_has_legal_move() ? mated_in(ply) : VALUE_DRAW;
+          result = !tm_pass() && !tm_has_legal_move() && tm_in_check() ? mated_in(ply) : VALUE_DRAW;
           return true;
       }
       return false;

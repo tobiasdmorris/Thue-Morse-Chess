@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {fitGuard,targets} from './fit-tactics.mjs';
-import {prepareTurn,replay,defences,tacticalGuards,analysisTurnKey} from '../public-engine/transport.mjs';
+import {prepareTurn,replay,tacticalGuards} from '../public-engine/transport.mjs';
 import {profiles} from '../public-engine/profiles.mjs';
 import {legal,apply,uci,kingCapturePlan,status,turn} from '../public-engine/reference.mjs';
 import {validatePlan} from '../public-engine/turn-plan.mjs';
-import {captureThisTurn,afterPlan} from './tactical-tests.mjs';
 
 const rows=JSON.parse(gunzipSync(readFileSync(new URL('./tactical-cases.json.gz',import.meta.url))));
 const none={offensiveGuard:0,defensiveGuard:0,criticalDefensiveGuard:0};
@@ -37,43 +36,27 @@ test('sample is split by source game and starts at full turns',()=>{
     ids.set(id,fold);
   }
 });
-test('offensive check finds a knight capture independently of defence',()=>{
-  const {state}=replay(['b1c3','g8f6','a7a5','c3b5','b8c6']);
-  const plan=suggest(state,['e2e3','e3e4'],{...none,offensiveGuard:1});
-  validatePlan(state,plan);
-  assert.equal(status(afterPlan(state,plan)).winner,1);
-  assert.deepEqual(suggest(state,['e2e3','e3e4'],none),['e2e3','e3e4']);
+test('mate ends the turn before the old capture sequence',()=>{
+  const line=['b1c3','g8f6','a7a5','c3b5'];
+  const {state}=replay(line);
+  assert.equal(status(state).winner,1);
+  assert.throws(()=>replay([...line,'b8c6']),/Invalid move history/);
 });
-test('ordinary guard protects against a double reply and leaves a safe choice alone',()=>{
+test('even an unguarded profile rejects an exposed turn',()=>{
   const {state}=replay(['e2e4','d7d5','c7c6','f1b5']);
-  const bad=['a7a6'];
-  assert.equal(defences(state).safe,2);
-  assert.deepEqual(suggest(state,bad,{...none,criticalDefensiveGuard:1}),bad);
-  const guard={...none,defensiveGuard:1};
-  const plan=suggest(state,bad,guard);
-  assert.ok(!captureThisTurn(afterPlan(state,plan)));
-  assert.deepEqual(suggest(state,plan,guard),plan);
+  assert.throws(()=>suggest(state,['a7a6'],none));
+  assert.deepEqual(suggest(state,['c6b5'],none),['c6b5']);
 });
-test('critical guard counts distinct finished boards, including double turns',()=>{
-  for(const double of [false,true]){
-    const row=rows.find(r=>r.kind==='only'&&(turn(r.moves.length)===turn(r.moves.length+1))===double);
-    const {state}=replay(row.moves);
-    assert.equal(kingCapturePlan(state),null);
-    const safe=new Set();
-    let bad;
-    function visit(s,plan){
-      for(const m of legal(s)){
-        const next=apply(s,m,false),line=[...plan,uci(m)];
-        if(next.t===state.t&&!status(next).done)visit(next,line);
-        else if(captureThisTurn(next))bad=line;
-        else safe.add(analysisTurnKey(state,line));
-      }
+test('every generated double turn has a safe finish',()=>{
+  const {state}=replay(['e2e4','e7e5','d8h4','a2a3','h4f2']);
+  for(const first of legal(state)){
+    const next=apply(state,first,false);
+    assert.equal(next.t,state.t);
+    assert.ok(legal(next).length);
+    for(const second of legal(next)){
+      const end=apply(next,second,false);
+      assert.equal(kingCapturePlan(end),null);
+      validatePlan(state,[uci(first),uci(second)]);
     }
-    visit(state,[]);
-    assert.ok(bad);
-    assert.equal(safe.size,1);
-    assert.deepEqual(suggest(state,bad,{...none,defensiveGuard:1}),bad);
-    const guarded=suggest(state,bad,{...none,criticalDefensiveGuard:1});
-    assert.ok(safe.has(analysisTurnKey(state,guarded)));
   }
 });

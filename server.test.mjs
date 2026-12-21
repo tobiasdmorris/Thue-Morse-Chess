@@ -23,7 +23,7 @@ function styleText(html) {
 
 const ix=s=>(8-Number(s[1]))*16+'abcdefgh'.indexOf(s[0]);
 const move=(a,b)=>[ix(a),ix(b),'',''];
-test('private room, synchronized Thue–Morse turns, auth, refresh, resignation and capture',async t=>{
+test('private room, synchronized Thue–Morse turns, auth, refresh, resignation and mate',async t=>{
  const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token(),outsider=token();
  async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
@@ -33,21 +33,20 @@ test('private room, synchronized Thue–Morse turns, auth, refresh, resignation 
  assert.equal((await call(path+'/join',outsider,{}))[0],409);assert.equal((await call(path,outsider))[0],403);
  assert.equal((await call(path+'/move',b,{ply:0,move:move('e7','e5')}))[0],403);
  assert.equal((await call(path+'/move',w,{ply:0,move:move('e2','e5')}))[0],400);
- const sequence=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'a2','a3'],[b,'b8','c6'],[w,'a3','a4'],[w,'a4','a5'],[b,'h4','f2'],[b,'f2','e1']];
- // Black cannot capture e1 through f2; the two-ply capture is valid later.
+ const sequence=[[w,'b1','c3'],[b,'g8','f6'],[b,'b8','c6'],[w,'c3','b5']];
  for(let n=0;n<sequence.length;n++){
    const [who,a,z]=sequence[n];
-   if(n===4){assert.equal((await call(path+'/move',b,{ply:4,move:move('h4','e1')}))[0],400);assert.equal((await call(path+'/move',b,{ply:3,move:move('h4','f2')}))[0],409);}
+   if(n===2){assert.equal((await call(path+'/move',b,{ply:2,move:move('h4','e1')}))[0],400);assert.equal((await call(path+'/move',b,{ply:1,move:move('h4','f2')}))[0],409);}
    const [c,s]=await call(path+'/move',who,{ply:n,move:move(a,z)});assert.equal(c,200);assert.equal(s.moves.length,n+1);
  }
- const [,reconnected]=await call(path+'/join',w,{});assert.equal(reconnected.moves.length,9);assert.equal(reconnected.color,1);
- assert.equal((await call(path+'/move',w,{ply:9,move:move('a5','a6')}))[0],409);
+ const [,reconnected]=await call(path+'/join',w,{});assert.equal(reconnected.moves.length,4);assert.equal(reconnected.color,1);
+ assert.equal((await call(path+'/move',b,{ply:4,move:move('a7','a6')}))[0],409);
  // A check at the start of a double turn can be ignored temporarily, not at its end.
  const w2=token(),b2=token(),[,room2]=await call('',w2,{color:1}),path2='/'+room2.id;await call(path2+'/join',b2,{});
- const checkSeq=[[w2,'e2','e4'],[b2,'e7','e5'],[b2,'d8','h4'],[w2,'a2','a3'],[b2,'h4','f2'],[w2,'a3','a4']];
+ const checkSeq=[[w2,'e2','e4'],[b2,'e7','e5'],[b2,'d8','h4'],[w2,'a2','a3'],[b2,'h4','f2'],[w2,'g1','h3']];
  for(let n=0;n<checkSeq.length;n++){const [who,a,z]=checkSeq[n];assert.equal((await call(path2+'/move',who,{ply:n,move:move(a,z)}))[0],200);}
- assert.equal((await call(path2+'/move',w2,{ply:6,move:move('a4','a5')}))[0],400);
- assert.equal((await call(path2+'/move',w2,{ply:6,move:move('e1','f2')}))[0],200);
+ assert.equal((await call(path2+'/move',w2,{ply:6,move:move('a3','a4')}))[0],400);
+ assert.equal((await call(path2+'/move',w2,{ply:6,move:move('h3','f2')}))[0],200);
  const [,other]=await call('',w,{color:1});assert.equal(other.id,created.id); // create retry
  const [,fresh]=await call('',token(),{color:-1});const newPath='/'+fresh.id;
  await call(newPath+'/join',outsider,{});const [,resigned]=await call(newPath+'/resign',outsider,{});assert.equal(resigned.result.winner,-1);
@@ -96,12 +95,12 @@ test('draw offers are authenticated, decline on opponent move, and end by agreem
 });
 
 
-test('online king capture wins even while the capturing king is attacked',async t=>{
+test('online double-turn checkmate ends the game with both kings present',async t=>{
  const server=createApp();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const base=`http://127.0.0.1:${server.address().port}/api/rooms`,w=token(),b=token();
  async function call(path,who,data){const r=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return [r.status,await r.json()];}
  const [,created]=await call('',w,{color:1}),path='/'+created.id;await call(path+'/join',b,{});
- const seq=[[w,'e2','e4'],[b,'e7','e5'],[b,'d8','h4'],[w,'f1','c4'],[b,'h4','f2'],[w,'c4','f7'],[w,'f7','e8']];
+ const seq=[[w,'e2','e4'],[b,'g8','f6'],[b,'f6','e4'],[w,'d1','g4']];
  for(const [n,[who,a,z]] of seq.entries()){
    const [code,snapshot]=await call(path+'/move',who,{ply:n,move:move(a,z)});
    assert.equal(code,200,JSON.stringify(snapshot));
@@ -114,8 +113,8 @@ test('online king capture wins even while the capturing king is attacked',async 
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),ctx=createContext({moves:result.moves});
  runInContext(html.split('// RULES BEGIN')[1].split('// RULES END')[0],ctx);
  assert.equal(runInContext('status(moves.reduce((s,m)=>apply(s,m),start())).winner',ctx),1);
- assert.equal(runInContext('kingAttacked(moves.reduce((s,m)=>apply(s,m),start()),1)',ctx),true);
- assert.equal((await call(path+'/move',b,{ply:7,move:move('f2','e1')}))[0],409);
+ assert.match(runInContext('status(moves.reduce((s,m)=>apply(s,m),start())).text',ctx),/double-turn checkmate/);
+ assert.equal((await call(path+'/move',b,{ply:4,move:move('f7','f5')}))[0],409);
 });
 
 test('computer profiles and slider expose Levels 1–14 with approximate Elo', async () => {
@@ -139,7 +138,7 @@ test('computer profiles and slider expose Levels 1–14 with approximate Elo', a
   }
 });
 
-test('move sounds distinguish captures, castling, end-of-turn check and king capture', async () => {
+test('move sounds distinguish captures, castling, end-of-turn check and mate', async () => {
  const {readFileSync}=await import('node:fs');
  const {runInNewContext}=await import('node:vm');
  const {position}=await import('./tools/fixtures.mjs');
@@ -156,9 +155,9 @@ test('move sounds distinguish captures, castling, end-of-turn check and king cap
  expectSound(position({e1:'K',h1:'R',a8:'k'},0,1),'e1','g1','castle');
  expectSound(position({a1:'K',h8:'k',g2:'R'}),'g2','h2','check');
  expectSound(position({a1:'K',h8:'k',g2:'R'},5),'g2','h2','move');
- expectSound(position({a1:'K',h8:'k',g2:'R'},6),'g2','h2','check');
+ expectSound(position({a1:'K',h8:'k',g2:'R'},6),'g2','h2','win');
  expectSound(position({a1:'K',h8:'k',e5:'P',d5:'p'},3,0,['d6']),'e5','d6','capture');
- expectSound(position({a1:'K',h8:'k',h2:'R'}),'h2','h8','win');
+ expectSound(position({a1:'K',e8:'k',c3:'N'},3),'c3','b5','check');
  `,{assert,position});
 });
 
@@ -168,7 +167,7 @@ test('right mouse chord cancels a held piece without a move or annotation', asyn
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const source=sourceBetween(html,/let\s+drag\s*=\s*null\s*,/,/function\s+renderOutsideCoordinates\b/);
  runInNewContext(`
- const events=new Map();
+ const trial=null,events=new Map();
  const target=name=>({addEventListener(type,fn,options){const key=name+':'+type;const entries=events.get(key)||[];entries.push({fn,capture:options===true});events.set(key,entries);}});
  const window=target('window'),board=target('board');
  let captured=null,renders=0,commits=0,removed=0,sourceRestored=0;
@@ -263,13 +262,13 @@ test('turn-pair notation groups real plies, including mid-turn variations',async
  const replay=html.split('// ANALYSIS MODE START')[1].split(/let\s+originalAnalysis\s*=/)[0];
  const labels=html.slice(html.indexOf('function lineLabels('),html.indexOf('function formatEvaluation('));
  runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+labels+`
- const states=replayAnalysisMoves(['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6']);
+ const states=replayAnalysisMoves(['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','c8d7']);
  const entries=historyEntries(states);
- assert.equal(groupedNotation(entries),'1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6');
- assert.equal(groupedNotation(entries.slice(1,4)),'1... e5, d5 2. Nf3');
- assert.equal(groupedNotation(entries.slice(2,4)),'1... …, d5 2. Nf3');
- assert.equal(groupedNotation(entries.slice(6,9)),'3. …, Bb5; Nf6, Bd6');
- assert.equal(groupedNotation(lineLabels(states[1],['e7e5','d7d5','g1f3'])), '1... e5, d5 2. Nf3');
+ assert.equal(groupedNotation(entries),'1. e4; e5, d5 2. Nf3+; Nc6 3. Nc3, Bb5+; Nf6, Bd7');
+ assert.equal(groupedNotation(entries.slice(1,4)),'1... e5, d5 2. Nf3+');
+ assert.equal(groupedNotation(entries.slice(2,4)),'1... …, d5 2. Nf3+');
+ assert.equal(groupedNotation(entries.slice(6,9)),'3. …, Bb5+; Nf6, Bd7');
+ assert.equal(groupedNotation(lineLabels(states[1],['e7e5','d7d5','g1f3'])), '1... e5, d5 2. Nf3+');
  assert.equal(historyMoves(states).length,9);
  `,{assert});
 });
@@ -301,7 +300,7 @@ test('TPGN exports and imports grouped SAN, headers, partial turns, and complete
  const notation=sourceBetween(html,/const\s+moveNumbers\b/,/function\s+renderMoveLabel\b/);
  const replay=html.split('// ANALYSIS MODE START')[1].split(/let\s+analysisRecord\s*=/)[0];
  runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+`
- const moves=['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6'];
+ const moves=['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','c8d7'];
  const tags={White:'White "quoted"',Black:'Black '+String.fromCharCode(92)+' name',Date:'2026.12.17'};
  for(let n=0;n<=moves.length;n++){
    const part=moves.slice(0,n),states=replayAnalysisMoves(part),text=encodeTpgn(states,tags);
@@ -309,11 +308,11 @@ test('TPGN exports and imports grouped SAN, headers, partial turns, and complete
    assert.equal(parsed.tags.White,tags.White);assert.equal(parsed.tags.Black,tags.Black);assert.equal(parsed.result,'*');
  }
  const text=encodeTpgn(replayAnalysisMoves(moves),tags);
- assert.ok(text.includes('1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6 *'));
+ assert.ok(text.includes('1. e4; e5, d5 2. Nf3+; Nc6 3. Nc3, Bb5+; Nf6, Bd7 *'));
  assert.equal(decodeTpgn('1. e4 {comment}; e5 $1, d5 *').moves.join(' '),'e2e4 e7e5 d7d5');
- const capture=['e2e4','e7e5','d8h4','a2a3','b8c6','a3a4','a4a5','h4f2','f2e1'];
- const won=encodeTpgn(replayAnalysisMoves(capture));assert.match(won,/Qxe1# 0-1/);
- assert.equal(decodeTpgn(won).moves.join(' '),capture.join(' '));assert.equal(decodeTpgn(won).result,'0-1');
+ const mate=['b1c3','g8f6','b8c6','c3b5'];
+ const won=encodeTpgn(replayAnalysisMoves(mate));assert.match(won,/Nb5# 1-0/);
+ assert.equal(decodeTpgn(won).moves.join(' '),mate.join(' '));assert.equal(decodeTpgn(won).result,'1-0');
  const resignation=encodeTpgn(replayAnalysisMoves(moves),{Termination:'resignation'},'1-0');
  assert.equal(decodeTpgn(resignation).result,'1-0');assert.equal(decodeTpgn(resignation).tags.Termination,'resignation');
  assert.throws(()=>decodeTpgn('1. e4; e5; d5 *'),/Expected/);
@@ -322,7 +321,7 @@ test('TPGN exports and imports grouped SAN, headers, partial turns, and complete
  assert.throws(()=>decodeTpgn('1. e4'),/Missing TPGN result/);
  assert.throws(()=>decodeTpgn('[Variant "Standard"]\\n1. e4 *'),/Unsupported variant/);
  assert.throws(()=>decodeTpgn('[Result "0-1"]\\n1. e4 *'),/does not match/);
- assert.throws(()=>decodeTpgn(won.replaceAll('0-1','1-0')),/contradicts/);
+ assert.throws(()=>decodeTpgn(won.replaceAll('1-0','0-1')),/contradicts/);
  assert.throws(()=>decodeTpgn('1. e4 (1. d4) *'),/variation trees/);
  // Randomly sample complete legal histories, including unusual captures and checks.
  let random=7293;const rng=()=>{random=(random*1664525+1013904223)>>>0;return random/4294967296;};
@@ -451,12 +450,12 @@ test('history rows group White and Black turns while keeping every ply selectabl
  const $=()=>panel,preferences={notation:'algebraic'},analysisMode=()=>false;
  let selectedAt=null;const navigateHistory=at=>{selectedAt=at;};
  const history=[start()];
- for(const text of ['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','f8d6']){
+ for(const text of ['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','c8d7']){
    const s=history.at(-1),move=legal(s).find(m=>sq(m[0])+sq(m[1])+m[2]===text);assert.ok(move);history.push(apply(s,move));
  }
  `+source+`
  renderHistory(2,9,true);
- assert.deepEqual(panel.childNodes.map(row=>row.childNodes.map(cell=>cell.textContent)),[['1.','e4','e5, d5'],['2.','Nf3','Nc6'],['3.','Nc3, Bb5','Nf6, Bd6']]);
+ assert.deepEqual(panel.childNodes.map(row=>row.childNodes.map(cell=>cell.textContent)),[['1.','e4','e5, d5'],['2.','Nf3+','Nc6'],['3.','Nc3, Bb5+','Nf6, Bd7']]);
  const black=panel.childNodes[0].childNodes[2];
  assert.equal(black.childNodes[0].attributes['aria-current'],'step');
  black.childNodes[2].onclick();assert.equal(selectedAt,3);
@@ -509,11 +508,11 @@ test('rules panel defaults to collapsed, documents completed-turn draws, and ret
  const rules=html.match(/<details class="rules">[\s\S]*?<\/details>/)?.[0]?.replace(/\s+/g,' ');
  assert.ok(rules);
  assert.match(rules,/no legal turn/);
- assert.match(rules,/checkmate/);
+ assert.match(rules,/checkmate/i);
  assert.match(rules,/stalemate/);
- assert.match(rules,/King capture wins immediately/);
- assert.match(rules,/must finish your turn with your king safe/);
- assert.match(rules,/cannot castle out of, through or into check/);
+ assert.match(rules,/Orange means the opponent/);
+ assert.match(rules,/Finish safe from every attack/);
+ assert.match(rules,/cannot castle out of, through or into an immediate attack/);
  assert.match(rules,/en passant on either move of your next turn/);
  assert.ok(rules.includes('50 numbered moves (100 player turns) without a pawn move or capture'));
  assert.match(rules,/double turn counts as one turn/);
@@ -694,7 +693,7 @@ test('illustrated rules and strategy use labelled, correctly oriented 64-square 
 
 test('illustrations contain the correct pieces, legal move sequences and terminal results',async()=>{
  const {readFileSync}=await import('node:fs');
- const {start,turn,idx,legal,apply,status,uci,repetitionKey}=await import('./public-engine/reference.mjs');
+ const {start,turn,idx,legal,apply,status,uci,repetitionKey,pseudo,threat}=await import('./public-engine/reference.mjs');
  const files='abcdefgh';
  function setup(pieces,n,c=0,ep=[]){const s=start();s.b.fill('.');for(const [q,p] of Object.entries(pieces))s.b[idx(q)]=p;Object.assign(s,{n,t:turn(n),c,ep:ep.map(idx),half:0,turnReset:false});s.repetitions=[repetitionKey(s)];return s;}
  function parsePlacement(position){
@@ -706,7 +705,6 @@ test('illustrations contain the correct pieces, legal move sequences and termina
  }
  function fromPlacement(position,n,c=0,ep=''){return setup(parsePlacement(position),n,c,ep.trim().split(/\s+/).filter(Boolean));}
  function play(s,u){assert.equal(status(s).done,false,`Terminal before ${u}`);const m=legal(s).find(m=>uci(m)===u);assert.ok(m,`Illegal illustrated move ${u}`);return apply(s,m);}
- function canCaptureKing(s){const target=s.t===1?'k':'K';return legal(s).some(m=>s.b[m[1]]===target||(turn(s.n+1)===s.t&&(()=>{const next=apply(s,m,false);return legal(next).some(reply=>next.b[reply[1]]===target);})()));}
  function squareAt(x,y,offsetX,offsetY){
    const f=(Number(x)-offsetX)/48,r=(Number(y)-offsetY)/48;
    assert.ok(Number.isInteger(f)&&Number.isInteger(r)&&f>=0&&f<8&&r>=0&&r<8,`Off-board SVG coordinate: ${x}, ${y}`);
@@ -734,9 +732,9 @@ test('illustrations contain the correct pieces, legal move sequences and termina
          const q=f+rank;
          if(q===king){assert.ok(!red.has(q)&&!blue.has(q),title);continue;}
          const whiteKing=['a1','h1','a8','h8'].find(square=>square!==q&&square!==king);
-         const s=setup({[whiteKing]:'K',[king]:'k',[q]:'N'},5),moves=legal(s);
+         const s=setup({[whiteKing]:'K',[king]:'k',[q]:'N'},5),moves=pseudo(s);
          const direct=moves.some(m=>s.b[m[1]]==='k');
-         const two=moves.some(m=>{const next=apply(s,m);return !status(next).done&&legal(next).some(reply=>next.b[reply[1]]==='k');});
+         const two=moves.some(m=>{const next=apply(s,m,false);return pseudo(next).some(reply=>next.b[reply[1]]==='k');});
          assert.equal(red.has(q),direct,`${title}: ${q}`);assert.equal(blue.has(q),two&&!direct,`${title}: ${q}`);
        }
        continue;
@@ -749,30 +747,42 @@ test('illustrations contain the correct pieces, legal move sequences and termina
      assert.match(attr('castling')??'',/^(?:[0-9]|1[0-5])$/,title);
      assert.ok(attr('ep')!==undefined&&attr('line')!==undefined,`Missing move metadata: ${title}`);
      const s=fromPlacement(attr('position'),Number(attr('ply')),Number(attr('castling')),attr('ep'));
-     for(const line of (attr('alternatives')||'').split(';').filter(line=>line.trim())){const end=line.trim().split(/\s+/).reduce(play,s);assert.equal(status(end).winner,1,title);assert.equal(status(end).done,true,title);}
+     if(attr('threat')){
+       const attacker=s.t===-1 ? {...s,t:1,n:5,ep:[]} : s;
+       if(s.t===-1)assert.ok(threat(s),title);
+       for(const line of attr('threat').split(';')){
+         let step=attacker;
+         for(const token of line.split(' ')){
+           const move=pseudo(step).find(m=>uci(m)===token);
+           assert.ok(move && step.t===1,title+' '+token);
+           step=apply(step,move,false);
+         }
+         assert.ok(!step.b.includes('k'),title);
+       }
+     }
      const final=attr('line').trim().split(/\s+/).filter(Boolean).reduce(play,s);
      if(attr('result')!==undefined){assert.match(attr('result'),/^(?:-1|0|1)$/,title);assert.equal(status(final).done,true,title);assert.equal(status(final).winner,Number(attr('result')),title);}
-     else assert.equal(status(final).done,false,title);
+     else if (!attr('threat')) assert.equal(status(final).done,false,title);
    }
  }
  // Fixed rule regressions: these must remain true even if illustrations are edited or removed.
-   const enPassant=fromPlacement("a8:r c8:b g8:k f8:r a7:p b7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q d5:p f5:p", 9, 0, "d6 f6");
+   const enPassant=fromPlacement("a8:r c8:b g8:k f8:r a7:p b7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q d5:p f5:p", 15, 0, "d6 f6");
    const illegalCastling=fromPlacement("a8:r g8:k d7:q a7:p b7:p c6:p e5:p g7:p h7:p c4:B c3:N e4:P d3:P h3:N a2:P b2:P c2:P g2:P h2:P a1:R d2:Q e1:K h1:R f8:r", 5, 1, "");
    const defence=fromPlacement("a8:r b8:n c8:b d8:q e8:k f8:b h8:r a7:p b7:p d7:p e7:p f7:p g7:p h7:p c6:p f6:n c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R", 3, 15, "");
    const knightTrap=fromPlacement("a8:r c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p c6:n f6:n c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R", 3, 15, "");
    const doubleMate=fromPlacement("a8:r b7:r h8:k a1:K c6:q", 5, 0, "");
    const stalemateEscape=fromPlacement("c8:r h8:k c2:q a1:K", 5, 0, "");
-   const beforeEnPassant=fromPlacement("a8:r c8:b g8:k f8:r a7:p b7:p d7:p f7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q", 7, 0, "");
+   const beforeEnPassant=fromPlacement("a8:r c8:b g8:k f8:r a7:p b7:p d7:p f7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q", 13, 0, "");
  for(const u of ['e5d6','e5f6'])assert.ok(legal(enPassant).some(m=>uci(m)===u&&m[3]==='ep'));
  assert.ok(!legal(illegalCastling).some(m=>uci(m)==='e1g1'));
  play(play(defence,'c3b5'),'c6b5');play(play(defence,'c3d5'),'c6d5');
  const nb=play(knightTrap,'c3b5'),nd=play(knightTrap,'c3d5');
- assert.ok(legal(nb).length>0);
- assert.ok(legal(nb).every(m=>canCaptureKing(apply(nb,m,false))));
- assert.deepEqual(legal(nd).filter(m=>!canCaptureKing(apply(nd,m,false))).map(uci),['f6d5']);
+ assert.match(status(nb).text,/double-turn checkmate/);
+ assert.deepEqual(legal(nd).map(uci),['f6d5']);
  assert.equal(turn(doubleMate.n+1),doubleMate.t);assert.equal(legal(doubleMate).length,0);assert.match(status(doubleMate).text,/checkmate/i);
- assert.ok(legal(stalemateEscape).length>0);
- for(const m of legal(stalemateEscape)){const mid=apply(stalemateEscape,m,false);assert.ok(legal(mid).length>0);for(const reply of legal(mid)){const end=apply(mid,reply,false);assert.equal(end.t,-1);assert.ok(canCaptureKing(end));}}
+ assert.match(status(stalemateEscape).text,/double-turn checkmate/);
+ assert.equal(status({...stalemateEscape,n:3}).winner,0);
+ assert.ok(legal({...stalemateEscape,n:9}).length>0);
  const afterEnPassant=['d7d5','f7f5'].reduce(play,beforeEnPassant);
  assert.deepEqual(afterEnPassant.ep.map(i=>files[i&7]+(8-(i>>4))).sort(),['d6','f6']);
 });
@@ -827,4 +837,33 @@ test('opening previews contain legal full turns for the initial position and eve
    assert.ok(keys.every(Boolean),key);
    assert.equal(new Set(keys).size,keys.length);
  }
+});
+
+test('defense review shows the refutation without modifying the game or analysis',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const rules=html.split('// RULES BEGIN')[1].split('// RULES END')[0];
+ const review=html.slice(html.indexOf('function canExplain('),html.indexOf('let shownResult'));
+ assert.match(html,/id="hints" checked/);
+ assert.match(html,/Why is this checkmate\? Try a defense for /);
+ assert.doesNotMatch(html,/Try another defen[sc]e|allUnsafeLose/);
+ runInNewContext(rules+"\n"+review+`
+ const uci=m=>sq(m[0])+sq(m[1])+m[2];
+ const root='e2e4 d7d6 b8c6 g1f3 e7e6 b1c3 c3b5 d8h4 e8e7 f3h4 d1g4 c8d7 g4g3 c6d4 d4b5 h4f5'.split(' ').reduce((s,t)=>apply(s,legal(s).find(m=>uci(m)===t)),start());
+ const saved=JSON.stringify(root);
+ assert.ok(canExplain(root));startTrial(root);
+ for(const [move,reply] of [['e7d8','Qh4, Qxd8'],['e7e8','Nxd6, Nxe8'],['e7f6','Qh4, Qxf6'],['e6f5','Qh4, Qxe7']]){
+   tryMove(trial.moves.find(m=>uci(m)===move));
+   assert.equal(labelLine(trial.end,trial.replies[0]),reply);
+   resetTry();assert.equal(trial.position,root);assert.equal(JSON.stringify(root),saved);
+ }
+ `,{assert,$:()=>({}),resetSelection(){},render(){}});
+});
+
+test('the frontend, server and engine adapters use identical turn rules',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const rules=file=>readFileSync(new URL(file,import.meta.url),'utf8')
+   .split('// RULES BEGIN')[1].split('// RULES END')[0].replaceAll('\r','').trim();
+ for(const file of ['./public-engine/reference.mjs','./tools/reference.mjs'])
+   assert.equal(rules(file),rules('./index.html'));
 });

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thue-Morse Chess – Play Online &amp; Analysis Board</title>
   <meta name="description"
-    content="Play Thue-Morse chess online for free. Use single or double turns to checkmate or capture the king. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.">
+    content="Play Thue-Morse chess online for free. Use single or double turns to deliver checkmate. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://thue-morse-chess.onrender.com/">
   <meta property="og:url" content="https://thue-morse-chess.onrender.com/">
@@ -14,18 +14,18 @@
   <meta property="og:site_name" content="Thue-Morse Chess">
   <meta property="og:title" content="Thue-Morse Chess – Play Online &amp; Analysis Board">
   <meta property="og:description"
-    content="Play Thue-Morse chess online for free. Use single or double turns to checkmate or capture the king. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.">
+    content="Play Thue-Morse chess online for free. Use single or double turns to deliver checkmate. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Thue-Morse Chess – Play Online &amp; Analysis Board">
   <meta name="twitter:description"
-    content="Play Thue-Morse chess online for free. Use single or double turns to checkmate or capture the king. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.">
+    content="Play Thue-Morse chess online for free. Use single or double turns to deliver checkmate. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Thue-Morse Chess",
   "url": "https://thue-morse-chess.onrender.com/",
-  "description": "Play Thue-Morse chess online for free. Use single or double turns to checkmate or capture the king. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.",
+  "description": "Play Thue-Morse chess online for free. Use single or double turns to deliver checkmate. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.",
   "applicationCategory": "GameApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript. Computer play and analysis require WebAssembly.",
@@ -1788,7 +1788,19 @@
       object-fit: contain;
       filter: drop-shadow(0 4px 4px #0005);
     }
-  </style>
+  #board.noHints .target:after{display:none}
+#board .dangerKing{box-shadow:inset 0 0 0 4px #ed8d16;background-image:radial-gradient(#ffad43 10%,transparent 77%)}
+#board .directKing{box-shadow:inset 0 0 0 4px #ce3434;background-image:radial-gradient(#ec5847 10%,transparent 77%)}
+#paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+#defenceBar{margin:8px 0;padding:10px 12px;border-radius:8px;background:#8881;border:1px solid #8885;font-size:.95rem;line-height:1.4}
+#defenceBar strong{display:block}
+#defenceBar .actions{margin:6px 0 0;gap:6px;flex-wrap:wrap}
+#defenceBar button{padding:6px 10px;font-size:.9rem}
+#board .unsafeTry:after{background:#ae4528aa;border-color:#ae4528aa}
+
+#defenseTitle{margin-bottom:4px}
+#hints{width:auto}
+</style>
 </head>
 
 <body>
@@ -1806,8 +1818,7 @@
         </svg></button>
     </header>
 
-    <p class="setup-description">Play Thue-Morse chess online for free. Use single or double turns to checkmate or
-      capture the king. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.</p>
+    <p class="setup-description">Play Thue-Morse chess online for free. Use single or double turns to deliver checkmate. Challenge a friend or try 14 difficulty levels against Fairy-Stockfish.</p>
     
       <nav class="site-navigation" aria-label="Website navigation">
       <a href="/" aria-current="page">Play</a>
@@ -1877,6 +1888,7 @@
           <div id="boardFrame" class="board-frame" data-coordinates="inside">
             <div id="outsideRanks" class="outside-ranks" aria-hidden="true"></div>
             <div id="board" class="board" aria-label="Chessboard">
+              <svg id="paths" viewBox="0 0 800 800" aria-hidden="true"></svg>
               <div id="promotion" class="promotion-overlay" hidden>
                 <div class="promotion-shade" aria-hidden="true"></div>
                 <div id="choices" class="promotion-choices" role="dialog" aria-label="Choose promotion piece"></div>
@@ -1890,6 +1902,15 @@
               </svg></button>
           </div>
         </div>
+        <section id="defenceBar" hidden>
+          <strong id="defenseTitle"></strong>
+          <div aria-live="polite"><strong id="lineTitle"></strong><span id="lineHelp"></span></div>
+          <div class="actions" id="lineActions">
+            <button id="resetTry">Reset defense</button>
+            <button id="stepTry">Next move</button>
+            <button id="otherRoute">Another reply</button>
+          </div>
+        </section>
         <nav class="history-nav" aria-label="Position history"><button id="historyFirst"
             title="Starting position (Up arrow)" aria-label="Starting position"
             aria-keyshortcuts="ArrowUp">|‹</button><button id="historyPrev" title="Previous position (Left arrow)"
@@ -1960,7 +1981,7 @@
               analysis link</button></div>
           <details id="analysisTools">
             <summary>Import / export TPGN</summary>
-            <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3; Nc6 *. Paste a record or open a .tpgn file.</p>
+            <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3+; Nc6 *. Paste a record or open a .tpgn file.</p>
             <textarea id="analysisImport" aria-label="TPGN game record" placeholder="1. e4; e5, d5 *"
               spellcheck="false"></textarea>
             <div class="actions"><button id="analysisLoad">Load TPGN</button><button id="analysisOpenFile">Open
@@ -1976,12 +1997,10 @@
             <summary>Rules</summary>
             <p><strong>Turn order.</strong> The Thue–Morse sequence gives each player one or two moves per turn. On a
               double turn you may move one piece twice or two pieces once each.</p>
-            <p><strong>Winning the game.</strong> Capture the opposing king or give checkmate. King capture wins
-              immediately, even if your own king is in check. Your opponent may resign if they wish.</p>
-            <p><strong>Moving through check.</strong> Your king may enter or remain in check after the first move of a
-              double turn. You must finish your turn with your king safe (unless capturing the enemy king).</p>
-            <p><strong>Castling.</strong> Normal castling rules apply. You cannot castle out of, through or into check,
-              even on the first move of a double turn.</p>
+            <p><strong>Winning the game.</strong> Checkmate wins. A king in check must have a safe way to complete its turn. After mate, try a defense on the board to see why it fails.</p>
+            <p><strong>Check.</strong> Red means an immediate attack. Orange means the opponent could reach your king in two moves on their next double turn if you passed.</p>
+            <p><strong>Moving through check.</strong> You may pass through check on a double turn. Finish safe from every attack the opponent can make in their next turn.</p>
+            <p><strong>Castling.</strong> You cannot castle out of, through or into an immediate attack. As always, your king must be safe at the end of your turn.</p>
             <p><strong>En passant.</strong> You can capture en passant on either move of your next turn if the capture
               is still legal.</p>
             <p><strong>Stalemate</strong> If you have no legal turn and your king is not in check, you draw by
@@ -1992,8 +2011,7 @@
               start of a turn. The player to move, turn length, castling rights and available en passant captures must
               all match.</p>
             <p>Players may also agree to a draw.</p>
-            <p><strong>Insufficient material.</strong> There is no automatic draw for insufficient material. Even a lone
-              king can capture the opposing king on a double turn.</p>
+            <p><strong>Insufficient material.</strong> There is no automatic draw for insufficient material. Even a lone king can give double-turn check.</p>
             <p><a href="/rules" target="_blank" rel="noopener">Illustrated rules (opens in a new tab)</a></p>
           </details>
         </div>
@@ -2056,6 +2074,7 @@
           <option value="olive">Olive</option>
           <option value="rose">Rose</option>
         </select></label>
+      <label><input type="checkbox" id="hints" checked>Legal move hints</label>
       <div id="settingsPreview" class="settings-preview" aria-label="Piece and board preview"></div><label>Board
         coordinates<select id="coordinateStyle">
           <option value="inside">Inside the board</option>
@@ -2135,7 +2154,7 @@
         if (!double) { for (const m of immediate) if (validTurnFinish(s, m)) relevant.add(m[1]); }
         else {
           // A capture may be prepared by the first move or made on that move,
-          // provided the complete turn can finish safely or by capturing the king.
+          // provided the complete turn can finish safely.
           for (const m of pseudo(s)) {
             if (s.b[m[1]].toLowerCase() === 'k') continue;
             const next = advance(s, m);
@@ -2166,7 +2185,7 @@
     }
     function start() { const b = Array(128).fill('.');['rnbqkbnr', 'pppppppp', '........', '........', '........', '........', 'PPPPPPPP', 'RNBQKBNR'].forEach((r, y) => [...r].forEach((p, x) => b[y * 16 + x] = p)); const s = { b, t: 1, n: 0, c: 15, ep: [], last: null, label: '', half: 0, turnReset: false }; s.repetitions = [repetitionKey(s)]; return s; }
     function pseudo(s) { if (!s.b.includes('K') || !s.b.includes('k')) return []; const out = enPassantMoves(s); for (let f = 0; f < 128; f++) { if (!on(f) || side(s.b[f]) !== s.t) continue; const p = s.b[f].toLowerCase(); const add = (t, flag = '') => { if (p === 'p' && ((t >> 4) === 0 || (t >> 4) === 7)) { for (const q of ['q', 'r', 'b', 'n']) out.push([f, t, q, flag]); } else out.push([f, t, '', flag]); }; if (p === 'p') { const t = f - 16 * s.t; if (on(t) && s.b[t] === '.') { add(t); const u = t - 16 * s.t; if ((f >> 4) === (s.t === 1 ? 6 : 1) && s.b[u] === '.') add(u); } for (const d of [-1, 1]) { const u = t + d; if (!on(u)) continue; if (side(s.b[u]) === -s.t) add(u); } } else { for (const d of (dirs[p] || dirs.k)) for (let t = f + d; on(t); t += d) { if (side(s.b[t]) === s.t) break; add(t); if (s.b[t] !== '.' || p === 'n' || p === 'k') break; } const home = s.t === 1 ? 116 : 4, rook = s.t === 1 ? 'R' : 'r', bits = s.t === 1 ? [1, 2] : [4, 8]; if (p === 'k' && f === home) { if ((s.c & bits[0]) && s.b[f + 3] === rook && s.b[f + 1] === '.' && s.b[f + 2] === '.' && castleSafe(s, f, f + 2)) add(f + 2, 'castle'); if ((s.c & bits[1]) && s.b[f - 4] === rook && s.b[f - 1] === '.' && s.b[f - 2] === '.' && s.b[f - 3] === '.' && castleSafe(s, f, f - 2)) add(f - 2, 'castle'); } } } return out; }
-    function notation(s, m) { const [f, t, promo, flag] = m, p = s.b[f].toUpperCase(), cap = s.b[t] !== '.' || flag === 'ep'; if (flag === 'castle') return t > f ? 'O-O' : 'O-O-O'; let text = ''; if (p !== 'P') { text = p; const other = legal(s).filter(x => x[0] !== f && x[1] === t && s.b[x[0]] === s.b[f]); if (other.length) text += !other.some(x => (x[0] & 7) === (f & 7)) ? sq(f)[0] : !other.some(x => (x[0] >> 4) === (f >> 4)) ? sq(f)[1] : sq(f); } else if (cap) text = sq(f)[0]; return text + (cap ? 'x' : '') + sq(t) + (promo ? '=' + promo.toUpperCase() : '') + (s.b[t].toLowerCase() === 'k' ? '#' : ''); }
+    function notation(s, m, options) { const [f, t, promo, flag] = m, p = s.b[f].toUpperCase(), cap = s.b[t] !== '.' || flag === 'ep'; if (flag === 'castle') return t > f ? 'O-O' : 'O-O-O'; let text = ''; if (p !== 'P') { text = p; const other = (options ?? legal(s)).filter(x => x[0] !== f && x[1] === t && s.b[x[0]] === s.b[f]); if (other.length) text += !other.some(x => (x[0] & 7) === (f & 7)) ? sq(f)[0] : !other.some(x => (x[0] >> 4) === (f >> 4)) ? sq(f)[1] : sq(f); } else if (cap) text = sq(f)[0]; return text + (cap ? 'x' : '') + sq(t) + (promo ? '=' + promo.toUpperCase() : ''); }
     function moveBoard(s, m) {
       const [f, t, promo, flag] = m, b = s.b.slice(), piece = b[f];
       b[f] = '.'; b[t] = promo ? (s.t === 1 ? promo.toUpperCase() : promo) : piece;
@@ -2174,15 +2193,38 @@
       if (flag === 'castle') { const rf = t > f ? f + 3 : f - 4, rt = t > f ? f + 1 : f - 1; b[rt] = b[rf]; b[rf] = '.'; }
       return b;
     }
+    function captureRoute(s) {
+      const target = s.b.indexOf(s.t === 1 ? 'k' : 'K');
+      if (target < 0) return null;
+      if (attacks(s,target,s.t)) {
+        const direct = pseudo(s).find(m=>m[1]===target);
+        if (direct) return [direct];
+      }
+      if (turn(s.n+1)!==s.t) return null;
+      for (const first of pseudo(s)) {
+        if (!attacks({b:moveBoard(s,first)},target,s.t)) continue;
+        const next = advance(s,first);
+        const second = pseudo(next).find(m=>m[1]===target);
+        if (second) return [first,second];
+      }
+      return null;
+    }
+    function threat(s) {
+      const handover=s.n+(turn(s.n+1)===s.t?2:1);
+      return captureRoute({...s,n:handover,t:-s.t,ep:[],turnReset:false});
+    }
+    function inCheck(s) {return kingAttacked(s) || !!threat(s);}
     function validTurnFinish(s, m) {
-      // Capturing the opposing king ends the game immediately, even in check.
-      return s.b[m[1]] === (s.t === 1 ? 'k' : 'K') || !kingAttacked({ b: moveBoard(s, m) }, s.t);
+      if (s.b[m[1]].toLowerCase() === 'k') return false;
+      const next = advance(s, m);
+      return !kingAttacked(next, s.t) && (turn(next.n + 1) !== next.t || !captureRoute(next));
     }
     function legal(s, firstOnly = false) {
       const moves = pseudo(s), out = [], double = turn(s.n + 1) === s.t;
       for (const m of moves) {
         const capturesKing = s.b[m[1]].toLowerCase() === 'k';
-        if (!double || capturesKing) { if (!validTurnFinish(s, m)) continue; }
+        if(capturesKing) continue;
+        if (!double) { if (!validTurnFinish(s, m)) continue; }
         else {
           const next = advance(s, m);
           // An unfinished turn must have a legal completion.
@@ -2215,16 +2257,20 @@
       result.label = withNotation ? color(s.t) + ' · ' + notation(s, m) : '';
       result.repetitions = irreversible ? [] : [...(s.repetitions ?? [])];
       if (finished) result.repetitions.push(repetitionKey(result));
+      if (withNotation && finished && inCheck(result)) {
+        if (!legal(result, true).length) result.label += '#';
+        else if (!drawReason(result)) result.label += '+';
+      }
       return result;
     }
     function status(s, moves) {
       if (!s.b.includes('K')) return { done: true, winner: -1, text: 'Black wins — king captured.' };
       if (!s.b.includes('k')) return { done: true, winner: 1, text: 'White wins — king captured.' };
-      const options = moves ?? legal(s, true), checked = kingAttacked(s);
-      if (!options.length && checked) return { done: true, winner: -s.t, text: color(-s.t) + ' wins — checkmate.' };
+      const options = moves ?? legal(s, true), direct = kingAttacked(s), checked = direct || !!threat(s);
+      if (!options.length && checked) return { done: true, winner: -s.t, text: color(-s.t) + (direct ? ' wins — checkmate.' : ' wins — double-turn checkmate.') };
       const draw = drawReason(s); if (draw) return { done: true, winner: 0, text: 'Draw — ' + draw + '.' };
       if (!options.length) return { done: true, winner: 0, text: 'Draw — stalemate.' };
-      return { done: false, text: color(s.t) + ' to move · Ply ' + (s.n + 1) + (checked ? ' · Check' : '') };
+      return { done: false, text: color(s.t) + ' to move · Ply ' + (s.n + 1) + (direct ? ' · Check' : checked ? ' · Double-turn check' : '') };
     }
 
     // RULES END
@@ -2260,15 +2306,12 @@
       const moves = legal(root);
       if (status(root, moves).done) return null;
       if (cfg.blunder > 0 && rng() < cfg.blunder) return { move: moves[Math.floor(rng() * moves.length)], depth: 0, nodes: 0 };
-      const win = moves.find(m => root.b[m[1]].toLowerCase() === 'k'); if (win) return { move: win, depth: 0, nodes: 0 };
+
       function search(s, depth, alpha, beta, ply) {
         if (nodes >= (cfg.nodes ?? Infinity)) throw TIMEOUT; if ((++nodes & 127) === 0 && Date.now() >= deadline) throw TIMEOUT;
         const options = legal(s, depth <= 0);
         const st = status(s, options);
         if (st.done) return st.winner * (MATE - ply);
-        // A legal king capture wins immediately regardless of the mover’s safety.
-        const enemy = s.b.indexOf(s.t === 1 ? 'k' : 'K');
-        if (attacks(s, enemy, s.t) && pseudo(s).some(m => m[1] === enemy && validTurnFinish(s, m))) return s.t * (MATE - ply - 1);
         if (depth <= 0) return evaluate(s);
         // Draws depend on the reversible history, not only on the board. Bound key size.
         const key = s.repetitions.length <= 9 ? s.b.join('') + ':' + s.n + ':' + s.c + ':' + [...s.ep].sort((a, b) => a - b).join(',') + ':' + s.half + ':' + Number(Boolean(s.turnReset)) + ':' + [...s.repetitions].sort().join('|') : null;
@@ -2288,8 +2331,6 @@
       let ranked = moves.map(m => {
         const next = apply(root, m, false), st = status(next);
         let value = st.done ? st.winner * (MATE - 1) : evaluate(next);
-        const enemy = next.b.indexOf(next.t === 1 ? 'k' : 'K');
-        if (!st.done && attacks(next, enemy, next.t) && pseudo(next).some(reply => reply[1] === enemy && validTurnFinish(next, reply))) value = next.t * (MATE - 2);
         return { m, score: rootSide * value, noise: (rng() * 2 - 1) * cfg.noise };
       });
       const score = x => x.score + (Math.abs(x.score) > MATE / 2 ? 0 : x.noise + (uci(x.m) === hint ? 8 : 0));
@@ -2304,7 +2345,7 @@
       }
       return { move: ranked[0].m, depth: completed, nodes };
     }
-    const variantSource = [`const dirs=${JSON.stringify({ 'n': [-33, -31, -18, -14, 14, 18, 31, 33], 'b': [-17, -15, 15, 17], 'r': [-16, -1, 1, 16], 'k': [-17, -16, -15, -1, 1, 15, 16, 17] })};`, `const on=${on.toString()},side=${side.toString()},sq=${sq.toString()},color=${color.toString()};`, turn, epColor, epTargets, enPassantMoves, repetitionKey, drawReason, castleSafe, kingAttacked, pseudo, moveBoard, validTurnFinish, legal, advance, apply, notation, status, `const LEVELS=${JSON.stringify(LEVELS)},RATED=${JSON.stringify(RATED)},VALUE=${JSON.stringify(VALUE)},MATE=${MATE};`, attacks, evaluate, `const uci=${uci.toString()};`, orderScore, searchVariant, `onmessage=e=>{try{postMessage({result:searchVariant(e.data.s,e.data.level,e.data.hint,e.data.rated)});}catch(error){postMessage({error:String(error)});}};`].map(String).join('\n');
+    const variantSource = [`const dirs=${JSON.stringify({ 'n': [-33, -31, -18, -14, 14, 18, 31, 33], 'b': [-17, -15, 15, 17], 'r': [-16, -1, 1, 16], 'k': [-17, -16, -15, -1, 1, 15, 16, 17] })};`, `const on=${on.toString()},side=${side.toString()},sq=${sq.toString()},color=${color.toString()};`, turn, epColor, epTargets, enPassantMoves, repetitionKey, drawReason, castleSafe, kingAttacked, pseudo, moveBoard, captureRoute, threat, inCheck, validTurnFinish, legal, advance, apply, notation, status, `const LEVELS=${JSON.stringify(LEVELS)},RATED=${JSON.stringify(RATED)},VALUE=${JSON.stringify(VALUE)},MATE=${MATE};`, attacks, evaluate, `const uci=${uci.toString()};`, orderScore, searchVariant, `onmessage=e=>{try{postMessage({result:searchVariant(e.data.s,e.data.level,e.data.hint,e.data.rated)});}catch(error){postMessage({error:String(error)});}};`].map(String).join('\n');
 
     // UI
     const $ = id => document.getElementById(id); let history = [start()], cursor = 0, reviewCursor = null, selected = -1, pending = null; let config = null, paused = false, thinking = false, job = 0, variantWorker = null, engineDetail = ""; let boardOrientation = 1; const squares = [];
@@ -2327,10 +2368,10 @@
     })));
     const PIECE_SETS = { "cburnett": ["CBurnett", "Colin M. L. Burnett", "GPL-2.0-or-later"], "merida": ["Merida", "Armando Hernandez Marroquin", "GPL-2.0-or-later"], "staunty": ["Staunty", "sadsnake1", "CC BY-NC-SA 4.0"], "maestro": ["Maestro", "sadsnake1", "CC BY-NC-SA 4.0"], "chessnut": ["Chessnut", "Alexis Luengas", "Apache 2.0"], "cardinal": ["Cardinal", "sadsnake1", "CC BY-NC-SA 4.0"], "gioco": ["Gioco", "sadsnake1", "CC BY-NC-SA 4.0"], "tatiana": ["Tatiana", "sadsnake1", "CC BY-NC-SA 4.0"], "spatial": ["Spatial", "Maurizio Monge", "MIT"], "fantasy": ["Fantasy", "Maurizio Monge", "MIT"], "celtic": ["Celtic", "Maurizio Monge", "MIT"], "rhosgfx": ["RhosGFX", "RhosGFX", "CC0 1.0"] };
     const BOARD_THEMES = { "brown": ["#f0d9b5", "#b58863"], "green": ["#eeeed2", "#769656"], "blue": ["#dee3e6", "#8ca2ad"], "grey": ["#e8e8e8", "#999999"], "walnut": ["#e3c9a6", "#906346"], "slate": ["#d8e0e6", "#64798c"], "sand": ["#f4e8d4", "#c4a16b"], "purple": ["#e7dff0", "#947aa9"], "olive": ["#e9e6c9", "#8b9060"], "rose": ["#f4e2de", "#bd8a87"] };
-    const DEFAULT_SETTINGS = Object.freeze({ pieces: 'cburnett', theme: 'brown', input: 'both', coordinates: 'inside', boardSize: 600, notation: 'algebraic', sound: true });
+    const DEFAULT_SETTINGS = Object.freeze({ pieces: 'cburnett', theme: 'brown', input: 'both', coordinates: 'inside', boardSize: 600, notation: 'algebraic', hints: true, sound: true });
     const SETTINGS_KEY = 'tm-chess-settings-v1';
     function normalizeBoardSize(value) { return typeof value === 'number' && Number.isFinite(value) ? Math.max(280, Math.min(1100, Math.round(value))) : DEFAULT_SETTINGS.boardSize; }
-    function normalizeSettings(value) { return { pieces: Object.hasOwn(PIECE_SETS, value?.pieces) ? value.pieces : DEFAULT_SETTINGS.pieces, theme: Object.hasOwn(BOARD_THEMES, value?.theme) ? value.theme : DEFAULT_SETTINGS.theme, input: ['both', 'click', 'drag'].includes(value?.input) ? value.input : DEFAULT_SETTINGS.input, coordinates: ['inside', 'outside', 'off'].includes(value?.coordinates) ? value.coordinates : DEFAULT_SETTINGS.coordinates, boardSize: normalizeBoardSize(value?.boardSize), notation: value?.notation === 'figurine' ? 'figurine' : 'algebraic', sound: value?.sound !== false }; }
+    function normalizeSettings(value) { return { pieces: Object.hasOwn(PIECE_SETS, value?.pieces) ? value.pieces : DEFAULT_SETTINGS.pieces, theme: Object.hasOwn(BOARD_THEMES, value?.theme) ? value.theme : DEFAULT_SETTINGS.theme, input: ['both', 'click', 'drag'].includes(value?.input) ? value.input : DEFAULT_SETTINGS.input, coordinates: ['inside', 'outside', 'off'].includes(value?.coordinates) ? value.coordinates : DEFAULT_SETTINGS.coordinates, boardSize: normalizeBoardSize(value?.boardSize), notation: value?.notation === 'figurine' ? 'figurine' : 'algebraic', hints: value?.hints !== false, sound: value?.sound !== false }; }
     function loadSettings() { try { return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY))); } catch { return { ...DEFAULT_SETTINGS }; } }
     let preferences = loadSettings();
     // MOVE SOUNDS START
@@ -2349,7 +2390,7 @@
     function moveSoundKind(before, move, after) {
       const result = status(after);
       if (result.done && result.winner) return 'win';
-      if (!result.done && before.t !== after.t && kingAttacked(after)) return 'check';
+      if (!result.done && before.t !== after.t && inCheck(after)) return 'check';
       if (move[3] === 'castle') return 'castle';
       return move[3] === 'ep' || before.b[move[1]] !== '.' ? 'capture' : 'move';
     }
@@ -2469,6 +2510,8 @@
     }
     function renderSettings() {
       applyBoardSize();
+      $('hints').checked = preferences.hints;
+      $('board').classList.toggle('noHints', !preferences.hints);
       $('pieceStyle').value = preferences.pieces; $('boardTheme').value = preferences.theme; $('moveInput').value = preferences.input; $('coordinateStyle').value = preferences.coordinates; $('notationStyle').value = preferences.notation; $('soundEffects').value = preferences.sound ? 'on' : 'off'; updateSoundVolume();
       const [light, dark] = BOARD_THEMES[preferences.theme];
       document.documentElement.style.setProperty('--light', light); document.documentElement.style.setProperty('--dark', dark);
@@ -2496,6 +2539,7 @@
       $('moveInput').onchange = e => updatePreferences({ ...preferences, input: e.target.value });
       $('notationStyle').onchange = e => updatePreferences({ ...preferences, notation: e.target.value });
       $('coordinateStyle').onchange = e => updatePreferences({ ...preferences, coordinates: e.target.value });
+      $('hints').onchange = e => updatePreferences({ ...preferences, hints: e.target.checked });
       $('soundEffects').onchange = e => { updatePreferences({ ...preferences, sound: e.target.value === 'on' }); unlockAudio(); };
       document.addEventListener('pointerdown', unlockAudio, { passive: true });
       document.addEventListener('click', unlockAudio, true);
@@ -2533,7 +2577,10 @@
       if (config?.mode === 'local' && config.autoFlip !== false && before.t !== after.t && !finished(after).done) orientBoard(after.t);
     }
     function play(m) { if (analysisMode()) { playAnalysisMoves([uci(m)]); return; } if (online()) { if (!onlineBlocked()) sendOnline('move', m); return; } paused = false; const s = history[cursor]; history = history.slice(0, cursor + 1); const next = apply(s, m); history.push(next); cursor++; playMoveSound(s, m, next); resetSelection(); orientLocalTurn(s, next); render(); scheduleBot(); }
-    function choose(i) { if (viewingHistory()) return; const s = history[cursor], moves = legal(s); if (finished(s, moves).done || pending || !config || isBotTurn() || onlineBlocked()) return; if (side(s.b[i]) === s.t) { selected = selected === i ? -1 : i; render(); return; } const choices = moves.filter(m => m[0] === selected && m[1] === i); if (choices.length > 1) { pending = choices; render(); } else if (choices.length === 1) play(choices[0]); else { selected = -1; render(); } }
+    function choose(i) {
+      if (viewingHistory()) return;
+      if (trial) { chooseDefence(i); return; }
+      const s = history[cursor], moves = legal(s); if (finished(s, moves).done || pending || !config || isBotTurn() || onlineBlocked()) return; if (side(s.b[i]) === s.t) { selected = selected === i ? -1 : i; render(); return; } const choices = moves.filter(m => m[0] === selected && m[1] === i); if (choices.length > 1) { pending = choices; render(); } else if (choices.length === 1) play(choices[0]); else { selected = -1; render(); } }
 
     let drag = null, suppressDragClick = false, dragCancelledByRightClick = false;
     function cancelDrag() {
@@ -2543,12 +2590,12 @@
       previous.element.classList.remove('drag-source');
       if ($('board').hasPointerCapture(previous.pointerId)) $('board').releasePointerCapture(previous.pointerId);
     }
-    function dragAllowed(s) { return allowsDrag() && !!config && !viewingHistory() && !pending && !isBotTurn() && !onlineBlocked() && !finished(s).done; }
+    function dragAllowed(s) { if(trial)return allowsDrag()&&!pending&&!trial.replies.length; return allowsDrag() && !!config && !viewingHistory() && !pending && !isBotTurn() && !onlineBlocked() && !finished(s).done; }
     function squareAt(x, y) { return document.elementFromPoint(x, y)?.closest('#board [data-square]'); }
     function startDrag(event) {
       if (!allowsDrag() || !event.isPrimary || event.button !== 0) return;
       suppressDragClick = false;
-      const element = event.target.closest('[data-square]'), s = history[cursor];
+      const element = event.target.closest('[data-square]'), s = trial?.position ?? history[cursor];
       if (!element || !dragAllowed(s)) return;
       const from = Number(element.dataset.square);
       if (side(s.b[from]) !== s.t) return;
@@ -2557,7 +2604,7 @@
     }
     function moveDrag(event) {
       if (!drag || drag.pointerId !== event.pointerId) return;
-      if (drag.state !== history[cursor] || !dragAllowed(drag.state)) { cancelDrag(); return; }
+      if (drag.state !== (trial?.position ?? history[cursor]) || !dragAllowed(drag.state)) { cancelDrag(); return; }
       if (!drag.active) {
         if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
         drag.active = true; selected = drag.from;
@@ -2577,9 +2624,9 @@
       if (!active) return;
       suppressDragClick = true;
       event.preventDefault();
-      if (state !== history[cursor] || !dragAllowed(state)) { resetSelection(); render(); return; }
+      if (state !== (trial?.position ?? history[cursor]) || !dragAllowed(state)) { resetSelection(); render(); return; }
       const to = target ? Number(target.dataset.square) : -1;
-      if (to !== from && legal(state).some(m => m[0] === from && m[1] === to)) { selected = from; choose(to); }
+      if (to !== from && (trial ? trial.moves : legal(state)).some(m => m[0] === from && m[1] === to)) { selected = from; choose(to); }
       else { selected = allowsClick() ? from : -1; render(); }
     }
     function interruptDrag(event) { if (drag?.pointerId === event.pointerId) { const wasActive = drag.active; cancelDrag(); if (wasActive) { suppressDragClick = true; render(); } } }
@@ -2699,6 +2746,144 @@
         el.replaceChildren(...Array.from(labels, label => { const span = document.createElement('span'); span.textContent = label; return span; }));
       }
     }
+    function canExplain(s) {
+      const outcome=status(s);
+      return outcome.done && outcome.winner===-s.t && s.b.includes('K') && s.b.includes('k');
+    }
+    function defenceLines(root) {
+      const lines=[];
+      function visit(s,moves){
+        for(const m of pseudo(s)){
+          if(s.b[m[1]].toLowerCase()==='k')continue;
+          const end=advance(s,m), path=[...moves,m];
+          if(end.t===root.t) visit(end,path);
+          else lines.push({path,end,direct:kingAttacked(end,root.t)});
+        }
+      }
+      visit(root,[]);
+      return lines;
+    }
+    function routes(s){
+      const target=s.b.indexOf(s.t===1?'k':'K'), first=pseudo(s);
+      const direct=first.filter(m=>m[1]===target).map(m=>[m]);
+      if(direct.length || turn(s.n+1)!==s.t)return direct;
+      const lines=[];
+      for(const m of first){
+        const next=advance(s,m);
+        if(!attacks(next,target,s.t))continue;
+        for(const r of pseudo(next)) if(r[1]===target)lines.push([m,r]);
+      }
+      return lines;
+    }
+    function lessonMove(s,m){
+      const [from,to,promotion,flag]=m;
+      if(flag==='castle')return from<to?'O-O':'O-O-O';
+      const piece=s.b[from].toUpperCase(), takes=s.b[to]!=='.'||flag==='ep';
+      const prefix=piece==='P'?(takes?sq(from)[0]:''):piece;
+      return prefix+(takes?'x':'')+sq(to)+(promotion?'='+promotion.toUpperCase():'');
+    }
+    function labelLine(s,line){
+      return line.map(m=>{const text=lessonMove(s,m);s=advance(s,m);return text}).join(', ');
+    }
+      function point(i){
+        const x=(i&7)*100+50,y=(i>>4)*100+50;
+        return boardOrientation===1?[x,y]:[800-x,800-y];
+      }
+      function arrow(m,number,final){
+        const [x,y]=point(m[0]),[u,v]=point(m[1]);
+        const length=Math.hypot(u-x,v-y),dx=(u-x)/length,dy=(v-y)/length;
+        const ink=final?'#e8bc19':'#4285d4',a=u-25*dx,b=v-25*dy;
+        const cx=x+dx*length*.47,cy=y+dy*length*.47;
+        $('paths').insertAdjacentHTML('beforeend',`<path d="M${x+dx*26} ${y+dy*26} L${a-16*dx} ${b-16*dy}" stroke="white" stroke-opacity=".84" stroke-width="19" stroke-linecap="round"/>
+          <path d="M${x+dx*26} ${y+dy*26} L${a-16*dx} ${b-16*dy}" stroke="${ink}" stroke-width="12" stroke-linecap="round"/>
+          <path d="M${a} ${b} l${-25*dx-17*dy} ${-25*dy+17*dx} l${34*dy} ${-34*dx} Z" fill="${ink}" stroke="white" stroke-width="2.6"/>
+          <circle cx="${cx}" cy="${cy}" r="20" fill="${ink}" stroke="white" stroke-width="3"/>
+          <text x="${cx}" y="${cy+10}" fill="white" text-anchor="middle" font-family="system-ui" font-size="28" font-weight="700">${number}</text>`);
+      }
+    let trial=null;
+    function startTrial(root) {
+      const lines=defenceLines(root), common=new Map();
+      const evasions=lines.filter(x=>!x.direct);
+      if(evasions.length<=100)for(const x of evasions){
+        for(const key of new Set(routes(x.end).map(r=>uci(r[0]))))common.set(key,(common.get(key)||0)+1);
+      }
+      trial={root,lines,common};
+      clearTry();
+    }
+    function attemptChoices(){
+      const choices=new Map();
+      for(const {path} of trial.lines){
+        if(!trial.path.every((m,i)=>uci(m)===uci(path[i])))continue;
+        const m=path[trial.path.length];
+        if(m)choices.set(uci(m),m);
+      }
+      return [...choices.values()];
+    }
+    function clearTry(){
+      Object.assign(trial,{position:trial.root,path:[],replies:[],index:0,step:0});
+      trial.moves=attemptChoices();
+    }
+    function resetTry(){resetSelection();clearTry();render()}
+    function chooseDefence(i){
+      if(pending||trial.replies.length)return;
+      const s=trial.position;
+      if(side(s.b[i])===s.t)selected=selected===i?-1:i;
+      else{
+        const choices=trial.moves.filter(m=>m[0]===selected&&m[1]===i);
+        if(choices.length===1){tryMove(choices[0]);return}
+        if(choices.length>1)pending=choices;
+        else selected=-1;
+      }
+      render();
+    }
+    function tryMove(m){
+      resetSelection();
+      trial.path.push(m);
+      trial.position=advance(trial.position,m);
+      trial.moves=attemptChoices();
+      if(trial.position.t!==trial.root.t){
+        trial.end=trial.position;
+        const score=([m])=>trial.common.get(uci(m))||0;
+        const distance=([m])=>Math.abs((m[0]&7)-(m[1]&7))+Math.abs((m[0]>>4)-(m[1]>>4));
+        trial.replies=routes(trial.end).sort((a,b)=>score(b)-score(a)||distance(a)-distance(b)||Math.abs(a[0][1]-a[0][0])-Math.abs(b[0][1]-b[0][0]));
+      }
+      render();
+    }
+    function drawTrial(){
+      $('paths').replaceChildren();
+      $('defenceBar').hidden=!trial;
+      if(!trial)return;
+      const {root,position,path,replies,index,step,end}=trial;
+      const line=replies[index],attempt=labelLine(root,path);
+      $('lineActions').hidden=!path.length;
+      $('stepTry').hidden=!line;
+      $('otherRoute').hidden=replies.length<2;
+      $('defenseTitle').textContent='Why is this checkmate? Try a defense for '+color(root.t)+'.';
+      const title=$('lineTitle'),help=$('lineHelp');
+      if(!line){
+        const direct=kingAttacked(position);
+        if(direct||threat(position))squares.find(([i])=>i===position.b.indexOf(position.t===1?'K':'k'))[1].classList.add(direct?'directKing':'dangerKing');
+        title.textContent=path.length?attempt+' · Try the second move':'';
+        help.textContent=trial.moves.length?'Move a piece on the board to see why the defense fails.':'No piece can move.';
+        return;
+      }
+      title.textContent=attempt+' → '+labelLine(end,line);
+      help.textContent=step===line.length?'The king would be captured.':line.length===1?'The king is still in check.':color(end.t)+' can play both moves before '+color(root.t)+' can reply.';
+      $('stepTry').textContent=step===line.length?'Replay':labelLine(position,[line[step]]);
+      $('otherRoute').textContent='Another reply ('+(index+1)+'/'+replies.length+')';
+      line.forEach((m,i)=>{if(i>=step)arrow(m,i+1,i===line.length-1)});
+    }
+    $('resetTry').onclick=resetTry;
+    $('stepTry').onclick=()=>{
+      const line=trial.replies[trial.index];
+      trial.step=(trial.step+1)%(line.length+1);
+      trial.position=line.slice(0,trial.step).reduce(advance,trial.end);
+      render();
+    };
+    $('otherRoute').onclick=()=>{
+      trial.index=(trial.index+1)%trial.replies.length;
+      trial.position=trial.end;trial.step=0;render();
+    };
     let shownResult = null;
     function showGameResult() {
       if (!config || analysisMode()) return;
@@ -2800,6 +2985,11 @@
       if (origin && !origin.disabled) origin.focus({ preventScroll: true });
     }
     function selectPromotion(type) {
+      if(trial && pending){
+        const move=pending.find(m=>m[2]===type);
+        if(move) tryMove(move);
+        return;
+      }
       if (!pending || viewingHistory() || !config || isBotTurn() || onlineBlocked() || finished(history[cursor]).done) return;
       const choice = pending.find(m => m[2] === type);
       if (!choice) return;
@@ -2808,7 +2998,7 @@
     }
     function renderPromotion(s, review, done) {
       const overlay = $('promotion'), choices = $('choices');
-      const active = !!pending && !review && !done && !isBotTurn() && !onlineBlocked();
+      const active = !!pending && !review && (trial || (!done && !isBotTurn() && !onlineBlocked()));
       overlay.hidden = !active;
       if (!active) { renderedPromotion = null; choices.replaceChildren(); return; }
       const [from, to] = pending[0];
@@ -2926,13 +3116,21 @@
     }
 
     function render() {
-      if (drag && drag.orientation !== boardOrientation) cancelDrag(); const at = displayedCursor(), review = viewingHistory(), end = historyEnd(), s = history[at], moves = legal(s), st = review ? status(s, moves) : finished(s, moves), highlights = moveHighlights(history, at), targets = new Set(review ? [] : moves.filter(m => m[0] === selected).map(m => m[1])); $('status').textContent = (analysisMode() ? 'Analysis · ' : review ? 'Review · ' : '') + st.text;
+      if (drag && drag.orientation !== boardOrientation) cancelDrag();
+      const at=displayedCursor(), review=viewingHistory(), end=historyEnd(), actual=history[at];
+      const options=legal(actual), st=review?status(actual,options):finished(actual,options);
+      if (review || !st.done || !canExplain(actual)) trial=null;
+      else if(trial?.root!==actual) startTrial(actual);
+      const s=trial?.position ?? actual, moves=trial?.moves ?? options;
+      const highlights=trial?.path.length ? {first:[],last:s.last??[]} : moveHighlights(history,at);
+      const targets=new Set(review?[]:moves.filter(m=>m[0]===selected).map(m=>m[1]));
+      $('status').textContent=(analysisMode()?'Analysis · ':review?'Review · ':'')+st.text;
       if (thinking && !review) $('status').append(loadingText(' · Thinking'));
       $('status').classList.toggle('is-loading', thinking && !review);
       $('reviewStatus').classList.toggle('is-loading', thinking && review);
       $('historyFirst').disabled = $('historyPrev').disabled = at === 0;
       $('historyNext').disabled = $('historyLive').disabled = at === end;
-      $('historyPosition').textContent = (at ? 'Move ' + moveNumber(history[at - 1].n) + ' · ' + color(history[at - 1].t) + (at > 1 && history[at - 2].t === history[at - 1].t ? ' (2/2)' : history[at].t === history[at - 1].t ? ' (1/2)' : '') : 'Start') + (end ? ' / ' + moveNumber(history[end - 1].n) : '') + (analysisMode() ? ' · Analysis' : review ? ' · Review' : ' · Live');
+      $('historyPosition').textContent = (at ? 'Move ' + moveNumber(history[at - 1].n) + ' · ' + color(history[at - 1].t) + (at > 1 && history[at - 2].t === history[at - 1].t ? ' (2/2)' : history[at].t === history[at - 1].t ? ' (1/2)' : '') : 'Start') + (end ? ' / ' + moveNumber(history[end - 1].n) : '') + (analysisMode() ? ' · Analysis' : review || trial ? ' · Review' : ' · Live');
       $('reviewStatus').hidden = !review;
       $('reviewStatus').textContent = review ? 'Read-only history. Live game: ' + finished(history[cursor]).text : '';
       if (review) {
@@ -2940,13 +3138,16 @@
         $('reviewStatus').append((thinking ? ' ' : '. ') + 'Return to the latest position to play.');
       }
       $('engineCredits').hidden = config?.mode !== 'rated' && !analysisMode(); $('engine').textContent = config?.mode === 'rated' ? 'Computer · Level ' + config.level + ' (~' + (config.level * 200) + ' Elo)' + (engineDetail ? ' · ' + engineDetail : '') : ''; $('resume').hidden = review || !paused || !isBotTurn() || st.done;
-      orientTurnView(s, st.done, at);
+      orientTurnView(actual, st.done, at);
       renderOutsideCoordinates();
       const labelSide = rotateTurnView ? -boardOrientation : boardOrientation;
-      renderSequence(s.n, st.done); renderMaterial(s);
-      for (const [i, el] of squares) { const p = s.b[i]; el.className = 'square ' + (((i >> 4) + (i & 7)) % 2 ? 'dark' : 'light') + (highlights.first.includes(i) ? ' first' : '') + (highlights.last.includes(i) ? ' last' : '') + (selected === i ? ' selected' : '') + (targets.has(i) ? ' target' : '') + (targets.has(i) && p !== '.' ? ' capture' : ''); el.disabled = review || isBotTurn() || st.done || onlineBlocked(); el.replaceChildren(); el.setAttribute('aria-label', sq(i) + (p === '.' ? ' empty' : ' ' + color(side(p)) + ' ' + ({ p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' })[p.toLowerCase()])); if (p !== '.') el.append(pieceImage(p, 'board')); if (drag?.active && drag.from === i) el.classList.add('drag-source'); for (const [show, cl, label] of [[(i & 7) === (labelSide === -1 ? 7 : 0), 'rank', 8 - (i >> 4)], [(i >> 4) === (labelSide === -1 ? 0 : 7), 'file', sq(i)[0]]]) if (show && preferences.coordinates === 'inside') { const c = document.createElement('span'); c.className = 'coord ' + cl; c.textContent = label; el.append(c); } }
+      renderSequence(actual.n, st.done); renderMaterial(s);
+      for (const [i, el] of squares) { const p = s.b[i]; el.className = 'square ' + (((i >> 4) + (i & 7)) % 2 ? 'dark' : 'light') + (highlights.first.includes(i) ? ' first' : '') + (highlights.last.includes(i) ? ' last' : '') + (selected === i ? ' selected' : '') + (targets.has(i) ? ' target' : '') + (targets.has(i) && p !== '.' ? ' capture' : ''); el.disabled = trial ? !!trial.replies.length : review || isBotTurn() || st.done || onlineBlocked(); el.replaceChildren(); el.setAttribute('aria-label', sq(i) + (p === '.' ? ' empty' : ' ' + color(side(p)) + ' ' + ({ p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' })[p.toLowerCase()])); if (p !== '.') el.append(pieceImage(p, 'board')); if (drag?.active && drag.from === i) el.classList.add('drag-source'); for (const [show, cl, label] of [[(i & 7) === (labelSide === -1 ? 7 : 0), 'rank', 8 - (i >> 4)], [(i >> 4) === (labelSide === -1 ? 0 : 7), 'file', sq(i)[0]]]) if (show && preferences.coordinates === 'inside') { const c = document.createElement('span'); c.className = 'coord ' + cl; c.textContent = label; el.append(c); } }
+      drawTrial();
+      const line = !trial ? threat(s) : null;
+      if (line) squares.find(([i])=>i===s.b.indexOf(s.t===1?'K':'k'))[1].classList.add(line.length===1?'directKing':'dangerKing');
       syncAnnotations(s); renderPromotion(s, review, st.done);
-      $('undo').disabled = review || cursor === 0; $('help').textContent = review ? 'Use the arrows or select a move to review.' : st.done ? 'Game finished.' : onlineBlocked() ? (!room?.joined ? 'Share the invitation link.' : !netConnected ? 'Connection interrupted.' : netBusy ? 'Sending move…' : 'Waiting for your friend to move.') : isBotTurn() ? (paused ? 'Computer paused. Resume to continue.' : 'Computer to move.') : pending ? 'Choose a promotion piece.' : selected >= 0 ? 'Choose a highlighted destination.' : (preferences.input === 'click' ? 'Click' : preferences.input === 'drag' ? 'Drag' : 'Click or drag') + ' a ' + color(s.t).toLowerCase() + ' piece.'; renderHistory(at, end, review); onlineInfo(); $('analysisPanel').hidden = !analysisMode(); $('historyTitle').textContent = analysisMode() ? 'Analysis moves' : 'Move history'; const showReviewTools = !analysisMode() && finished(history[cursor]).done; $('exportGame').hidden = !showReviewTools; $('openAnalysis').hidden = !showReviewTools; $('openAnalysis').disabled = !showReviewTools; $('openAnalysis').title = 'Open a separate analysis board'; if (analysisMode()) refreshAnalysis(); showGameResult();
+      $('undo').disabled = review || cursor === 0; $('help').textContent = review ? 'Use the arrows or select a move to review.' : trial ? 'Review only. Your attempts do not change the game.' : st.done ? 'Game finished.' : onlineBlocked() ? (!room?.joined ? 'Share the invitation link.' : !netConnected ? 'Connection interrupted.' : netBusy ? 'Sending move…' : 'Waiting for your friend to move.') : isBotTurn() ? (paused ? 'Computer paused. Resume to continue.' : 'Computer to move.') : pending ? 'Choose a promotion piece.' : selected >= 0 ? 'Choose a highlighted destination.' : (preferences.input === 'click' ? 'Click' : preferences.input === 'drag' ? 'Drag' : 'Click or drag') + ' a ' + color(s.t).toLowerCase() + ' piece.'; renderHistory(at, end, review); onlineInfo(); $('analysisPanel').hidden = !analysisMode(); $('historyTitle').textContent = analysisMode() ? 'Analysis moves' : 'Move history'; const showReviewTools = !analysisMode() && finished(history[cursor]).done; $('exportGame').hidden = !showReviewTools; $('openAnalysis').hidden = !showReviewTools; $('openAnalysis').disabled = !showReviewTools; $('openAnalysis').title = 'Open a separate analysis board'; if (analysisMode()) refreshAnalysis(); showGameResult();
     }
 
     function isBotTurn() { return config && config.mode === 'rated' && history[cursor].t !== config.human; }
@@ -3063,7 +3264,7 @@
     };
     $('undo').onclick = () => { if (!viewingHistory() && !online() && cursor > 0) { cancelBot(); const before = history[cursor]; cursor--; paused = config.mode !== 'local'; resetSelection(); orientLocalTurn(before, history[cursor]); render(); } };
     $('resume').onclick = () => { paused = false; render(); scheduleBot(); };
-    $('restart').onclick = () => { cancelDrag(); stopAnalysis(); if (analysisMode()) { window.history.replaceState(null, '', location.pathname + location.search); originalAnalysis = null; } if (online()) { if (!finished(history[cursor]).done && !confirm('Leave this room? You can reconnect using its invitation link in this tab.')) return; leaveRoom(); } cancelBot(); config = null; shownResult = null; if ($('resultDialog').open) $('resultDialog').close(); $('layout').hidden = true; $('setup').hidden = false; setupFields(); };
+    $('restart').onclick = () => { trial=null; cancelDrag(); stopAnalysis(); if (analysisMode()) { window.history.replaceState(null, '', location.pathname + location.search); originalAnalysis = null; } if (online()) { if (!finished(history[cursor]).done && !confirm('Leave this room? You can reconnect using its invitation link in this tab.')) return; leaveRoom(); } cancelBot(); config = null; shownResult = null; if ($('resultDialog').open) $('resultDialog').close(); $('layout').hidden = true; $('setup').hidden = false; setupFields(); };
     $('homeButton').onclick = () => { if (!$('layout').hidden) $('restart').click(); };
 
     // Paired self-play uses exactly the same node-limited engine as rated games.
@@ -3251,7 +3452,7 @@
       const base = notation(before, move).replace(/[+#]$/, '');
       const end = status(after);
       if (end.done && end.winner === before.t) return base + '#';
-      return base + (!end.done && after.t !== before.t && kingAttacked(after) ? '+' : '');
+      return base + (!end.done && after.t !== before.t && inCheck(after) ? '+' : '');
     }
     function escapeTpgnTag(value) { return String(value).replace(/[\r\n]/g, ' ').replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
     function encodeTpgn(states, tags = {}, recordedResult = null) {
@@ -3304,8 +3505,9 @@
         if (!token) throw Error('Missing move at ply ' + (n + 1) + '.');
         const san = token[0].replace(/[!?]+$/, '').replace(/^0-0-0/, 'O-O-O').replace(/^0-0/, 'O-O');
         const candidates = [];
-        for (const move of legal(state)) {
-          const base = notation(state, move).replace(/[+#]$/, '');
+        const options = legal(state);
+        for (const move of options) {
+          const base = notation(state, move, options).replace(/[+#]$/, '');
           if (base !== san.replace(/[+#]$/, '')) continue;
           const next = apply(state, move);
           if (/[+#]$/.test(san) && tpgnSan(state, move, next) !== san) continue;
@@ -3376,7 +3578,7 @@
     }
     function lineLabels(state, moves) {
       const result = []; let probe = state;
-      for (const text of moves) { if (status(probe).done) break; const m = legal(probe).find(x => uci(x) === text); if (!m) break; result.push({ n: probe.n, player: probe.t, san: notation(probe, m) }); probe = apply(probe, m, false); }
+      for (const text of moves) { if (status(probe).done) break; const m = legal(probe).find(x => uci(x) === text); if (!m) break; const next = apply(probe, m); result.push({ n: probe.n, player: probe.t, san: next.label.split(' · ')[1] }); probe = next; }
       return result;
     }
     function formatEvaluation(score) {
@@ -3544,6 +3746,7 @@
     function flipBoard() { if (!config) return; orientBoard(-boardOrientation); render(); }
     function handleBoardShortcut(event) {
       if (!config || event.target?.closest?.('dialog[open]') || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+      if (event.key === 'Escape' && trial && !pending) { resetTry(); return; }
       if (event.key.toLowerCase() === 'x') { if (!event.repeat) { event.preventDefault(); flipBoard(); } return; }
       const destinations = { ArrowLeft: () => displayedCursor() - 1, ArrowRight: () => displayedCursor() + 1, ArrowUp: () => 0, ArrowDown: () => historyEnd() };
       if (Object.hasOwn(destinations, event.key)) { event.preventDefault(); navigateHistory(destinations[event.key]()); }

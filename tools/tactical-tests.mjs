@@ -1,47 +1,22 @@
-import {start,legal,apply,uci,status,turn} from './reference.mjs';
+import {start,legal,apply,uci,status} from './reference.mjs';
 import {position} from './fixtures.mjs';
-export function playLine(line){let s=start();for(const u of line)s=play(s,u);return s;}
+export function playLine(line){return afterPlan(start(),line)}
 export function play(s,u){const m=legal(s).find(m=>uci(m)===u);if(!m)throw Error('Illegal fixture move '+u);return apply(s,m,false);}
-export function afterPlan(s,plan){for(const u of plan)s=play(s,u);return s;}
-// Independent JS rule oracle for a direct capture in the current complete turn.
-export function captureThisTurn(s){
- if(status(s).done)return false;
- const attacker=s.t,king=attacker===1?'k':'K';
- for(const m of legal(s)){
-  if(s.b[m[1]]===king)return true;
-  if(turn(s.n+1)!==attacker)continue;
-  const next=apply(s,m,false);
-  if(status(next).done)continue;
-  if(legal(next).some(r=>next.b[r[1]]===king))return true;
- }
- return false;
+export function afterPlan(s,plan){return plan.reduce(play,s);}
+export function tacticalCases(){
+ const cases = [32768,131072,1048576].map(nodes=>({name:'Nc3 defense / '+nodes,state:playLine(['b1c3']),profile:{nodes,depth:20},expect:'defend'}));
+ for(const [name,line] of [
+  ['Nb5 double-turn mate','b1c3 g8f6 b8c6'],
+  ['Qg4 double-turn mate','e2e4 g8f6 f6e4'],
+  ['Nf5 double-turn mate','e2e4 d7d6 b8c6 g1f3 e7e6 b1c3 c3b5 d8h4 e8e7 f3h4 d1g4 c8d7 g4g3 c6d4 d4b5']
+ ])cases.push({name,state:playLine(line.split(' ')),profile:{nodes:32768,depth:12},expect:'mate'});
+ cases.push({name:'defend against two-move threat',state:playLine(['e2e4','d7d5','c7c6','f1b5']),profile:{nodes:4096,depth:8},expect:'legal'});
+ cases.push({name:'escape the ladder',state:position({a8:'r',b7:'r',h8:'k',a1:'K'},9),profile:{nodes:4096,depth:6},expect:'legal'});
+ return cases;
 }
-export function forcedCaptureInFour(s){
- if(status(s).done)return false;
- if(captureThisTurn(s))return true;
- const attacker=s.t;
- if(turn(s.n+1)!==-attacker||turn(s.n+2)!==attacker||turn(s.n+3)!==attacker)return false;
- return legal(s).some(m=>{
-  const d=apply(s,m,false),end=status(d);
-  if(end.done)return end.winner===attacker;
-  return legal(d).every(r=>captureThisTurn(apply(d,r,false)));
- });
-}
-export const tacticalCases=()=>[
- ...[32768,131072,1048576].map(nodes=>({name:`Nc3 defense / ${nodes}`,state:playLine(['b1c3']),profile:{nodes,depth:20,noise:0,blunder:0},seed:42,expect:'avoid-four'})),
- {name:'quiet Nb5 setup',state:playLine(['b1c3','g8f6','a7a5']),profile:{nodes:131072,depth:20,noise:0,blunder:0},seed:42,expect:'force-three'},
- {name:'knight double capture',state:playLine(['b1c3','g8f6','a7a5','c3b5','b8c6']),profile:{nodes:32768,depth:12,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'quiet slider double capture',state:position({a1:'K',h8:'k',d2:'Q'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'quiet knight double capture',state:position({a1:'K',e8:'k',b5:'N',c7:'p',d6:'p'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'quiet discovered rook capture',state:position({h1:'K',a8:'k',a1:'R',a3:'B'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'black knight double capture',state:position({e1:'K',a8:'k',b4:'n',c2:'P',d3:'P'},1),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'king capture overrides draw boundary',state:position({a1:'K',h8:'k',d2:'Q'},5,0,[],99),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'},
- {name:'capture overrides self-check',state:position({e1:'K',a8:'k',e8:'r',a7:'Q'},5),profile:{nodes:512,depth:4,noise:0,blunder:0},seed:42,expect:'capture'}
-];
 export function verifyTactical(c,plan){
  const after=afterPlan(c.state,plan);
- if(c.expect==='avoid-four'&&forcedCaptureInFour(after))throw Error(`${c.name}: opponent has a forced capture`);
- if(c.expect==='force-three'&&(status(after).done?status(after).winner!==c.state.t:!legal(after).every(r=>captureThisTurn(apply(after,r,false)))))throw Error(`${c.name}: missed forcing setup`);
- if(c.expect==='draw'&&(plan.length!==1||!status(after).done||status(after).winner!==0))throw Error(`${c.name}: failed to stop at draw`);
- if(c.expect==='capture'&&(after.b.includes(c.state.t===1?'k':'K')||status(after).winner!==c.state.t))throw Error(`${c.name}: failed to capture king`);
+ if(!after.b.includes('k')||!after.b.includes('K')||after.t===c.state.t)throw Error(c.name+': incomplete turn');
+ if(c.expect==='defend' && legal(after).some(m=>status(apply(after,m,false)).winner===after.t))throw Error(c.name+': allowed mate in one');
+ if(c.expect==='mate' && status(after).winner!==c.state.t)throw Error(c.name+': missed mate');
 }

@@ -1,7 +1,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import createEngine from '../public-engine/fairy-engine.mjs';
 import {analyzePosition, replay} from '../public-engine/transport.mjs';
-import {start, legal, uci} from '../public-engine/reference.mjs';
+import {start, legal, uci, status} from '../public-engine/reference.mjs';
 
 const [input, budget='131072'] = process.argv.slice(2);
 const nodes = Number(budget);
@@ -18,6 +18,7 @@ if (input) {
 const engine = await createEngine();
 const entries = {};
 for (const key of positions) {
+  if (status(replay(key ? key.split(' ') : []).state).done) continue;
   const result = analyzePosition(engine,key ? key.split(' ') : [],nodes,5);
   if (!result.lines.length) throw Error('No complete lines at '+key);
   const {moves, pv, lines, score, depth, nodes: searched} = result;

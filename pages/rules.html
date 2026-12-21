@@ -4,17 +4,17 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Thue-Morse Chess Rules</title>
-        <meta name="description" content="Illustrated Thue-Morse chess rules: turn order, king capture, castling, en passant and draws.">
+        <meta name="description" content="Illustrated Thue-Morse chess rules: turn order, double-turn check, castling, en passant and draws.">
         <meta name="robots" content="index, follow">
         <link rel="canonical" href="https://thue-morse-chess.onrender.com/rules">
         <meta property="og:url" content="https://thue-morse-chess.onrender.com/rules">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="Thue-Morse Chess">
         <meta property="og:title" content="Thue-Morse Chess Rules">
-        <meta property="og:description" content="Illustrated Thue-Morse chess rules: turn order, king capture, castling, en passant and draws.">
+        <meta property="og:description" content="Illustrated Thue-Morse chess rules: turn order, double-turn check, castling, en passant and draws.">
         <meta name="twitter:card" content="summary">
         <meta name="twitter:title" content="Thue-Morse Chess Rules">
-        <meta name="twitter:description" content="Illustrated Thue-Morse chess rules: turn order, king capture, castling, en passant and draws.">
+        <meta name="twitter:description" content="Illustrated Thue-Morse chess rules: turn order, double-turn check, castling, en passant and draws.">
         <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23273239%22%2F%3E%3Cg%20fill%3D%22%23f4e5c9%22%20stroke%3D%22%23f4e5c9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%208v11M27%2013h10%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M32%2025C25%2015%2014%2020%2017%2029c1%204%205%207%208%209h14c3-2%207-5%208-9%203-9-8-14-15-4Z%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M23%2038h18l3%204H20Z%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M32%2025v10%22%20stroke%3D%22%23273239%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%2352636b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2252%22%20width%3D%226%22%20height%3D%226%22%20fill%3D%22%23f4e5c9%22%2F%3E%3C%2Fsvg%3E">
         <style>
             :root {
@@ -234,12 +234,12 @@
 
             <article>
                 <h1>Thue–Morse Chess Rules</h1>
-                <p class="lede">Thue–Morse chess uses the usual board and pieces. Piece movement and promotion otherwise follow ordinary chess. Players may also agree to a draw or resign.
+                <p class="lede">Thue–Morse chess uses the usual board and pieces. Piece movement and promotion otherwise follow ordinary chess. Players may also agree to a draw or resign.</p>
 
                 <h2>Turn order</h2>
                 <p>The side to move follows the <a href="/sequence">Thue–Morse sequence</a>, giving each player one or two consecutive moves per turn. White moves once, Black twice, White once, Black once, White twice, then Black twice, etc.</p>
                 
-                <p>Notation groups White and Black turns into numbered moves: <code>1. e4; e5, d5 2. Nf3; Nc6</code>. See <a href="/notation">TPGN notation</a>. The first five moves are shown here:</p>
+                <p>Notation groups White and Black turns into numbered moves: <code>1. e4; e5, d5 2. Nf3+; Nc6</code>. See <a href="/notation">TPGN notation</a>. The first five moves are shown here:</p>
                 <div class="turns" aria-hidden="true">
                 1. <span class="zero">W</span><span class="one">B</span><span class="one">B</span>
                    2. <span class="zero">W</span><span class="one">B</span>
@@ -249,113 +249,143 @@
                 </div>  
 
                 <h2>Winning the game</h2>
-                <p>Win by capturing the opposing king or delivering checkmate: the opponent is in check and has no legal turn.</p>
+                <p><strong>Checkmate wins.</strong> If your king is in check and no legal turn can save it, the game ends. Both kings stay on the board.</p>
+                <p><strong>Red means ordinary check.</strong> An enemy piece attacks your king directly. <strong>Orange means double-turn check.</strong> If you passed, the opponent could reach your king in two moves on their next double turn. The same position can be safe when they have only one move.</p>
+                <p>After checkmate, select <strong>Review board</strong> or open the analysis board. Try a defense for the losing side. The arrows show how the opponent would reach the king. Use <strong>Reset defense</strong> to try another idea.</p>
                 <div class="diagram-grid">
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d3t d3d" data-ply="5" data-position="a8:k e8:r a7:Q e1:K" data-castling="0" data-ep="" data-line="a7a8" data-result="1">
-                            <title id="d3t">King capture</title>
-                            <desc id="d3d">Qxa8# wins immediately, even though White is in check.</desc>
-                            <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="72" y="12" width="48" height="48" fill="#b58863"/>
-                            <rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="168" y="12" width="48" height="48" fill="#b58863"/>
-                            <rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="264" y="12" width="48" height="48" fill="#b58863"/>
-                            <rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="360" y="12" width="48" height="48" fill="#b58863"/>
-                            <rect x="24" y="60" width="48" height="48" fill="#b58863"/>
-                            <rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="120" y="60" width="48" height="48" fill="#b58863"/>
-                            <rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="216" y="60" width="48" height="48" fill="#b58863"/>
-                            <rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="312" y="60" width="48" height="48" fill="#b58863"/>
-                            <rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="72" y="108" width="48" height="48" fill="#b58863"/>
-                            <rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="168" y="108" width="48" height="48" fill="#b58863"/>
-                            <rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="264" y="108" width="48" height="48" fill="#b58863"/>
-                            <rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="360" y="108" width="48" height="48" fill="#b58863"/>
-                            <rect x="24" y="156" width="48" height="48" fill="#b58863"/>
-                            <rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="120" y="156" width="48" height="48" fill="#b58863"/>
-                            <rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="216" y="156" width="48" height="48" fill="#b58863"/>
-                            <rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="312" y="156" width="48" height="48" fill="#b58863"/>
-                            <rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="72" y="204" width="48" height="48" fill="#b58863"/>
-                            <rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="168" y="204" width="48" height="48" fill="#b58863"/>
-                            <rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="264" y="204" width="48" height="48" fill="#b58863"/>
-                            <rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="360" y="204" width="48" height="48" fill="#b58863"/>
-                            <rect x="24" y="252" width="48" height="48" fill="#b58863"/>
-                            <rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="120" y="252" width="48" height="48" fill="#b58863"/>
-                            <rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="216" y="252" width="48" height="48" fill="#b58863"/>
-                            <rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="312" y="252" width="48" height="48" fill="#b58863"/>
-                            <rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="72" y="300" width="48" height="48" fill="#b58863"/>
-                            <rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="168" y="300" width="48" height="48" fill="#b58863"/>
-                            <rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="264" y="300" width="48" height="48" fill="#b58863"/>
-                            <rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="360" y="300" width="48" height="48" fill="#b58863"/>
-                            <rect x="24" y="348" width="48" height="48" fill="#b58863"/>
-                            <rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="120" y="348" width="48" height="48" fill="#b58863"/>
-                            <rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="216" y="348" width="48" height="48" fill="#b58863"/>
-                            <rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="312" y="348" width="48" height="48" fill="#b58863"/>
-                            <rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="26" y="14" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/>
-                            <image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/>
-                            <image x="216" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/>
-                            <image x="24" y="60" width="48" height="48" href="/pieces/cburnett/wQ.svg"/>
-                            <image x="216" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/>
-                            <g>
-                                <path d="M48 71 L48 54" stroke="#fff" stroke-opacity=".84" stroke-width="10" fill="none" stroke-linecap="round"/>
-                                <path d="M48 71 L48 54" stroke="#e8bc19" stroke-width="6.5" fill="none" stroke-linecap="round"/>
-                                <path d="M48 42 L57 54 L39 54 Z" fill="#e8bc19" stroke="#fff" stroke-width="1.4"/>
-                            </g>
-                            <g>
-                                <path d="M240 49 L240 354" stroke="#fff" stroke-opacity=".84" stroke-width="10" fill="none" stroke-linecap="round"/>
-                                <path d="M240 49 L240 354" stroke="#e8bc19" stroke-width="6.5" fill="none" stroke-linecap="round"/>
-                                <path d="M240 366 L231 354 L249 354 Z" fill="#e8bc19" stroke="#fff" stroke-width="1.4"/>
-                            </g>
-                            <text x="14" y="42" text-anchor="middle">8</text>
-                            <text x="48" y="413" text-anchor="middle">a</text>
-                            <text x="14" y="90" text-anchor="middle">7</text>
-                            <text x="96" y="413" text-anchor="middle">b</text>
-                            <text x="14" y="138" text-anchor="middle">6</text>
-                            <text x="144" y="413" text-anchor="middle">c</text>
-                            <text x="14" y="186" text-anchor="middle">5</text>
-                            <text x="192" y="413" text-anchor="middle">d</text>
-                            <text x="14" y="234" text-anchor="middle">4</text>
-                            <text x="240" y="413" text-anchor="middle">e</text>
-                            <text x="14" y="282" text-anchor="middle">3</text>
-                            <text x="288" y="413" text-anchor="middle">f</text>
-                            <text x="14" y="330" text-anchor="middle">2</text>
-                            <text x="336" y="413" text-anchor="middle">g</text>
-                            <text x="14" y="378" text-anchor="middle">1</text>
-                            <text x="384" y="413" text-anchor="middle">h</text>
-                        </svg>
-                        <figcaption>
-                            <strong>King capture</strong>
-                            <span>Qxa8# wins immediately, even though White is in check.</span>
-                        </figcaption>
-                    </figure>
+                    <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 420 420" role="img"
+                        aria-labelledby="diagram-05b4c9ac5de8-title diagram-05b4c9ac5de8-desc" data-ply="4"
+                        data-position="a8:r c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p c6:n f6:n b5:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R"
+                        data-castling="15" data-ep="" data-line="" data-result="1">
+                        <title id="diagram-05b4c9ac5de8-title">Double-turn checkmate after 2. Nb5#</title>
+                        <desc id="diagram-05b4c9ac5de8-desc">Black has one move. White will have two. No single defense stops the knight from reaching e8 through c7 or d6.</desc>
+                        <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="72" y="12" width="48" height="48" fill="#b58863" />
+                        <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="168" y="12" width="48" height="48" fill="#b58863" />
+                        <rect x="216" y="12" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="264" y="12" width="48" height="48" fill="#b58863" />
+                        <rect x="312" y="12" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="360" y="12" width="48" height="48" fill="#b58863" />
+                        <rect x="24" y="60" width="48" height="48" fill="#b58863" />
+                        <rect x="72" y="60" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="120" y="60" width="48" height="48" fill="#b58863" />
+                        <rect x="168" y="60" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="216" y="60" width="48" height="48" fill="#b58863" />
+                        <rect x="264" y="60" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="312" y="60" width="48" height="48" fill="#b58863" />
+                        <rect x="360" y="60" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="24" y="108" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="72" y="108" width="48" height="48" fill="#b58863" />
+                        <rect x="120" y="108" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="168" y="108" width="48" height="48" fill="#b58863" />
+                        <rect x="216" y="108" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="264" y="108" width="48" height="48" fill="#b58863" />
+                        <rect x="312" y="108" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="360" y="108" width="48" height="48" fill="#b58863" />
+                        <rect x="24" y="156" width="48" height="48" fill="#b58863" />
+                        <rect x="72" y="156" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="120" y="156" width="48" height="48" fill="#b58863" />
+                        <rect x="168" y="156" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="216" y="156" width="48" height="48" fill="#b58863" />
+                        <rect x="264" y="156" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="312" y="156" width="48" height="48" fill="#b58863" />
+                        <rect x="360" y="156" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="24" y="204" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="72" y="204" width="48" height="48" fill="#b58863" />
+                        <rect x="120" y="204" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="168" y="204" width="48" height="48" fill="#b58863" />
+                        <rect x="216" y="204" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="264" y="204" width="48" height="48" fill="#b58863" />
+                        <rect x="312" y="204" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="360" y="204" width="48" height="48" fill="#b58863" />
+                        <rect x="24" y="252" width="48" height="48" fill="#b58863" />
+                        <rect x="72" y="252" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="120" y="252" width="48" height="48" fill="#b58863" />
+                        <rect x="168" y="252" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="216" y="252" width="48" height="48" fill="#b58863" />
+                        <rect x="264" y="252" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="312" y="252" width="48" height="48" fill="#b58863" />
+                        <rect x="360" y="252" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="24" y="300" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="72" y="300" width="48" height="48" fill="#b58863" />
+                        <rect x="120" y="300" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="168" y="300" width="48" height="48" fill="#b58863" />
+                        <rect x="216" y="300" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="264" y="300" width="48" height="48" fill="#b58863" />
+                        <rect x="312" y="300" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="360" y="300" width="48" height="48" fill="#b58863" />
+                        <rect x="24" y="348" width="48" height="48" fill="#b58863" />
+                        <rect x="72" y="348" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="120" y="348" width="48" height="48" fill="#b58863" />
+                        <rect x="168" y="348" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="216" y="348" width="48" height="48" fill="#b58863" />
+                        <rect x="264" y="348" width="48" height="48" fill="#f0d9b5" />
+                        <rect x="312" y="348" width="48" height="48" fill="#b58863" />
+                        <rect x="360" y="348" width="48" height="48" fill="#f0d9b5" />
+                        <image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg" />
+                        <image x="120" y="12" width="48" height="48" href="/pieces/cburnett/bB.svg" />
+                        <image x="168" y="12" width="48" height="48" href="/pieces/cburnett/bQ.svg" />
+                        <image x="216" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg" />
+                        <image x="264" y="12" width="48" height="48" href="/pieces/cburnett/bB.svg" />
+                        <image x="360" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg" />
+                        <image x="24" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="120" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="168" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="216" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="264" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="312" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="360" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg" />
+                        <image x="120" y="108" width="48" height="48" href="/pieces/cburnett/bN.svg" />
+                        <image x="264" y="108" width="48" height="48" href="/pieces/cburnett/bN.svg" />
+                        <image x="72" y="156" width="48" height="48" href="/pieces/cburnett/wN.svg" />
+                        <image x="24" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="72" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="120" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="168" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="216" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="264" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="312" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="360" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg" />
+                        <image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg" />
+                        <image x="120" y="348" width="48" height="48" href="/pieces/cburnett/wB.svg" />
+                        <image x="168" y="348" width="48" height="48" href="/pieces/cburnett/wQ.svg" />
+                        <image x="216" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg" />
+                        <image x="264" y="348" width="48" height="48" href="/pieces/cburnett/wB.svg" />
+                        <image x="312" y="348" width="48" height="48" href="/pieces/cburnett/wN.svg" />
+                        <image x="360" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg" />
+                        <g>
+                            <path d="M101.37 169.27 L135.95 100.10" stroke="white" stroke-width="9" opacity=".8"
+                                fill="none" stroke-linecap="round" />
+                            <path d="M101.37 169.27 L135.95 100.10" stroke="#4285d4" stroke-width="6" fill="none"
+                                stroke-linecap="round" />
+                            <path d="M141.76 88.47 L143.11 103.68 L128.79 96.52 Z" fill="#4285d4" stroke="white"
+                                stroke-width="1.2" />
+                        </g>
+                        <g>
+                            <path d="M154.73 78.63 L223.90 44.05" stroke="white" stroke-width="9" opacity=".8"
+                                fill="none" stroke-linecap="round" />
+                            <path d="M154.73 78.63 L223.90 44.05" stroke="#e8bc19" stroke-width="6" fill="none"
+                                stroke-linecap="round" />
+                            <path d="M235.53 38.24 L227.48 51.21 L220.32 36.89 Z" fill="#e8bc19" stroke="white"
+                                stroke-width="1.2" />
+                        </g><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413"
+                            text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96"
+                            y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text
+                            x="144" y="413" text-anchor="middle">c</text><text x="14" y="186"
+                            text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14"
+                            y="234" text-anchor="middle">4</text><text x="240" y="413"
+                            text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288"
+                            y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text
+                            x="336" y="413" text-anchor="middle">g</text><text x="14" y="378"
+                            text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
+                    </svg>
+                    <figcaption><strong>Double-turn checkmate after 2. Nb5#</strong>
+                        <span>Black has one move. White will have two. No single defense stops the knight from reaching e8 through c7 or d6.</span></figcaption>
+                </figure>
 
                     <figure class="chess-figure">
                         <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="board-1-title board-1-desc" data-ply="3" data-position="a8:r b7:r h8:k a1:K" data-castling="0" data-ep="" data-line="" data-result="-1">
@@ -552,10 +582,10 @@
                 </div>
 
                 <h2>Moving through check</h2>
-                <p>During a double turn, the king may enter or remain in check after its first move. Unless it captures the opposing king, it must finish its turn unattacked.</p>
+                <p>You may move into check or leave your king in check on the first move of a double turn. You must be able to finish the turn safely. Count every move your opponent gets next.</p>
                 <div class="diagram-grid">
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d1t d1d" data-ply="5" data-position="a8:k e8:r d1:K" data-castling="0" data-ep="" data-line="d1e1 e1f1">
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d1t d1d" data-ply="9" data-position="a8:k e8:r d1:K" data-castling="0" data-ep="" data-line="d1e1 e1f1">
                             <title id="d1t">First move: Ke1</title>
                             <desc id="d1d">White moves from d1 onto the attacked e-file.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -662,7 +692,7 @@
                     </figure>
 
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d2t d2d" data-ply="6" data-position="a8:k e8:r e1:K" data-castling="0" data-ep="" data-line="e1f1">
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d2t d2d" data-ply="10" data-position="a8:k e8:r e1:K" data-castling="0" data-ep="" data-line="e1f1">
                             <title id="d2t">Second move: Kf1</title>
                             <desc id="d2d">White leaves the e-file and finishes the turn safely.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -770,25 +800,26 @@
                 </div>
 
                 <h2>Escaping checkmate with a double turn</h2>
-                <p>The two-rook position above is checkmate against a single turn, but White can escape with a double turn.</p>
+                <p>Give White two moves and Black just one. White can now cross the b-file and escape. If Black also had two moves, a rook could change direction and reach the king on c3.</p>
                 <div class="diagram-grid">
-                    <figure class="chess-figure"><svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="diagram-b3e00b78aea4-title diagram-b3e00b78aea4-desc" data-ply="5" data-position="a8:r h8:k b7:r a1:K" data-castling="0" data-ep="" data-line=""><title id="diagram-b3e00b78aea4-title">Kb2 followed by Kc3</title><desc id="diagram-b3e00b78aea4-desc">The White king steps onto the attacked b-file, then moves beyond the rooks to end the turn safely.</desc><rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="12" width="48" height="48" fill="#b58863"/><rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="12" width="48" height="48" fill="#b58863"/><rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="12" width="48" height="48" fill="#b58863"/><rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="12" width="48" height="48" fill="#b58863"/><rect x="24" y="60" width="48" height="48" fill="#b58863"/><rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="60" width="48" height="48" fill="#b58863"/><rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="60" width="48" height="48" fill="#b58863"/><rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="60" width="48" height="48" fill="#b58863"/><rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="108" width="48" height="48" fill="#b58863"/><rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="108" width="48" height="48" fill="#b58863"/><rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="108" width="48" height="48" fill="#b58863"/><rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="108" width="48" height="48" fill="#b58863"/><rect x="24" y="156" width="48" height="48" fill="#b58863"/><rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="156" width="48" height="48" fill="#b58863"/><rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="156" width="48" height="48" fill="#b58863"/><rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="156" width="48" height="48" fill="#b58863"/><rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="204" width="48" height="48" fill="#b58863"/><rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="204" width="48" height="48" fill="#b58863"/><rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="204" width="48" height="48" fill="#b58863"/><rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="204" width="48" height="48" fill="#b58863"/><rect x="24" y="252" width="48" height="48" fill="#b58863"/><rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="252" width="48" height="48" fill="#b58863"/><rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="252" width="48" height="48" fill="#b58863"/><rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="252" width="48" height="48" fill="#b58863"/><rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="300" width="48" height="48" fill="#b58863"/><rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="300" width="48" height="48" fill="#b58863"/><rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="300" width="48" height="48" fill="#b58863"/><rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="300" width="48" height="48" fill="#b58863"/><rect x="24" y="348" width="48" height="48" fill="#b58863"/><rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="348" width="48" height="48" fill="#b58863"/><rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="348" width="48" height="48" fill="#b58863"/><rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="348" width="48" height="48" fill="#b58863"/><rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/><image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="360" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/><image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/><g><path d="M56.49 363.51 L83.27 336.73" stroke="white" stroke-width="9" opacity=".8" fill="none" stroke-linecap="round"/><path d="M56.49 363.51 L83.27 336.73" stroke="#4285d4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M92.46 327.54 L88.93 342.38 L77.62 331.07 Z" fill="#4285d4" stroke="white" stroke-width="1.2"/></g><g><path d="M104.49 315.51 L131.27 288.73" stroke="white" stroke-width="9" opacity=".8" fill="none" stroke-linecap="round"/><path d="M104.49 315.51 L131.27 288.73" stroke="#e8bc19" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M140.46 279.54 L136.93 294.38 L125.62 283.07 Z" fill="#e8bc19" stroke="white" stroke-width="1.2"/></g><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413" text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96" y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text x="144" y="413" text-anchor="middle">c</text><text x="14" y="186" text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14" y="234" text-anchor="middle">4</text><text x="240" y="413" text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288" y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text x="336" y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text></svg><figcaption><strong>Kb2 followed by Kc3</strong><span>The White king steps onto the attacked b-file, then moves beyond the rooks to end the turn safely.</span></figcaption></figure>
+                    <figure class="chess-figure"><svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="diagram-b3e00b78aea4-title diagram-b3e00b78aea4-desc" data-ply="9" data-position="a8:r h8:k b7:r a1:K" data-castling="0" data-ep="" data-line="a1b2 b2c3"><title id="diagram-b3e00b78aea4-title">Kb2, Kc3</title><desc id="diagram-b3e00b78aea4-desc">White crosses the attacked b-file. Black has only one move next, so c3 is safe.</desc><rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="12" width="48" height="48" fill="#b58863"/><rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="12" width="48" height="48" fill="#b58863"/><rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="12" width="48" height="48" fill="#b58863"/><rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="12" width="48" height="48" fill="#b58863"/><rect x="24" y="60" width="48" height="48" fill="#b58863"/><rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="60" width="48" height="48" fill="#b58863"/><rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="60" width="48" height="48" fill="#b58863"/><rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="60" width="48" height="48" fill="#b58863"/><rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="108" width="48" height="48" fill="#b58863"/><rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="108" width="48" height="48" fill="#b58863"/><rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="108" width="48" height="48" fill="#b58863"/><rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="108" width="48" height="48" fill="#b58863"/><rect x="24" y="156" width="48" height="48" fill="#b58863"/><rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="156" width="48" height="48" fill="#b58863"/><rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="156" width="48" height="48" fill="#b58863"/><rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="156" width="48" height="48" fill="#b58863"/><rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="204" width="48" height="48" fill="#b58863"/><rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="204" width="48" height="48" fill="#b58863"/><rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="204" width="48" height="48" fill="#b58863"/><rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="204" width="48" height="48" fill="#b58863"/><rect x="24" y="252" width="48" height="48" fill="#b58863"/><rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="252" width="48" height="48" fill="#b58863"/><rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="252" width="48" height="48" fill="#b58863"/><rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="252" width="48" height="48" fill="#b58863"/><rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="300" width="48" height="48" fill="#b58863"/><rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="300" width="48" height="48" fill="#b58863"/><rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="300" width="48" height="48" fill="#b58863"/><rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="300" width="48" height="48" fill="#b58863"/><rect x="24" y="348" width="48" height="48" fill="#b58863"/><rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="348" width="48" height="48" fill="#b58863"/><rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="348" width="48" height="48" fill="#b58863"/><rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="348" width="48" height="48" fill="#b58863"/><rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/><image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="360" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/><image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/><g><path d="M56.49 363.51 L83.27 336.73" stroke="white" stroke-width="9" opacity=".8" fill="none" stroke-linecap="round"/><path d="M56.49 363.51 L83.27 336.73" stroke="#4285d4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M92.46 327.54 L88.93 342.38 L77.62 331.07 Z" fill="#4285d4" stroke="white" stroke-width="1.2"/></g><g><path d="M104.49 315.51 L131.27 288.73" stroke="white" stroke-width="9" opacity=".8" fill="none" stroke-linecap="round"/><path d="M104.49 315.51 L131.27 288.73" stroke="#e8bc19" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M140.46 279.54 L136.93 294.38 L125.62 283.07 Z" fill="#e8bc19" stroke="white" stroke-width="1.2"/></g><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413" text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96" y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text x="144" y="413" text-anchor="middle">c</text><text x="14" y="186" text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14" y="234" text-anchor="middle">4</text><text x="240" y="413" text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288" y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text x="336" y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text></svg><figcaption><strong>Kb2, Kc3</strong>
+                        <span>White crosses the attacked b-file. Black has only one move next, so c3 is safe.</span></figcaption></figure>
                 </div>
                     
 
                 <h2>Castling</h2>
-                <p>Castling retains the normal rules: the king may not castle out of, through or into check, even on the first move of a double turn.</p>
+                <p>You cannot castle while directly attacked, cross an attacked square or land on one, even on your first move. The usual end-of-turn safety test still applies.</p>
                 <div class="diagram-grid">
-                    <figure class="chess-figure"><svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="diagram-886b30ff4c3f-title diagram-886b30ff4c3f-desc" data-ply="0" data-position="a8:r d8:r g8:k a7:p b7:p d7:n f7:p g7:p h7:p a6:b c6:p d6:q f6:n d5:p d4:B c3:N d3:P e3:P h3:N a2:P b2:P c2:P d2:Q g2:P h2:P a1:R e1:K h1:R" data-castling="0" data-ep="" data-line=""><title id="diagram-886b30ff4c3f-title">Legal castling</title><desc id="diagram-886b30ff4c3f-desc">White retains kingside castling rights and e1, f1 and g1 are safe.</desc><rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="12" width="48" height="48" fill="#b58863"/><rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="12" width="48" height="48" fill="#b58863"/><rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="12" width="48" height="48" fill="#b58863"/><rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="12" width="48" height="48" fill="#b58863"/><rect x="24" y="60" width="48" height="48" fill="#b58863"/><rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="60" width="48" height="48" fill="#b58863"/><rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="60" width="48" height="48" fill="#b58863"/><rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="60" width="48" height="48" fill="#b58863"/><rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="108" width="48" height="48" fill="#b58863"/><rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="108" width="48" height="48" fill="#b58863"/><rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="108" width="48" height="48" fill="#b58863"/><rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="108" width="48" height="48" fill="#b58863"/><rect x="24" y="156" width="48" height="48" fill="#b58863"/><rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="156" width="48" height="48" fill="#b58863"/><rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="156" width="48" height="48" fill="#b58863"/><rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="156" width="48" height="48" fill="#b58863"/><rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="204" width="48" height="48" fill="#b58863"/><rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="204" width="48" height="48" fill="#b58863"/><rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="204" width="48" height="48" fill="#b58863"/><rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="204" width="48" height="48" fill="#b58863"/><rect x="24" y="252" width="48" height="48" fill="#b58863"/><rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="252" width="48" height="48" fill="#b58863"/><rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="252" width="48" height="48" fill="#b58863"/><rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="252" width="48" height="48" fill="#b58863"/><rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="300" width="48" height="48" fill="#b58863"/><rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="300" width="48" height="48" fill="#b58863"/><rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="300" width="48" height="48" fill="#b58863"/><rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="300" width="48" height="48" fill="#b58863"/><rect x="24" y="348" width="48" height="48" fill="#b58863"/><rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="348" width="48" height="48" fill="#b58863"/><rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="348" width="48" height="48" fill="#b58863"/><rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="348" width="48" height="48" fill="#b58863"/><rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/><image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="168" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="312" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/><image x="24" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="60" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="264" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="312" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="360" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="24" y="108" width="48" height="48" href="/pieces/cburnett/bB.svg"/><image x="120" y="108" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="108" width="48" height="48" href="/pieces/cburnett/bQ.svg"/><image x="264" y="108" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="168" y="156" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="204" width="48" height="48" href="/pieces/cburnett/wB.svg"/><image x="120" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="168" y="252" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="216" y="252" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="24" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="72" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="120" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="168" y="300" width="48" height="48" href="/pieces/cburnett/wQ.svg"/><image x="312" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><image x="216" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/><image x="360" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><g><path d="M252.00 372.00 L318.00 372.00" stroke="white" stroke-width="9" opacity=".8" fill="none" stroke-linecap="round"/><path d="M252.00 372.00 L318.00 372.00" stroke="#4285d4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M331.00 372.00 L318.00 380.00 L318.00 364.00 Z" fill="#4285d4" stroke="white" stroke-width="1.2"/></g><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413" text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96" y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text x="144" y="413" text-anchor="middle">c</text><text x="14" y="186" text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14" y="234" text-anchor="middle">4</text><text x="240" y="413" text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288" y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text x="336" y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text></svg><figcaption><strong>Legal castling</strong><span>White retains kingside castling rights and e1, f1 and g1 are safe.</span></figcaption></figure>
+                    <figure class="chess-figure"><svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="diagram-886b30ff4c3f-title diagram-886b30ff4c3f-desc" data-ply="3" data-position="a8:r d8:r g8:k a7:p b7:p d7:n f7:p g7:p h7:p a6:b c6:p d6:q f6:n d5:p d4:B c3:N d3:P e3:P h3:N a2:P b2:P c2:P d2:Q g2:P h2:P a1:R e1:K h1:R" data-castling="1" data-ep="" data-line="e1g1"><title id="diagram-886b30ff4c3f-title">Legal castling</title><desc id="diagram-886b30ff4c3f-desc">White retains kingside castling rights and e1, f1 and g1 are safe.</desc><rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="12" width="48" height="48" fill="#b58863"/><rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="12" width="48" height="48" fill="#b58863"/><rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="12" width="48" height="48" fill="#b58863"/><rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="12" width="48" height="48" fill="#b58863"/><rect x="24" y="60" width="48" height="48" fill="#b58863"/><rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="60" width="48" height="48" fill="#b58863"/><rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="60" width="48" height="48" fill="#b58863"/><rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="60" width="48" height="48" fill="#b58863"/><rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="108" width="48" height="48" fill="#b58863"/><rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="108" width="48" height="48" fill="#b58863"/><rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="108" width="48" height="48" fill="#b58863"/><rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="108" width="48" height="48" fill="#b58863"/><rect x="24" y="156" width="48" height="48" fill="#b58863"/><rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="156" width="48" height="48" fill="#b58863"/><rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="156" width="48" height="48" fill="#b58863"/><rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="156" width="48" height="48" fill="#b58863"/><rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="204" width="48" height="48" fill="#b58863"/><rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="204" width="48" height="48" fill="#b58863"/><rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="204" width="48" height="48" fill="#b58863"/><rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="204" width="48" height="48" fill="#b58863"/><rect x="24" y="252" width="48" height="48" fill="#b58863"/><rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="252" width="48" height="48" fill="#b58863"/><rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="252" width="48" height="48" fill="#b58863"/><rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="252" width="48" height="48" fill="#b58863"/><rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="300" width="48" height="48" fill="#b58863"/><rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="300" width="48" height="48" fill="#b58863"/><rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="300" width="48" height="48" fill="#b58863"/><rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="300" width="48" height="48" fill="#b58863"/><rect x="24" y="348" width="48" height="48" fill="#b58863"/><rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="348" width="48" height="48" fill="#b58863"/><rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="348" width="48" height="48" fill="#b58863"/><rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="348" width="48" height="48" fill="#b58863"/><rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/><image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="168" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="312" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/><image x="24" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="60" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="264" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="312" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="360" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="24" y="108" width="48" height="48" href="/pieces/cburnett/bB.svg"/><image x="120" y="108" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="108" width="48" height="48" href="/pieces/cburnett/bQ.svg"/><image x="264" y="108" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="168" y="156" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="204" width="48" height="48" href="/pieces/cburnett/wB.svg"/><image x="120" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="168" y="252" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="216" y="252" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="24" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="72" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="120" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="168" y="300" width="48" height="48" href="/pieces/cburnett/wQ.svg"/><image x="312" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><image x="216" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/><image x="360" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><g><path d="M252.00 372.00 L318.00 372.00" stroke="white" stroke-width="9" opacity=".8" fill="none" stroke-linecap="round"/><path d="M252.00 372.00 L318.00 372.00" stroke="#4285d4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M331.00 372.00 L318.00 380.00 L318.00 364.00 Z" fill="#4285d4" stroke="white" stroke-width="1.2"/></g><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413" text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96" y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text x="144" y="413" text-anchor="middle">c</text><text x="14" y="186" text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14" y="234" text-anchor="middle">4</text><text x="240" y="413" text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288" y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text x="336" y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text></svg><figcaption><strong>Legal castling</strong><span>White retains kingside castling rights and e1, f1 and g1 are safe.</span></figcaption></figure>
 
-                    <figure class="chess-figure"><svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="diagram-195f9c7efa09-title diagram-195f9c7efa09-desc" data-ply="0" data-position="a8:r d8:r g8:k a7:p b7:p d7:n f7:p g7:p h7:p a6:b c6:p d6:q f6:n d5:p d4:B c3:N e3:P h3:N a2:P b2:P c2:P d2:Q f2:P g2:P h2:P a1:R e1:K h1:R" data-castling="0" data-ep="" data-line=""><title id="diagram-195f9c7efa09-title">Illegal castling</title><desc id="diagram-195f9c7efa09-desc">The black bishop on a6 attacks f1, so White cannot castle through it.</desc><rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="12" width="48" height="48" fill="#b58863"/><rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="12" width="48" height="48" fill="#b58863"/><rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="12" width="48" height="48" fill="#b58863"/><rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="12" width="48" height="48" fill="#b58863"/><rect x="24" y="60" width="48" height="48" fill="#b58863"/><rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="60" width="48" height="48" fill="#b58863"/><rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="60" width="48" height="48" fill="#b58863"/><rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="60" width="48" height="48" fill="#b58863"/><rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="108" width="48" height="48" fill="#b58863"/><rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="108" width="48" height="48" fill="#b58863"/><rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="108" width="48" height="48" fill="#b58863"/><rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="108" width="48" height="48" fill="#b58863"/><rect x="24" y="156" width="48" height="48" fill="#b58863"/><rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="156" width="48" height="48" fill="#b58863"/><rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="156" width="48" height="48" fill="#b58863"/><rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="156" width="48" height="48" fill="#b58863"/><rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="204" width="48" height="48" fill="#b58863"/><rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="204" width="48" height="48" fill="#b58863"/><rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="204" width="48" height="48" fill="#b58863"/><rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="204" width="48" height="48" fill="#b58863"/><rect x="24" y="252" width="48" height="48" fill="#b58863"/><rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="252" width="48" height="48" fill="#b58863"/><rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="252" width="48" height="48" fill="#b58863"/><rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="252" width="48" height="48" fill="#b58863"/><rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="300" width="48" height="48" fill="#b58863"/><rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="300" width="48" height="48" fill="#b58863"/><rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="300" width="48" height="48" fill="#b58863"/><rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="300" width="48" height="48" fill="#b58863"/><rect x="24" y="348" width="48" height="48" fill="#b58863"/><rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="348" width="48" height="48" fill="#b58863"/><rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="348" width="48" height="48" fill="#b58863"/><rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="348" width="48" height="48" fill="#b58863"/><rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="266" y="350" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/><image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="168" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="312" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/><image x="24" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="60" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="264" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="312" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="360" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="24" y="108" width="48" height="48" href="/pieces/cburnett/bB.svg"/><image x="120" y="108" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="108" width="48" height="48" href="/pieces/cburnett/bQ.svg"/><image x="264" y="108" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="168" y="156" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="204" width="48" height="48" href="/pieces/cburnett/wB.svg"/><image x="120" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="216" y="252" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="24" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="72" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="120" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="168" y="300" width="48" height="48" href="/pieces/cburnett/wQ.svg"/><image x="264" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="312" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><image x="216" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/><image x="360" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413" text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96" y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text x="144" y="413" text-anchor="middle">c</text><text x="14" y="186" text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14" y="234" text-anchor="middle">4</text><text x="240" y="413" text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288" y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text x="336" y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text></svg><figcaption><strong>Illegal castling</strong><span>The black bishop on a6 attacks f1, so White cannot castle through it.</span></figcaption></figure>
+                    <figure class="chess-figure"><svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="diagram-195f9c7efa09-title diagram-195f9c7efa09-desc" data-ply="3" data-position="a8:r d8:r g8:k a7:p b7:p d7:n f7:p g7:p h7:p a6:b c6:p d6:q f6:n d5:p d4:B c3:N e3:P h3:N a2:P b2:P c2:P d2:Q f2:P g2:P h2:P a1:R e1:K h1:R" data-castling="1" data-ep="" data-line=""><title id="diagram-195f9c7efa09-title">Illegal castling</title><desc id="diagram-195f9c7efa09-desc">The black bishop on a6 attacks f1, so White cannot castle through it.</desc><rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="12" width="48" height="48" fill="#b58863"/><rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="12" width="48" height="48" fill="#b58863"/><rect x="216" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="12" width="48" height="48" fill="#b58863"/><rect x="312" y="12" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="12" width="48" height="48" fill="#b58863"/><rect x="24" y="60" width="48" height="48" fill="#b58863"/><rect x="72" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="60" width="48" height="48" fill="#b58863"/><rect x="168" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="60" width="48" height="48" fill="#b58863"/><rect x="264" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="60" width="48" height="48" fill="#b58863"/><rect x="360" y="60" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="108" width="48" height="48" fill="#b58863"/><rect x="120" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="108" width="48" height="48" fill="#b58863"/><rect x="216" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="108" width="48" height="48" fill="#b58863"/><rect x="312" y="108" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="108" width="48" height="48" fill="#b58863"/><rect x="24" y="156" width="48" height="48" fill="#b58863"/><rect x="72" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="156" width="48" height="48" fill="#b58863"/><rect x="168" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="156" width="48" height="48" fill="#b58863"/><rect x="264" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="156" width="48" height="48" fill="#b58863"/><rect x="360" y="156" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="204" width="48" height="48" fill="#b58863"/><rect x="120" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="204" width="48" height="48" fill="#b58863"/><rect x="216" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="204" width="48" height="48" fill="#b58863"/><rect x="312" y="204" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="204" width="48" height="48" fill="#b58863"/><rect x="24" y="252" width="48" height="48" fill="#b58863"/><rect x="72" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="252" width="48" height="48" fill="#b58863"/><rect x="168" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="252" width="48" height="48" fill="#b58863"/><rect x="264" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="252" width="48" height="48" fill="#b58863"/><rect x="360" y="252" width="48" height="48" fill="#f0d9b5"/><rect x="24" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="72" y="300" width="48" height="48" fill="#b58863"/><rect x="120" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="168" y="300" width="48" height="48" fill="#b58863"/><rect x="216" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="264" y="300" width="48" height="48" fill="#b58863"/><rect x="312" y="300" width="48" height="48" fill="#f0d9b5"/><rect x="360" y="300" width="48" height="48" fill="#b58863"/><rect x="24" y="348" width="48" height="48" fill="#b58863"/><rect x="72" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="120" y="348" width="48" height="48" fill="#b58863"/><rect x="168" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="216" y="348" width="48" height="48" fill="#b58863"/><rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="312" y="348" width="48" height="48" fill="#b58863"/><rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/><rect x="266" y="350" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/><image x="24" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="168" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/><image x="312" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/><image x="24" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="72" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="60" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="264" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="312" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="360" y="60" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="24" y="108" width="48" height="48" href="/pieces/cburnett/bB.svg"/><image x="120" y="108" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="108" width="48" height="48" href="/pieces/cburnett/bQ.svg"/><image x="264" y="108" width="48" height="48" href="/pieces/cburnett/bN.svg"/><image x="168" y="156" width="48" height="48" href="/pieces/cburnett/bP.svg"/><image x="168" y="204" width="48" height="48" href="/pieces/cburnett/wB.svg"/><image x="120" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="216" y="252" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="252" width="48" height="48" href="/pieces/cburnett/wN.svg"/><image x="24" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="72" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="120" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="168" y="300" width="48" height="48" href="/pieces/cburnett/wQ.svg"/><image x="264" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="312" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="360" y="300" width="48" height="48" href="/pieces/cburnett/wP.svg"/><image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><image x="216" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/><image x="360" y="348" width="48" height="48" href="/pieces/cburnett/wR.svg"/><text x="14" y="42" text-anchor="middle">8</text><text x="48" y="413" text-anchor="middle">a</text><text x="14" y="90" text-anchor="middle">7</text><text x="96" y="413" text-anchor="middle">b</text><text x="14" y="138" text-anchor="middle">6</text><text x="144" y="413" text-anchor="middle">c</text><text x="14" y="186" text-anchor="middle">5</text><text x="192" y="413" text-anchor="middle">d</text><text x="14" y="234" text-anchor="middle">4</text><text x="240" y="413" text-anchor="middle">e</text><text x="14" y="282" text-anchor="middle">3</text><text x="288" y="413" text-anchor="middle">f</text><text x="14" y="330" text-anchor="middle">2</text><text x="336" y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text></svg><figcaption><strong>Illegal castling</strong><span>The black bishop on a6 attacks f1, so White cannot castle through it.</span></figcaption></figure>
                 </div>
 
                 <h2>En passant</h2>
                 <p>En passant is available throughout the capturing player’s next turn, provided the capture remains legal.</p>
                 <div class="diagram-grid">
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="board-7-title board-7-desc" data-ply="7" data-position="a8:r c8:b g8:k f8:r a7:p b7:p d7:p f7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q" data-castling="0" data-ep="" data-line="d7d5 f7f5">
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="board-7-title board-7-desc" data-ply="13" data-position="a8:r c8:b g8:k f8:r a7:p b7:p d7:p f7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q" data-castling="0" data-ep="" data-line="d7d5 f7f5">
                             <title id="board-7-title">Before Black’s double turn</title>
                             <desc id="board-7-desc">Black advances both pawns two squares: d5, f5.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -913,7 +944,7 @@
                     </figure>
 
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="board-8-title board-8-desc" data-ply="9" data-position="a8:r c8:b g8:k f8:r a7:p b7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q d5:p f5:p" data-castling="0" data-ep="d6 f6" data-line="">
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="board-8-title board-8-desc" data-ply="15" data-position="a8:r c8:b g8:k f8:r a7:p b7:p g7:p h7:p c6:n e5:P c4:B a3:P b2:P c2:P f2:P g2:P h2:P a1:R d1:Q f1:R g1:K d8:q d5:p f5:p" data-castling="0" data-ep="d6 f6" data-line="">
                             <title id="board-8-title">Two en passant options</title>
                             <desc id="board-8-desc">White’s pawn on e5 may capture either exd6 e.p. or exf6 e.p.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -1042,7 +1073,7 @@
                 <p><strong>50-move rule:</strong> The game is drawn after 50 numbered moves (100 player turns) without a pawn move or capture.</p>
                 <p><strong>Threefold repetition:</strong> The game is drawn if the same position occurs three times with the same legal rights, side to move and turn length.</p>
                 <p><strong>Insufficient material:</strong> There is no automatic draw for insufficient material.</p>
-                <p><strong>Stalemate:</strong> The player to move is not in check and has no legal turn.</p>
+                <p><strong>Stalemate.</strong> If your king is safe but every possible turn would expose it, the game is drawn. This includes positions where every turn would allow a two-move attack.</p>
                 <div class="diagram-grid">
                     <figure class="chess-figure">
                         <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d12t d12d" data-ply="3" data-position="c8:r h8:k c2:q a1:K" data-castling="0" data-ep="" data-line="" data-result="0">
@@ -1143,12 +1174,12 @@
                     </figure>
                     </div>
                     
-                    <p>In Thue-Morse Chess you can actually escape stalemate on a double turn, unfortunately escaping a stalemate is detrimental. The defending party who could've run away with a draw is now forced into a losing position.</p>
+                    <p>Give White two moves instead and Black one. White must now play on, losing the guaranteed draw. Check the turn order before counting on stalemate.</p>
                     <div class="diagram-grid">
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d13t d13d" data-ply="5" data-position="c8:r h8:k c2:q a1:K" data-castling="0" data-ep="" data-line="a1a2 a2a3">
-                            <title id="d13t">First move: Ka2</title>
-                            <desc id="d13d">White may enter the attacked second rank because another move remains.</desc>
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d13t d13d" data-ply="9" data-position="c8:r h8:k c2:q a1:K" data-castling="0" data-ep="" data-line="a1a2 a2a3">
+                            <title id="d13t">First move · Ka2</title>
+                            <desc id="d13d">White can cross the attacked second rank because there is a second move available.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
                             <rect x="72" y="12" width="48" height="48" fill="#b58863"/>
                             <rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -1242,16 +1273,14 @@
                             <text x="14" y="378" text-anchor="middle">1</text>
                             <text x="384" y="413" text-anchor="middle">h</text>
                         </svg>
-                        <figcaption>
-                            <strong>First move: Ka2</strong>
-                            <span>White may enter the attacked second rank because another move remains.</span>
-                        </figcaption>
+                        <figcaption><strong>First move · Ka2</strong>
+                        <span>White can cross the attacked second rank because there is a second move available.</span></figcaption>
                     </figure>
 
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d14t d14d" data-ply="6" data-position="c8:r h8:k a2:K c2:q" data-castling="0" data-ep="" data-line="a2a3">
-                            <title id="d14t">Second move: Ka3</title>
-                            <desc id="d14d">White reaches a safe square, but loses the draw by stalemate. Black has a double turn next.</desc>
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d14t d14d" data-ply="10" data-position="c8:r h8:k a2:K c2:q" data-castling="0" data-ep="" data-line="a2a3">
+                            <title id="d14t">Second move · Ka3</title>
+                            <desc id="d14d">Black has a single move next. The king reaches safety on a3, so White cannot claim stalemate.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
                             <rect x="72" y="12" width="48" height="48" fill="#b58863"/>
                             <rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -1345,16 +1374,14 @@
                             <text x="14" y="378" text-anchor="middle">1</text>
                             <text x="384" y="413" text-anchor="middle">h</text>
                         </svg>
-                        <figcaption>
-                            <strong>Second move: Ka3</strong>
-                            <span>White reaches a safe square, but loses the draw by stalemate. Black has a double turn next.</span>
-                        </figcaption>
+                        <figcaption><strong>Second move · Ka3</strong>
+                        <span>Black has a single move next. The king reaches safety on a3, so White cannot claim stalemate.</span></figcaption>
                     </figure>
 
                     <figure class="chess-figure">
-                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="d15t d15d" data-ply="7" data-position="c8:r h8:k a3:K c2:q" data-castling="0" data-ep="" data-line="c2b3 b3a3" data-result="-1">
-                            <title id="d15t">Black wins on the next double turn</title>
-                            <desc id="d15d">For example, Qb3, Qxa3# captures the king. White would have drawn with a single turn but must play on with a double turn.</desc>
+                        <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="alt-d12t alt-d12d" data-ply="5" data-position="c8:r h8:k c2:q a1:K" data-castling="0" data-ep="" data-line="" data-result="-1">
+                            <title id="alt-d12t">What if both sides have two moves?</title>
+                            <desc id="alt-d12d">Now the same position is checkmate. The queen could reach a1 via b1. Even Ka2, Ka3 fails because the queen could turn at b3 and reach a3.</desc>
                             <rect x="24" y="12" width="48" height="48" fill="#f0d9b5"/>
                             <rect x="72" y="12" width="48" height="48" fill="#b58863"/>
                             <rect x="120" y="12" width="48" height="48" fill="#f0d9b5"/>
@@ -1419,25 +1446,13 @@
                             <rect x="264" y="348" width="48" height="48" fill="#f0d9b5"/>
                             <rect x="312" y="348" width="48" height="48" fill="#b58863"/>
                             <rect x="360" y="348" width="48" height="48" fill="#f0d9b5"/>
-                            <rect x="26" y="254" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/>
+                            <rect x="26" y="302" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/>
+                            <rect x="74" y="350" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/>
+                            <rect x="74" y="302" width="44" height="44" rx="6" fill="#b53a3a" fill-opacity=".28" stroke="#b53a3a" stroke-width="2.2"/>
                             <image x="120" y="12" width="48" height="48" href="/pieces/cburnett/bR.svg"/>
                             <image x="360" y="12" width="48" height="48" href="/pieces/cburnett/bK.svg"/>
-                            <image x="24" y="252" width="48" height="48" href="/pieces/cburnett/wK.svg"/>
                             <image x="120" y="300" width="48" height="48" href="/pieces/cburnett/bQ.svg"/>
-                            <g>
-                                <path d="M134.8076118445749 314.80761184457486 L108.72792206135786 288.72792206135784" stroke="#fff" stroke-opacity=".84" stroke-width="10" fill="none" stroke-linecap="round"/>
-                                <path d="M134.8076118445749 314.80761184457486 L108.72792206135786 288.72792206135784" stroke="#4285d4" stroke-width="6.5" fill="none" stroke-linecap="round"/>
-                                <path d="M100.24264068711929 280.24264068711926 L115.09188309203678 282.3639610306789 L102.36396103067894 295.09188309203677 Z" fill="#4285d4" stroke="#fff" stroke-width="1.4"/>
-                                <circle cx="134.8076118445749" cy="314.80761184457486" r="11" fill="#4285d4" stroke="white" stroke-width="1.5"/>
-                                <text x="134.8076118445749" y="318.80761184457486" text-anchor="middle" fill="white" font-size="12" font-weight="700">1</text>
-                            </g>
-                            <g>
-                                <path d="M83 276 L66 276" stroke="#fff" stroke-opacity=".84" stroke-width="10" fill="none" stroke-linecap="round"/>
-                                <path d="M83 276 L66 276" stroke="#e8bc19" stroke-width="6.5" fill="none" stroke-linecap="round"/>
-                                <path d="M54 276 L66 267 L66 285 Z" fill="#e8bc19" stroke="#fff" stroke-width="1.4"/>
-                                <circle cx="83" cy="276" r="11" fill="#e8bc19" stroke="white" stroke-width="1.5"/>
-                                <text x="83" y="280" text-anchor="middle" fill="white" font-size="12" font-weight="700">2</text>
-                            </g>
+                            <image x="24" y="348" width="48" height="48" href="/pieces/cburnett/wK.svg"/>
                             <text x="14" y="42" text-anchor="middle">8</text>
                             <text x="48" y="413" text-anchor="middle">a</text>
                             <text x="14" y="90" text-anchor="middle">7</text>
@@ -1455,10 +1470,8 @@
                             <text x="14" y="378" text-anchor="middle">1</text>
                             <text x="384" y="413" text-anchor="middle">h</text>
                         </svg>
-                        <figcaption>
-                            <strong>Black wins on the next double turn</strong>
-                            <span>For example, Qb3, Qxa3# captures the king. White would have drawn with a single turn but must play on with a double turn.</span>
-                        </figcaption>
+                        <figcaption><strong>What if both sides have two moves?</strong>
+                        <span>Now the same position is checkmate. The queen could reach a1 via b1. Even Ka2, Ka3 fails because the queen could turn at b3 and reach a3.</span></figcaption>
                     </figure>
                 </div>
 

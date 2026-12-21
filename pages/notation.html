@@ -139,7 +139,7 @@
                 <p>Thue–Morse Portable Game Notation (TPGN) is this website's PGN-inspired text format for recording games. Files use the <code>.tpgn</code> extension. Unlike ordinary PGN, it records one or two plies per player turn.</p>
 
                 <h2>Move numbering</h2>
-                <p>Each numbered move contains a White turn followed by a Black turn. A comma separates two consecutive plies by one player. A semicolon separates White's turn from Black's turn. Algebraic piece notation is otherwise familiar: <code>Nf3</code>, <code>exd5</code>, <code>O-O</code>, <code>e8=Q</code>, <code>+</code> and <code>#</code>. The check symbol refers to check when control passes to the opponent; a winning move may be marked with # for checkmate or king capture.</p>
+                <p>Each numbered move contains a White turn followed by a Black turn. A comma separates two consecutive plies by one player. A semicolon separates White's turn from Black's turn. Algebraic piece notation is otherwise familiar: <code>Nf3</code>, <code>exd5</code>, <code>O-O</code>, <code>e8=Q</code>, <code>+</code> and <code>#</code>. Use <code>+</code> for ordinary or double-turn check at the end of a turn and <code>#</code> for checkmate. A hypothetical defense shown in review is never exported.</p>
 
                 <h2>Example TPGN record</h2>
                 <pre><code>[Event "Thue-Morse chess"]
@@ -151,14 +151,14 @@
 [Result "*"]
 [Variant "Thue-Morse"]
 
-1. e4; e5, d5 2. Nf3; Nc6 3. Nc3, Bb5; Nf6, Bd6 *</code></pre>
+1. e4; e5, d5 2. Nf3+; Nc6 3. Nc3, Bb5+; Nf6, Bd7 *</code></pre>
                 <p>The first White turn contains e4; Black then plays e5 and d5. The third White turn contains Nc3 and Bb5. The asterisk means the game is unfinished. Other results are <code>1-0</code>, <code>0-1</code> and <code>1/2-1/2</code>. The Result header and final result must agree.</p>
 
                 <h2>Import and export</h2>
                 <p>Open the Analysis board tab on the <a href="/">home page</a> to load a .tpgn file or paste TPGN text. Use the analysis export controls or the game-over dialog to save a game. Imported moves are validated against the variant rules.</p>
 
                 <h2>Current format limitations</h2>
-                <p>One game per file, starting from the standard initial position. Braced comments and numeric annotation glyphs are accepted but not retained. Nested variations and custom starting positions are not supported. A semicolon is a turn separator, not the ordinary PGN end-of-line comment marker.</p>
+                <p>One game per file. Custom starting positions use the SetUp and TMPosition tags. Braced comments and numeric annotation glyphs are accepted but not retained. Nested variations and custom starting positions are not supported. A semicolon is a turn separator, not the ordinary PGN end-of-line comment marker.</p>
             </article>
 
             <footer>

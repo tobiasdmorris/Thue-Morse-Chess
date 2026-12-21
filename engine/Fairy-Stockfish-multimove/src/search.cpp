@@ -339,7 +339,7 @@ Threat forced_loss(Position& p, GuardBudget& budget) {
     if (!budget.take()) return Threat::Unknown;
     Value result;
     if (p.is_game_end(result,0)) return result>VALUE_ZERO?Threat::Loss:Threat::Safe;
-    if (!p.tm_capture_plan().empty()) return Threat::Loss;
+    if (!p.tm_has_legal_move()) return Threat::Safe;
     const int at=p.game_ply();
     if (p.tm_pass() || p.tm_double() || p.multimove_pass(at+2) || !p.multimove_pass(at+3))
         return Threat::Safe;
@@ -352,16 +352,8 @@ Threat forced_loss(Position& p, GuardBudget& budget) {
         if (p.is_game_end(result,0)) wins=result<VALUE_ZERO;
         else {
             auto defenses=MoveList<LEGAL>(p);
-            if (!defenses.size()) wins=p.tm_king_attacked(p.side_to_move());
-            for (const auto& defense:defenses) {
-                if (!budget.take()) {unknown=true;wins=false;break;}
-                StateInfo b;
-                p.do_move(defense,b,false,false);
-                if (p.is_game_end(result,0)) wins=result>VALUE_ZERO;
-                else wins=!p.tm_capture_plan().empty();
-                p.undo_move(defense);
-                if (!wins) break;
-            }
+            if (!defenses.size()) wins=p.tm_in_check();
+            else wins=false;
         }
         p.undo_move(setup);
         if (wins) return Threat::Loss;
@@ -1834,11 +1826,6 @@ moves_loop: // When in check, search starts from here
     TurnGeometry* geometry = nullptr;
     if (pos.thue_morse()) {
         if (!turnCache.geometry.empty()) geometry = &turn_geometry(pos);
-        auto capture=geometry ? turn_capture_plan(pos, *geometry) : pos.tm_capture_plan();
-        if (!capture.empty()) {
-            if (PvNode) {std::copy(capture.begin(),capture.end(),ss->pv);ss->pv[capture.size()]=MOVE_NONE;}
-            return mate_in(ss->ply+int(capture.size()));
-        }
         if (!(geometry ? turn_has_legal_move(pos, *geometry) : pos.tm_has_legal_move())) return pos.stalemate_value(ss->ply);
     }
 

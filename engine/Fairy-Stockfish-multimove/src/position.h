@@ -189,6 +189,9 @@ public:
   Bitboard tm_ep() const { return st->tmEp; }
   bool tm_king_attacked(Color c) const;
   bool tm_finish_legal(Move m) const;
+  bool tm_safe_finish(Move m) const;
+  bool tm_in_check() const;
+  bool tm_threatens_in_two() const;
   bool tm_legal(Move m) const;
   bool tm_legal(Move m, bool ignoreDraw) const;
   bool tm_draw() const;
@@ -834,7 +837,7 @@ inline EnclosingRule Position::flip_enclosed_pieces() const {
 
 inline Value Position::stalemate_value(int ply) const {
   assert(var != nullptr);
-  if (thue_morse()) return tm_king_attacked(sideToMove) ? mated_in(ply) : VALUE_DRAW;
+  if (thue_morse()) return tm_in_check() ? mated_in(ply) : VALUE_DRAW;
   if (var->stalematePieceCount)
   {
       int c = count<ALL_PIECES>(sideToMove) - count<ALL_PIECES>(~sideToMove);

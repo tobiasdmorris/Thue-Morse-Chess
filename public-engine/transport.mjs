@@ -85,7 +85,7 @@ export function sampleLine(lines, side, temperature, rng) {
   return lines.find((_,i) => (draw -= weights[i]) < 0) ?? lines.at(-1);
 }
 
-// Only the highest preset always checks for an immediate king capture.
+// Historical calibration data. No guard setting can override turn legality.
 export function recognitionRate(profile) {
   if (profile.reluctance) return profile.reluctance > 0.9 ? 0.05 : 0.10;
   if (profile.blunder >= 0.98) return 0.15;
@@ -109,64 +109,64 @@ export function profileKey(p) {
 }
 const fittedGuards = /* tactical-fit */ {
   "128/1/800/1/0/0.995/20": [
-    0.242382,
-    0.506432,
-    0.448811
+    0.240849,
+    0.511869,
+    0.459112
   ],
   "128/1/800/1/0/0.62/20": [
-    0.352435,
-    0.588566,
-    0.468634
+    0.35354,
+    0.59229,
+    0.478967
   ],
   "128/1/800/0.98/0/0/20": [
-    0.437161,
-    0.626628,
-    0.460104
+    0.440009,
+    0.662474,
+    0.485319
   ],
   "128/1/800/0.9/0/0/20": [
-    0.51622,
-    0.674392,
-    0.473499
+    0.516715,
+    0.708704,
+    0.471915
   ],
   "128/1/800/0.733333/0/0/20": [
-    0.549539,
-    0.718587,
-    0.463029
+    0.550865,
+    0.743902,
+    0.479269
   ],
   "161/1/733.333333/0.583333/0/0/20": [
-    0.594964,
-    0.754394,
-    0.468325
+    0.601939,
+    0.773639,
+    0.518839
   ],
   "323/1/550/0.4/0/0/20": [
-    0.6031,
-    0.752216,
-    0.315722
+    0.60546,
+    0.796597,
+    0.39187
   ],
   "645/2/416.666667/0.266667/0/0/20": [
-    0.53694,
-    0.662083,
-    0.145475
+    0.541371,
+    0.663657,
+    0.14325
   ],
   "1625/3/305/0.163333/0/0/20": [
-    0.049071,
-    0.53361,
+    0.148715,
+    0.634325,
     0
   ],
   "6502/5/185/0.07/0/0/20": [
     0,
-    0.113517,
+    0.30122,
     0
   ],
   "49152/9/90/0.021/0.2/0/20": [
     0,
-    0,
-    0.236987
+    0.021815,
+    0.113744
   ],
   "131072/12/55/0.008/0.45/0/20": [
     0,
-    0,
-    0.29717
+    0.125535,
+    0.457184
   ],
   "330281/16/28.333333/0.002333/0.716667/0/20": [
     0,
@@ -183,47 +183,9 @@ export function tacticalGuards(profile) {
 export function guardDraw(seed, offensive) {
   return seeded(seed ^ (offensive ? 0x7f4a7c15 : 0x391ab3de))();
 }
-function defendKing(state, proposed, alternatives, guards, draw) {
-  if (draw >= Math.max(guards.defensiveGuard,guards.criticalDefensiveGuard)) return proposed;
-  function safePlan(plan) {
-    let next = state;
-    for (const text of plan) {
-      if (next.t !== state.t || status(next).done) return false;
-      const move = legal(next).find(m => uci(m) === text);
-      if (!move) return false;
-      next = apply(next,move,false);
-    }
-    return (next.t !== state.t || status(next).done) && !kingCapturePlan(next);
-  }
-  if (safePlan(proposed)) return proposed;
-  const {safe, fallback} = defences(state,true);
-  if (!safe || draw >= (safe===1 ? guards.criticalDefensiveGuard : guards.defensiveGuard)) return proposed;
-  for (const plan of alternatives) if (safePlan(plan)) return plan;
-  return fallback;
-}
-
-export function prepareTurn(state, profile, seed, guards=tacticalGuards(profile)) {
+export function prepareTurn(state, profile, seed) {
   if (status(state).done) throw Error('Game finished');
-  if (guardDraw(seed,true) < guards.offensiveGuard) {
-    const win = kingCapturePlan(state);
-    if (win) return {moves:win};
-  }
-  const decision = selectTurn(state, profile, seed);
-  const handover = state.n + (turn(state.n + 1) === state.t ? 2 : 1);
-  if (turn(handover + 1) !== turn(handover)) return decision;
-  const draw = guardDraw(seed,false);
-  const defend = (plan,alternatives) => defendKing(state,plan,alternatives,guards,draw);
-  if (decision.moves) return {moves:defend(decision.moves, [])};
-  return {width:decision.width, finish(output) {
-    const proposed = decision.finish(output);
-    function* alternatives() {
-      if (decision.width === 1) return;
-      const {moves, lines} = parseAnalysis(output, state, decision.width);
-      yield moves;
-      for (const {pv} of lines) if (pv.length >= proposed.length) yield pv.slice(0,proposed.length);
-    }
-    return defend(proposed, alternatives());
-  }};
+  return selectTurn(state, profile, seed);
 }
 
 function selectTurn(state, profile, seed) {

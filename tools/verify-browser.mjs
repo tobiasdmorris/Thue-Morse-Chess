@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {fixtures,position} from './fixtures.mjs';
-import {tacticalCases,verifyTactical,captureThisTurn,afterPlan} from './tactical-tests.mjs';
+import {tacticalCases,verifyTactical,afterPlan} from './tactical-tests.mjs';
 import {start,status,legal,uci,apply,idx} from './reference.mjs';
 import {fen,parsePlan,parseAnalysis,replay,analysisTurnKey} from '../public-engine/transport.mjs';
 import {profiles} from '../public-engine/profiles.mjs';
@@ -17,7 +17,7 @@ const fullTurnIndex=requests.length-1;
 const skillPosition=replay(['b1c3']);
 // Bounded smoke search using each production depth.
 for(const p of levels)requests.push(['',skillPosition.tokens.join(' '),Math.min(4096,p.nodes),p.depth,20,false]);
-const drawBoundary=position({a1:'K',h8:'k',d2:'Q'},4,0,[],98);
+const drawBoundary=position({a1:'K',h8:'k',d2:'P'},4,0,[],98);
 const boundaryIndex=requests.length;
 requests.push([fen(drawBoundary),'',32768,1,20,false]);
 // Check actual engine replay at the turn-based draw boundary, not just the JS oracle.
@@ -66,7 +66,7 @@ for(let i=0;i<tests.length;i++){
 console.log(`PASS ${tests.length} positions, ${edges} legal moves`);
 for(let i=0;i<tactics.length;i++){
  const c=tactics[i],output=outputs[tests.length+i],plan=parsePlan(output,c.state);verifyTactical(c,plan);console.log('PASS',c.name,plan.join(' '));
- if(c.expect==='capture'){
+ if(c.expect==='mate'){
   const analysis=parseAnalysis(output,c.state);
   assert.deepEqual(analysis.score,{type:'mate',value:c.state.t},c.name+' must report mate within the current numbered move');
  }
@@ -83,8 +83,8 @@ assert.ok(cached.reversedGeometry>0,'Search must reuse geometrically equivalent 
 assert.ok(cached.capture+cached.legal+cached.eval>0);
 console.log('PASS engine equivalent-turn cache',cached);
 const boundaryOutput=outputs[boundaryIndex],boundaryPlan=parsePlan(boundaryOutput,drawBoundary);
-assert.equal(captureThisTurn(afterPlan(drawBoundary,boundaryPlan)),true);
-console.log('PASS double-turn capture survives 99-turn boundary',boundaryPlan);
+assert.equal(afterPlan(drawBoundary,boundaryPlan).half,99);
+console.log('PASS quiet defense at 99-turn boundary',boundaryPlan);
 
 for(let i=0;i<drawCases.length;i++){
  const c=drawCases[i],out=outputs[drawCaseIndex+i];

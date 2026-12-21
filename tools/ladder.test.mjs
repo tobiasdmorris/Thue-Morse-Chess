@@ -99,20 +99,15 @@ test('beginner profiles complete legal single and double turns without a search 
   }
 });
 
-test('beginners take a forced king capture',async()=>{
-  const {position}=await import('./fixtures.mjs');
-  const {legal,uci}=await import('../public-engine/reference.mjs');
-  const s=position({a1:'K',b2:'k',a2:'r',b1:'r',a3:'r',c1:'r'},0);
-  assert.deepEqual(legal(s).map(uci),['a1b2']);
-  for(const level of [1,2]){
-    const p=profiles[level].profile;
-    assert.deepEqual(prepareTurn(s,p,17).moves,['a1b2']);
-  }
+test('all levels stop at mate and keep both kings on the board',()=>{
+ const {state}=replay(['b1c3','g8f6','b8c6','c3b5']);
+ for(const {profile} of Object.values(profiles))assert.throws(()=>prepareTurn(state,profile,17),/finished/);
+ assert.ok(state.b.includes('K') && state.b.includes('k'));
 });
 
 test('level 1 passes up captures more often than level 2',async()=>{
   const {position}=await import('./fixtures.mjs');
-  const s=position({a1:'K',h8:'k',c3:'N',e4:'q',d5:'r',b5:'p'},0);
+  const s=position({a1:'K',h8:'k',c3:'N',e4:'q',d5:'r',b5:'p'},3);
   const takes=[1,2].map(level=>{
     let count=0;
     for(let seed=0;seed<500;seed++) {
@@ -123,4 +118,34 @@ test('level 1 passes up captures more often than level 2',async()=>{
     return count;
   });
   assert.ok(takes[0]<takes[1] && takes[1]>20);
+});
+
+test('double-turn threats depend on the schedule and cannot be ignored',async()=>{
+ const {legal,uci,threat,status}=await import('../public-engine/reference.mjs');
+ const {state}=replay(['e2e4','d7d5','c7c6','f1b5']);
+ assert.equal(threat(state).length,2);
+ assert.deepEqual(legal(state).map(uci).sort(),['b8d7','c6b5','c8d7','d8d7']);
+ assert.equal(threat({...state,n:11}),null);
+ assert.equal(status(state).done,false);
+ for(let seed=0; seed<25; seed++)validatePlan(state,prepareTurn(state,profiles[1].profile,seed).moves);
+});
+
+test('forced exposure without a current threat is stalemate',async()=>{
+ const {position}=await import('./fixtures.mjs');
+ const {status,legal,threat,pseudo}=await import('../public-engine/reference.mjs');
+ const s=position({a1:'K',a4:'n',h8:'k'});
+ assert.equal(threat(s),null);assert.ok(pseudo(s).length);
+ assert.equal(legal(s).length,0);
+ assert.match(status(s).text,/stalemate/);
+});
+
+test('the king can cross an attacked square when it can finish safely',async()=>{
+ const {position}=await import('./fixtures.mjs');
+ const {afterPlan}=await import('./tactical-tests.mjs');
+ const {kingAttacked,legal,uci}=await import('../public-engine/reference.mjs');
+ const s=position({d1:'K',e8:'r',a8:'k'},9);
+ const step=afterPlan(s,['d1e1']);
+ assert.ok(kingAttacked(step));
+ assert.ok(legal(step).some(m=>uci(m)==='e1f1'));
+ assert.ok(!legal({...s,n:5}).some(m=>uci(m)==='d1e1'));
 });
