@@ -999,7 +999,28 @@
       background: #0008
     }
 
+    .result-dialog #resultClose {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 26px;
+      line-height: 1;
+      border-radius: 50%;
+    }
+    .result-dialog #resultClose:hover { background: #8883 }
+    .rematch-controls[hidden] { display: none }
+    .rematch-controls { margin: 12px 0 }
+    .rematch-controls .actions { justify-content: center }
+    .rematch-controls p { margin: 0 0 8px; font-size: .92rem }
+    .rematch-controls button:first-child { background: #346d55; color: white }
     .result-dialog h2 {
+      padding-inline: 22px;
       font-size: 1.55rem;
       margin: 0 0 8px
     }
@@ -1933,6 +1954,13 @@
           <p id="drawStatus" aria-live="polite" hidden></p>
           <div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button
               id="declineDraw">Decline draw</button></div>
+          <div id="roomRematch" class="rematch-controls" hidden>
+            <p id="roomRematchStatus" role="status"></p>
+            <div class="actions">
+              <button type="button" id="roomRematchPlay">Rematch</button>
+              <button type="button" id="roomRematchDismiss" hidden>Decline</button>
+            </div>
+          </div>
           <p id="netError" class="muted" aria-live="polite"></p>
         </section>
         <p id="engine" class="engine" aria-live="polite"></p>
@@ -2100,8 +2128,16 @@
     <p class="muted">Settings are saved on this browser.</p>
   </dialog>
   <dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle" aria-describedby="resultReason">
+    <button type="button" id="resultClose" aria-label="Close game over" title="Close">×</button>
     <h2 id="resultTitle">Game over</h2>
     <p id="resultReason"></p>
+    <div id="resultRematch" class="rematch-controls" hidden>
+      <p id="resultRematchStatus" role="status"></p>
+      <div class="actions">
+        <button type="button" id="resultRematchPlay">Rematch</button>
+        <button type="button" id="resultRematchDismiss" hidden>Decline</button>
+      </div>
+    </div>
     <div class="actions"><button id="resultReview" autofocus>Review board</button><button id="resultAnalysis">Analysis
         board</button><button id="resultExport" type="button">Export .tpgn</button><button id="resultNewGame">New
         game</button></div>
@@ -2911,7 +2947,7 @@
       $('resultReason').textContent = reason ? reason[0].toUpperCase() + reason.slice(1) : 'Game finished.';
       dialog.showModal();
     }
-    $('resultReview').onclick = () => $('resultDialog').close();
+    $('resultClose').onclick = $('resultReview').onclick = () => $('resultDialog').close();
     $('resultAnalysis').onclick = () => openAnalysisBoard();
     $('resultNewGame').onclick = () => { $('resultDialog').close(); $('restart').click(); };
     function renderSequence(ply, done) {
@@ -3344,7 +3380,33 @@
       if (!positionResults.has(s)) positionResults.set(s, status(s, moves));
       return positionResults.get(s);
     }
+    const rematchPanels = ['roomRematch', 'resultRematch'];
+    for (const id of rematchPanels) {
+      $(id + 'Play').onclick = () => sendOnline('rematch', room?.rematch?.id);
+      $(id + 'Dismiss').onclick = () => sendOnline('dismiss-rematch', room?.rematch?.id);
+    }
+    function updateRematch() {
+      const visible = online() && room?.joined && finished(history[cursor]).done;
+      for (const id of rematchPanels) {
+        $(id).hidden = !visible;
+        if (!visible) continue;
+        const offer = room.rematch;
+        const mine = offer?.by === room.color;
+        const message = netError || (!netConnected ? 'Reconnecting…' :
+          mine ? 'Waiting for your friend…' :
+          offer ? 'Your friend wants a rematch. Colours will swap.' : 'Play again with colours swapped.');
+        const label = $(id + 'Status');
+        if (label.textContent !== message) label.textContent = message;
+        const play = $(id + 'Play'), dismiss = $(id + 'Dismiss');
+        play.textContent = offer ? 'Accept rematch' : 'Rematch';
+        play.hidden = mine;
+        dismiss.hidden = !offer;
+        dismiss.textContent = mine ? 'Cancel request' : 'Decline';
+        play.disabled = dismiss.disabled = netBusy || !netConnected || !!room.playback;
+      }
+    }
     function onlineInfo() {
+      updateRematch();
       $('roomPanel').hidden = !online(); $('undo').hidden = online(); $('resign').hidden = !online(); $('offerDraw').hidden = !online();
       if (!online() || !room) return;
       $('inviteLink').value = roomUrl(room.id);
@@ -3361,7 +3423,17 @@
     }
     const opponentMoveInterval = 450;
     async function acceptSnapshot(data) {
-      if (!room || data.id !== room.id || data.moves.length < cursor) return;
+      if (!room || data.id !== room.id) return;
+      const game = data.game ?? 1;
+      if (game < (room.game ?? 1)) return;
+      if (game > (room.game ?? 1)) {
+        trial = null;
+        clearAnnotations();
+        if ($('resultDialog').open) $('resultDialog').close();
+        openRoom(data, room.token);
+        return;
+      }
+      if (data.moves.length < cursor) return;
       const current = room;
       const before = history[cursor];
       const incoming = data.moves.length - cursor;
@@ -3461,7 +3533,7 @@
         // Keep room.moves at the last confirmed ply, even during a fast double turn.
         while (outbox.length) {
           const { ply, move, terminal } = outbox[0];
-          const data = await api('/' + id + '/move', token, { ply, move });
+          const data = await api('/' + id + '/move', token, { ply, move, game: room.game });
           if (generation !== netGeneration) return;
           if (data.id !== id || data.moves.length !== ply + 1 ||
               !move.every((value, i) => data.moves[ply][i] === value))
@@ -3491,7 +3563,7 @@
     async function sendOnline(action, offerId) {
       if (!room || room.playback || netBusy || !netConnected) return;
       const generation = netGeneration, { id, token } = room; netBusy = true; netRevision++; netError = ''; resetSelection(); render();
-      try { const data = await api('/' + id + '/' + action, token, offerId ? { offerId } : {}); if (generation === netGeneration) await acceptSnapshot(data); }
+      try { const data = await api('/' + id + '/' + action, token, { game: room.game, offerId }); if (generation === netGeneration) await acceptSnapshot(data); }
       catch (e) { if (generation === netGeneration) { netError = e.message; netConnected = false; } }
       finally { if (generation === netGeneration) { netBusy = false; render(); queuePoll(generation, 0); } }
     }

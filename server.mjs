@@ -42,7 +42,7 @@ function snapshot(room, player) {
   player.seen = now;
   room.updated = now;
   const opponent = room.players.find(p => p !== player);
-  return {id:room.id, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result, drawOffer:room.drawOffer};
+  return {id:room.id, game:room.game, rematch:room.rematch, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result, drawOffer:room.drawOffer};
 }
 const publicFiles = new Map([
   ['/rules',['pages/rules.html','text/html; charset=utf-8']],
@@ -110,10 +110,10 @@ export function createApp({frontend='', redirect=false}={}) {
         if(existing){send(res,200,snapshot(existing,existing.players[0]));return;}
         if(rooms.size>=1000)throw error(503,'Room capacity reached.');
         const player={token,color:data.color==='random'?(randomBytes(1)[0]%2?1:-1):data.color,seen:Date.now()};
-        const room={id:secret(),players:[player],moves:[],position:start(),result:null,drawOffer:null,updated:Date.now()};
+        const room={id:secret(),players:[player],game:1,rematch:null,moves:[],position:start(),result:null,drawOffer:null,updated:Date.now()};
         rooms.set(room.id,room);send(res,201,snapshot(room,player));return;
       }
-      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|move|resign|offer-draw|accept-draw|decline-draw))?$/);
+      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|rematch|dismiss-rematch|move|resign|offer-draw|accept-draw|decline-draw))?$/);
       if(!match)throw error(404,'Not found.');
       cleanRooms();
       const room=rooms.get(match[1]);if(!room)throw error(404,'Room expired or does not exist.');
@@ -125,10 +125,33 @@ export function createApp({frontend='', redirect=false}={}) {
       }
       const player=room.players.find(p=>p.token===token);if(!player)throw error(403,'Not a player in this room.');
       if(!action && req.method==='GET'){send(res,200,snapshot(room,player));return;}
-      if(req.method!=='POST'||!['move','resign','offer-draw','accept-draw','decline-draw'].includes(action))throw error(405,'Method not allowed.');
+      if(req.method!=='POST'||!['rematch','dismiss-rematch','move','resign','offer-draw','accept-draw','decline-draw'].includes(action))throw error(405,'Method not allowed.');
       const data=await body(req);
       if(room.players.length!==2)throw error(409,'Waiting for the second player.');
-      if(room.result || status(room.position).done)throw error(409,'Game finished.');
+      // Clients predating rematches may only submit actions for the first game.
+      if ((data?.game ?? 1) !== room.game) throw error(409,'This game has already ended.');
+      const over = !!room.result || status(room.position).done;
+      if (action === 'rematch' || action === 'dismiss-rematch') {
+        if (!over) throw error(409,'The game is still in progress.');
+        if (action === 'dismiss-rematch') {
+          if (!room.rematch || data?.offerId !== room.rematch.id)
+            throw error(409,'That rematch request has expired.');
+          room.rematch = null;
+        } else if (!room.rematch) {
+          if (data?.offerId) throw error(409,'That rematch request has expired.');
+          room.rematch = {by:player.color,id:secret()};
+        } else if (room.rematch.by !== player.color) {
+          // Simultaneous requests also express mutual consent.
+          if (data?.offerId && data.offerId !== room.rematch.id)
+            throw error(409,'That rematch request has expired.');
+          room.game++;
+          for (const p of room.players) p.color = -p.color;
+          Object.assign(room,{moves:[],position:start(),result:null,drawOffer:null,rematch:null});
+        }
+        send(res,200,snapshot(room,player));
+        return;
+      }
+      if (over) throw error(409,'Game finished.');
       if(action==='resign') {room.result={winner:-player.color,reason:'resignation'};room.drawOffer=null;send(res,200,snapshot(room,player));return;}
       if(action==='offer-draw') {
         if(room.drawOffer)throw error(409,'A draw offer is already pending.');

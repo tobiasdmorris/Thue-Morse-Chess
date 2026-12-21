@@ -893,3 +893,54 @@ test('castling tests all three squares against the next scheduled enemy turn',as
  assert.equal(canCastle(position({e1:'K',a1:'R',h8:'k',d5:'n'},0,2),'e1c1'),false);
  assert.equal(canCastle(position({e8:'k',h8:'r',a1:'K',f4:'N'},4,4),'e8g8'),false);
 });
+
+test('same-room rematches require two players, swap sides and isolate games',async t=>{
+ const server=createApp();
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port+'/api/rooms';
+ const w=token(), b=token(), outsider=token();
+ let path='';
+ async function request(who,action,data,expected=200){
+   const response=await fetch(base+path+action,{method:data?'POST':'GET',
+     headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:JSON.stringify(data)});
+   const state=await response.json();
+   assert.equal(response.status,expected,JSON.stringify(state));
+   return state;
+ }
+ const {id}=await request(w,'',{color:1},201);
+ path='/'+id;
+ await request(b,'/join',{});
+ await request(w,'/rematch',{},409);
+ for(const [ply,[who,a,z]] of [[w,'b1','c3'],[b,'g8','f6'],[b,'b8','c6'],[w,'c3','b5']].entries())
+   await request(who,'/move',{ply,move:move(a,z)});
+ await request(outsider,'/rematch',{},403);
+ const first=await request(w,'/rematch',{game:1});
+ assert.equal(first.rematch.by,1);
+ assert.equal((await request(w,'/rematch',{})).game,1);
+ await request(b,'/dismiss-rematch',{offerId:first.rematch.id});
+ await request(w,'/rematch',{});
+ await request(b,'/rematch',{offerId:first.rematch.id},409);
+ const current=await request(b,'/join',{});
+ const fresh=await request(b,'/rematch',{game:1,offerId:current.rematch.id});
+ assert.equal(fresh.id,id);
+ assert.equal(fresh.game,2);
+ assert.equal(fresh.color,1);
+ assert.equal(fresh.rematch,null);
+ assert.deepEqual(fresh.moves,[]);
+ assert.equal((await request(w,'')).color,-1);
+ await request(b,'/resign',{game:1},409);
+ await request(b,'/move',{ply:0,move:move('e2','e4')},409);
+ await request(b,'/move',{game:2,ply:0,move:move('e2','e4')});
+ await request(w,'/resign',{game:2});
+ await Promise.all([w,b].map(who=>request(who,'/rematch',{game:2})));
+ const third=await request(w,'');
+ assert.equal(third.game,3);
+ assert.equal(third.result,null);
+ assert.equal(third.color,1);
+ const {drawOffer}=await request(w,'/offer-draw',{game:3});
+ await request(b,'/accept-draw',{game:3,offerId:drawOffer.id});
+ const offer=await request(b,'/rematch',{game:3});
+ await request(b,'/dismiss-rematch',{game:3,offerId:offer.rematch.id});
+ assert.equal((await request(w,'')).rematch,null);
+});
