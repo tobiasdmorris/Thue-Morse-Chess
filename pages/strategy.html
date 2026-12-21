@@ -343,16 +343,25 @@
 
         <article>
             <h1>Thue–Morse Chess Strategy and Tactics</h1>
-            <p class="lede">Before you move, count how many moves your opponent gets next. A square outside every immediate attack can still be unsafe if an enemy piece can change direction or clear a path. The arrows below trace threats. Play ends at checkmate, before a king is taken.</p>
+            <p class="lede">Thue-Morse chess can be much more difficult than regular chess. The double turn creates much
+                more opportunity for tactics. Evaluate the entire next turn. A position that is safe against a single
+                move can be
+                vulnerable to two successive moves.</p>
+            <p>The arrows show how a piece could reach the king if the player in check passed. A king capture shown in a diagram is a threat. The game ends at checkmate.</p>
 
             <h2>Knights on double turns</h2>
-            <p>Work backwards from the king. Mark every square a knight could jump from in red. From those squares, go back one more jump to find the blue squares. A knight one square away horizontally or vertically, or two squares away along a diagonal, cannot reach the king in one or two jumps.</p>
+            <p>A knight can attack a king from far more squares on a double turn. The diagrams show all potential
+                origins on an otherwise empty board for a central king and a king on Black’s starting square, e8.
+                Orthogonally adjacent squares and diagonal squares with one intervening square are safe from capture by
+                that knight in at most two moves. Immediately adjacent diagonal squares are not safe. Actual threats
+                depend on occupancy and legal moves.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img"
                         aria-labelledby="board-9-title board-9-desc">
-                        <title id="board-9-title">Knight attacks on e4</title>
-                        <desc id="board-9-desc">From 8 red squares a knight attacks immediately. From 26 blue squares it can reach e4 in two jumps if a landing square is available.</desc>
+                        <title id="board-9-title">All knight capture origins around e4</title>
+                        <desc id="board-9-desc">8 red squares permit an immediate capture; 26 blue squares permit a
+                            capture in two knight jumps. Assumes the route is not blocked by a friendly piece.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -503,15 +512,19 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Knight attacks on e4</strong>
-                        <span>From 8 red squares a knight attacks immediately. From 26 blue squares it can reach e4 in two jumps if a landing square is available.</span></figcaption>
+                    <figcaption>
+                        <strong>All knight capture origins around e4</strong>
+                        <span>8 red squares permit an immediate capture; 26 blue squares permit a capture in two knight
+                            jumps. Assumes the route is not blocked by a friendly piece.</span>
+                    </figcaption>
                 </figure>
 
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img"
                         aria-labelledby="board-10-title board-10-desc">
-                        <title id="board-10-title">Knight attacks on e8</title>
-                        <desc id="board-10-desc">From 4 red squares a knight attacks immediately. From 16 blue squares it can reach e8 in two jumps if a landing square is available.</desc>
+                        <title id="board-10-title">All knight capture origins around e8</title>
+                        <desc id="board-10-desc">4 red squares permit an immediate capture; 16 blue squares permit a
+                            capture in two knight jumps. Assumes the route is not blocked by a friendly piece.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -634,13 +647,17 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Knight attacks on e8</strong>
-                        <span>From 4 red squares a knight attacks immediately. From 16 blue squares it can reach e8 in two jumps if a landing square is available.</span></figcaption>
+                    <figcaption>
+                        <strong>All knight capture origins around e8</strong>
+                        <span>4 red squares permit an immediate capture; 16 blue squares permit a capture in two knight
+                            jumps. Assumes the route is not blocked by a friendly piece.</span>
+                    </figcaption>
                 </figure>
             </div>
 
             <h2>Opening trap: Nc3</h2>
-            <p>After 1. Nc3, White can aim for b5 or d5. Black has two moves to prepare, but only one move to answer the next check. The c-pawn can cover both landing squares.</p>
+            <p>To exemplify how tricky the knights can be in Thue-Morse chess, we'll show you one possible opening trap
+                for White where Black allows double-turn checkmate.</p>
             <div class="turns" aria-hidden="true">
                 1. <span class="zero">W</span><span class="one">B</span><span class="one">B</span>
                 2. <span class="zero">W</span><span class="one">B</span>
@@ -656,7 +673,7 @@
                         data-position="a8:r b8:n c8:b d8:q e8:k f8:b g8:n h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="g8f6 b8c6">
                         <title id="d17t">1. Nc3</title>
-                        <desc id="d17d">White develops the knight and eyes b5 and d5.</desc>
+                        <desc id="d17d">White simply develops their knight to c3.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -798,8 +815,10 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>1. Nc3</strong>
-                        <span>White develops the knight and eyes b5 and d5.</span></figcaption>
+                    <figcaption>
+                        <strong>1. Nc3</strong>
+                        <span>White simply develops their knight to c3.</span>
+                    </figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -808,7 +827,8 @@
                         data-position="a8:r c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p c6:n f6:n c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="c3b5" data-result="1">
                         <title id="board-11-title">1... Nf6, Nc6</title>
-                        <desc id="board-11-desc">The knight on f6 covers d5, but b5 is still available.</desc>
+                        <desc id="board-11-desc">Black chooses to simply develop both of their knights in response. This
+                            however, misses White's threat of Nb5.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -930,8 +950,11 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>1... Nf6, Nc6</strong>
-                        <span>The knight on f6 covers d5, but b5 is still available.</span></figcaption>
+                    <figcaption>
+                        <strong>1... Nf6, Nc6</strong>
+                        <span>Black chooses to simply develop both of their knights in response. This however, misses
+                            White's threat of Nb5.</span>
+                    </figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -941,7 +964,7 @@
                         data-position="a8:r c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p c6:n f6:n b5:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="" data-result="1">
                         <title id="diagram-05b4c9ac5de8-title">2. Nb5#</title>
-                        <desc id="diagram-05b4c9ac5de8-desc">Black cannot cover both routes to e8 in one move. The knight could jump through c7 or d6.</desc>
+                        <desc id="diagram-05b4c9ac5de8-desc">Black has only one move to respond and it is impossible to stop both knight routes to e8, via c7 and d6.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1065,7 +1088,7 @@
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>2. Nb5#</strong>
-                        <span>Black cannot cover both routes to e8 in one move. The knight could jump through c7 or d6.</span></figcaption>
+                        <span>Black has only one move to respond and it is impossible to stop both knight routes to e8, via c7 and d6.</span></figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -1073,8 +1096,9 @@
                         aria-labelledby="d21t d21d" data-ply="3"
                         data-position="a8:r b8:n c8:b d8:q e8:k f8:b h8:r a7:p b7:p d7:p e7:p f7:p g7:p h7:p c6:p f6:n c3:N a2:P b2:P c2:P d2:P e2:P f2:P g2:P h2:P a1:R c1:B d1:Q e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="">
-                        <title id="d21t">1... Nf6, c6</title>
-                        <desc id="d21d">The pawn on c6 can take a knight on either b5 or d5. Both ideas now have an answer.</desc>
+                        <title id="d21t">Defence: 1… Nf6, c6</title>
+                        <desc id="d21d">One possible defense might use the c-pawn to prevent the knight from occupying
+                            those valuable light squares.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1212,13 +1236,17 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>1... Nf6, c6</strong>
-                        <span>The pawn on c6 can take a knight on either b5 or d5. Both ideas now have an answer.</span></figcaption>
+                    <figcaption>
+                        <strong>Defence: 1… Nf6, c6</strong>
+                        <span>One possible defense might use the c-pawn to prevent the knight from occupying those
+                            valuable light squares.</span>
+                    </figcaption>
                 </figure>
             </div>
 
             <h2>A single blockader is not enough</h2>
-            <p>If the attacker has a double turn next, a single blocker may offer no protection. Look at what the attacker could take on the first move and which line that would open.</p>
+            <p>A single enemy piece between a sliding attacker and the king can be captured on the first move, leaving
+                the king exposed to the second.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
@@ -1226,8 +1254,8 @@
                         aria-labelledby="diagram-89770517c5a2-title diagram-89770517c5a2-desc" data-ply="4"
                         data-position="d8:r e8:k h8:r a7:p b7:p c7:q e7:p f7:p g7:p h7:p c6:n c5:B g4:b b3:P a2:P c2:P f2:P g2:P h2:P a1:R d1:Q e1:R g1:K"
                         data-castling="0" data-ep="" data-line="" data-threat="e1e7 e7e8">
-                        <title id="diagram-89770517c5a2-title">One pawn on the e-file</title>
-                        <desc id="diagram-89770517c5a2-desc">The rook could take the pawn on e7 and reach e8 on the second move. Black must deal with the threat now.</desc>
+                        <title id="diagram-89770517c5a2-title">Rxe7 followed by Rxe8</title>
+                        <desc id="diagram-89770517c5a2-desc">The pawn is the only blocker on the e-file. The rook could reach the king before Black can respond.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1341,22 +1369,22 @@
                             x="336" y="413" text-anchor="middle">g</text><text x="14" y="378"
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>One pawn on the e-file</strong>
-                        <span>The rook could take the pawn on e7 and reach e8 on the second move. Black must deal with the threat now.</span></figcaption>
+                    <figcaption><strong>Rxe7 followed by Rxe8</strong>
+                        <span>The pawn is the only blocker on the e-file. The rook could reach the king before Black can respond.</span></figcaption>
                 </figure>
 
 
             </div>
 
             <h2>Discovered attacks</h2>
-            <p>A piece can move out of the way of a teammate. Check whether the newly opened line reaches your king on the second move.</p>
+            <p>Moving your own piece can uncover an attack that is immediately exploited on the second move.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img"
                         aria-labelledby="board-14-title board-14-desc" data-ply="4" data-position="h1:K a8:k a1:R a3:B"
                         data-castling="0" data-ep="" data-line="" data-threat="a3c1 a1a8">
-                        <title id="board-14-title">Clearing the a-file</title>
-                        <desc id="board-14-desc">If the bishop moves to c1, the rook on a1 has an open file to a8. Both pieces contribute to the check.</desc>
+                        <title id="board-14-title">Bc1, Rxa8</title>
+                        <desc id="board-14-desc">The bishop clears the a-file, then the rook could reach the king.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1458,21 +1486,22 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Clearing the a-file</strong>
-                        <span>If the bishop moves to c1, the rook on a1 has an open file to a8. Both pieces contribute to the check.</span></figcaption>
+                    <figcaption><strong>Bc1, Rxa8</strong>
+                        <span>The bishop clears the a-file, then the rook could reach the king.</span></figcaption>
                 </figure>
             </div>
 
             <h2>Changing direction on a double turn</h2>
-            <p>Look for a square where two lines meet. A rook needs a rank and a file, a bishop needs two diagonals, and a queen can mix both patterns. Blocking one route may leave several others open.</p>
+            <p>Rooks and bishops can change lines between moves. Queens can combine orthogonal and diagonal movement and
+                often have multiple routes to the king.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 420 420" role="img"
                         aria-labelledby="diagram-158589ab20aa-title diagram-158589ab20aa-desc" data-ply="4"
                         data-position="d8:n f8:k c5:R a1:K" data-castling="0" data-ep="" data-line="" data-threat="c5f5 f5f8">
-                        <title id="diagram-158589ab20aa-title">Rook via f5</title>
-                        <desc id="diagram-158589ab20aa-desc">From c5 the rook can turn at f5 and attack up the f-file to f8.</desc>
+                        <title id="diagram-158589ab20aa-title">Rook: Rf5, Rxf8</title>
+                        <desc id="diagram-158589ab20aa-desc">In regular chess, this is a drawn endgame. But in Thue-Morse Chess, the rook can threaten the king on a double turn by changing directions.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1567,8 +1596,8 @@
                             x="336" y="413" text-anchor="middle">g</text><text x="14" y="378"
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Rook via f5</strong>
-                        <span>From c5 the rook can turn at f5 and attack up the f-file to f8.</span></figcaption>
+                    <figcaption><strong>Rook: Rf5, Rxf8</strong>
+                        <span>In regular chess, this is a drawn endgame. But in Thue-Morse Chess, the rook can threaten the king on a double turn by changing directions.</span></figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -1576,8 +1605,8 @@
                         viewBox="0 0 420 420" role="img"
                         aria-labelledby="diagram-28b7c84ae988-title diagram-28b7c84ae988-desc" data-ply="4"
                         data-position="e7:B c5:P f2:k h2:p a1:K" data-castling="0" data-ep="" data-line="" data-threat="e7h4 h4f2">
-                        <title id="diagram-28b7c84ae988-title">Bishop via h4</title>
-                        <desc id="diagram-28b7c84ae988-desc">The bishop can move from e7 to h4, then follow the other diagonal to f2.</desc>
+                        <title id="diagram-28b7c84ae988-title">Bishop: Bh4, Bxf2</title>
+                        <desc id="diagram-28b7c84ae988-desc">In regular chess, this position is hopeless for White. But in Thue-Morse Chess, the bishop can give double-turn check via h4.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1673,8 +1702,8 @@
                             x="336" y="413" text-anchor="middle">g</text><text x="14" y="378"
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Bishop via h4</strong>
-                        <span>The bishop can move from e7 to h4, then follow the other diagonal to f2.</span></figcaption>
+                    <figcaption><strong>Bishop: Bh4, Bxf2</strong>
+                        <span>In regular chess, this position is hopeless for White. But in Thue-Morse Chess, the bishop can give double-turn check via h4.</span></figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -1682,8 +1711,9 @@
                         viewBox="0 0 420 420" role="img"
                         aria-labelledby="diagram-d3612ce50c1e-title diagram-d3612ce50c1e-desc" data-ply="4"
                         data-position="g8:k d3:Q a1:K" data-castling="0" data-ep="" data-line="" data-threat="d3g3 g3g8;d3g6 g6g8;d3d5 d5g8;d3d8 d8g8;d3c4 c4g8;d3b3 b3g8">
-                        <title id="diagram-d3612ce50c1e-title">A queen has several routes</title>
-                        <desc id="diagram-d3612ce50c1e-desc">The queen on d3 can turn at g3, g6, d5, d8, c4 or b3 to reach g8. Test each possible route before settling on a defense.</desc>
+                        <title id="diagram-d3612ce50c1e-title">Queen: multiple capture routes</title>
+                        <desc id="diagram-d3612ce50c1e-desc">With a double turn the queen becomes even nastier. A queen
+                            on d3 can attack the king on g8 from g3, g6, d5, d8, c4 or b3</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1833,13 +1863,15 @@
                             x="336" y="413" text-anchor="middle">g</text><text x="14" y="378"
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>A queen has several routes</strong>
-                        <span>The queen on d3 can turn at g3, g6, d5, d8, c4 or b3 to reach g8. Test each possible route before settling on a defense.</span></figcaption>
+                    <figcaption><strong>Queen: multiple capture routes</strong><span>With a double turn the queen
+                            becomes even nastier. A queen on d3 can attack the king on g8 from g3, g6, d5, d8, c4 or
+                            b3</span></figcaption>
                 </figure>
             </div>
 
             <h2>Opening trap: e4</h2>
-            <p>After 1. e4, the queen has a clear path to g4. Black still has time to prevent the threat. Taking the pawn with the knight removes a defender and gives White a mating move.</p>
+            <p>To show how tricky the queen can be in Thue-Morse chess, we'll show you another opening trap for White
+                where Black can quickly lose if they're too greedy.</p>
             <div class="turns" aria-hidden="true">
                 1. <span class="zero">W</span><span class="one">B</span><span class="one">B</span>
                 2. <span class="zero">W</span><span class="one">B</span>
@@ -1855,8 +1887,9 @@
                         aria-labelledby="diagram-f518b28476c0-title diagram-f518b28476c0-desc" data-ply="1"
                         data-position="a8:r b8:n c8:b d8:q e8:k f8:b g8:n h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p e4:P a2:P b2:P c2:P d2:P f2:P g2:P h2:P a1:R b1:N c1:B d1:Q e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="">
-                        <title id="diagram-f518b28476c0-title">1. e4</title>
-                        <desc id="diagram-f518b28476c0-desc">White opens the diagonal to g4. Black is still safe because White has just one move after Black’s turn.</desc>
+                        <title id="diagram-f518b28476c0-title">1.e4</title>
+                        <desc id="diagram-f518b28476c0-desc">The most common first move in standard chess. In Thue-Morse
+                            chess it has a hidden idea.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1964,8 +1997,8 @@
                             y="413" text-anchor="middle">g</text><text x="14" y="378" text-anchor="middle">1</text><text
                             x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>1. e4</strong>
-                        <span>White opens the diagonal to g4. Black is still safe because White has just one move after Black’s turn.</span></figcaption>
+                    <figcaption><strong>1.e4</strong><span>The most common first move in standard chess. In Thue-Morse
+                            chess it has a hidden idea.</span></figcaption>
                 </figure>
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
@@ -1974,7 +2007,7 @@
                         data-position="a8:r b8:n c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p e4:n a2:P b2:P c2:P d2:P f2:P g2:P h2:P a1:R b1:N c1:B d1:Q e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="d1g4" data-result="1">
                         <title id="diagram-486002770cc0-title">1... Nf6, Nxe4</title>
-                        <desc id="diagram-486002770cc0-desc">The knight takes the pawn and leaves f6. White now has a clear diagonal from g4 to d7.</desc>
+                        <desc id="diagram-486002770cc0-desc">Black sees that they have two moves so e4 looks like a free pawn for them.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -2097,7 +2130,7 @@
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>1... Nf6, Nxe4</strong>
-                        <span>The knight takes the pawn and leaves f6. White now has a clear diagonal from g4 to d7.</span></figcaption>
+                        <span>Black sees that they have two moves so e4 looks like a free pawn for them.</span></figcaption>
                 </figure>
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
@@ -2106,7 +2139,7 @@
                         data-position="a8:r b8:n c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p f7:p g7:p h7:p e4:n g4:Q a2:P b2:P c2:P d2:P f2:P g2:P h2:P a1:R b1:N c1:B e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="" data-result="1">
                         <title id="diagram-b0919f174fbd-title">2. Qg4#</title>
-                        <desc id="diagram-b0919f174fbd-desc">The queen threatens to take d7 and reach e8. Black has only one move and no safe defense.</desc>
+                        <desc id="diagram-b0919f174fbd-desc">Double-turn checkmate. Black has allowed Qg4, threatening Qxd7, Qxe8.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -2229,7 +2262,7 @@
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>2. Qg4#</strong>
-                        <span>The queen threatens to take d7 and reach e8. Black has only one move and no safe defense.</span></figcaption>
+                        <span>Double-turn checkmate. Black has allowed Qg4, threatening Qxd7, Qxe8.</span></figcaption>
                 </figure>
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
@@ -2237,8 +2270,8 @@
                         aria-labelledby="diagram-f1747b8aa08a-title diagram-f1747b8aa08a-desc" data-ply="5"
                         data-position="a8:r b8:n c8:b d8:q e8:k f8:b h8:r a7:p b7:p c7:p d7:p e7:p g7:p h7:p f5:p e4:n g4:Q a2:P b2:P c2:P d2:P f2:P g2:P h2:P a1:R b1:N c1:B e1:K f1:B g1:N h1:R"
                         data-castling="15" data-ep="" data-line="" data-threat="g4g6 g6e8">
-                        <title id="diagram-f1747b8aa08a-title">Trying 2... f5 in review</title>
-                        <desc id="diagram-f1747b8aa08a-desc">The pawn closes the diagonal to d7 but leaves f7 empty. From g6 the queen can now reach e8 through f7. That makes f5 illegal.</desc>
+                        <title id="diagram-f1747b8aa08a-title">Trying 2... f5</title>
+                        <desc id="diagram-f1747b8aa08a-desc">A nice try from Black, giving the pawn back to stop Qxd7, Qxe8, but this opens up a direct diagonal to the king via g6. Black’s other try, 2... e6, fails to Qxe6, Qxe8. Neither defense is legal.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -2360,21 +2393,24 @@
                             x="336" y="413" text-anchor="middle">g</text><text x="14" y="378"
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Trying 2... f5 in review</strong>
-                        <span>The pawn closes the diagonal to d7 but leaves f7 empty. From g6 the queen can now reach e8 through f7. That makes f5 illegal.</span></figcaption>
+                    <figcaption><strong>Trying 2... f5</strong>
+                        <span>A nice try from Black, giving the pawn back to stop Qxd7, Qxe8, but this opens up a direct diagonal to the king via g6. Black’s other try, 2... e6, fails to Qxe6, Qxe8. Neither defense is legal.</span></figcaption>
                 </figure>
             </div>
-            <p>Instead, 1... g6, Bg7 develops the bishop and keeps the knight on g8. Try the position in analysis and compare the replies to Qg4.</p>
+            <p>Black should instead take a more measured approach in response to 1.e4, for example something like 1...
+                g6, Bg7 fianchettoing the bishop in one double turn.</p>
 
             <h2>King opposition in endgames</h2>
-            <p>With one empty square between the kings, ordinary opposition depends on who has the next double turn. If White will get two moves after Black, the white king already gives double-turn check. Black must move far enough away to escape.</p>
+            <p>Be careful in the endgame! Opposition doesn't work like it usually does when double turns are involved. A
+                king in opposition with a double turn can threaten to reach the other king by stepping through the attacked square.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img"
                         aria-labelledby="d24t d24d" data-ply="4" data-position="e6:k e4:K" data-castling="0" data-ep=""
                         data-line="" data-threat="e4e5 e5e6">
-                        <title id="d24t">Opposition can be check</title>
-                        <desc id="d24d">With White due a double turn, the king on e4 threatens to step through e5 to e6. Black must escape on this turn.</desc>
+                        <title id="d24t">First move: Ke5</title>
+                        <desc id="d24d">The kings face one another with a single square between them. White may move
+                            into check on the first move of a double turn.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -2470,16 +2506,19 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Opposition can be check</strong>
-                        <span>With White due a double turn, the king on e4 threatens to step through e5 to e6. Black must escape on this turn.</span></figcaption>
+                    <figcaption>
+                        <strong>First move: Ke5</strong>
+                        <span>The kings face one another with a single square between them. White may move into check on
+                            the first move of a double turn.</span>
+                    </figcaption>
                 </figure>
 
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img"
                         aria-labelledby="d25t d25d" data-ply="6" data-position="e6:k e5:K" data-castling="0" data-ep=""
                         data-line="" data-threat="e5e6">
-                        <title id="d25t">Why e5 matters</title>
-                        <desc id="d25d">This is the hypothetical first step. The kings can be adjacent midway through the threat. Black cannot leave the king on e6.</desc>
+                        <title id="d25t">Second move: Kxe6</title>
+                        <desc id="d25d">White could reach the opposing king on the second move. Ordinary opposition no longer protects Black.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -2575,11 +2614,11 @@
                         <text x="14" y="378" text-anchor="middle">1</text>
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
-                    <figcaption><strong>Why e5 matters</strong>
-                        <span>This is the hypothetical first step. The kings can be adjacent midway through the threat. Black cannot leave the king on e6.</span></figcaption>
+                    <figcaption><strong>Second move: Kxe6</strong>
+                        <span>White could reach the opposing king on the second move. Ordinary opposition no longer protects Black.</span></figcaption>
                 </figure>
             </div>
-            <p>On the analysis board, play either opening trap to checkmate. Try moving a defender, then step through the reply to see which route remains open.</p>
+            <p>Use the <a href="/">analysis board</a> to explore these tactics.</p>
         </article>
 
         <footer>
