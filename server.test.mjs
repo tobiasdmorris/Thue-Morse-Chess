@@ -512,7 +512,7 @@ test('rules panel defaults to collapsed, documents completed-turn draws, and ret
  assert.match(rules,/stalemate/);
  assert.match(rules,/Orange means the opponent/);
  assert.match(rules,/Finish safe from every attack/);
- assert.match(rules,/cannot castle out of, through or into an immediate attack/);
+ assert.match(rules,/cannot castle out of, through or into regular or double-turn check/);
  assert.match(rules,/en passant on either move of your next turn/);
  assert.ok(rules.includes('50 numbered moves (100 player turns) without a pawn move or capture'));
  assert.match(rules,/double turn counts as one turn/);
@@ -866,4 +866,30 @@ test('the frontend, server and engine adapters use identical turn rules',async()
    .split('// RULES BEGIN')[1].split('// RULES END')[0].replaceAll('\r','').trim();
  for(const file of ['./public-engine/reference.mjs','./tools/reference.mjs'])
    assert.equal(rules(file),rules('./index.html'));
+});
+
+test('4...exf3 is double-turn mate even with White castling rights',async()=>{
+ const {replay}=await import('./public-engine/transport.mjs');
+ const {status,legal,threat,uci}=await import('./public-engine/reference.mjs');
+ const {state}=replay('e2e4 e7e5 b8c6 f1c4 d7d5 e4d5 g1f3 e5e4 f7f5 d5c6 b1c3 e4f3'.split(' '));
+ assert.ok(state.c & 1);
+ assert.deepEqual(threat(state).map(uci),['d8d2','d2e1']);
+ assert.deepEqual(legal(state),[]);
+ assert.deepEqual(status(state),{done:true,winner:-1,text:'Black wins — double-turn checkmate.'});
+});
+
+test('castling tests all three squares against the next scheduled enemy turn',async()=>{
+ const {position}=await import('./tools/fixtures.mjs');
+ const {legal,uci}=await import('./public-engine/reference.mjs');
+ const canCastle=(s,move)=>legal(s).some(m=>uci(m)===move);
+ for(const n of [0,3,5,6]){
+   const pieces={e1:'K',h1:'R',a8:'k'};
+   assert.ok(canCastle(position(pieces,n,1),'e1g1'));
+   for(const file of ['e','f','g']){
+     assert.equal(canCastle(position({...pieces,[file+'5']:'n'},n,1),'e1g1'),n===3,file+'5 phase '+n);
+     assert.equal(canCastle(position({...pieces,[file+'8']:'r'},n,1),'e1g1'),false);
+   }
+ }
+ assert.equal(canCastle(position({e1:'K',a1:'R',h8:'k',d5:'n'},0,2),'e1c1'),false);
+ assert.equal(canCastle(position({e8:'k',h8:'r',a1:'K',f4:'N'},4,4),'e8g8'),false);
 });

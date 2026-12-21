@@ -46,6 +46,9 @@ while(!status(repeatState).done&&repeatState.n<100){
 assert.match(status(repeatState).text,/threefold repetition/);
 const repetitionIndex=requests.length;
 requests.push(['',replay(repeatMoves).tokens.join(' '),4096,4,20,false]);
+const castleIndex=requests.length;
+const castleMate=replay('e2e4 e7e5 b8c6 f1c4 d7d5 e4d5 g1f3 e5e4 f7f5 d5c6 b1c3 e4f3'.split(' '));
+requests.push(['',castleMate.tokens.join(' '),4096,4,20,false]);
 let outputs;
 if(process.argv[2]){
  const input=requests.map(([f,h,n,d,s,p])=>`${n} ${d} ${s} ${+p}\t${f}\t${h}`).join('\n')+'\n';
@@ -57,6 +60,7 @@ if(process.argv[2]){
  outputs=requests.map(args=>engine.runSearch(...args));
 }
 assert.equal(outputs.length,requests.length);
+assert.match(outputs[castleIndex],/^bestmove \(none\)/m);
 let edges=0;
 for(let i=0;i<tests.length;i++){
  const c=tests[i],expected=legal(c.state).map(uci).sort();

@@ -188,7 +188,7 @@ public:
   bool tm_double() const { return thue_morse() && !tm_pass() && multimove_pass(gamePly + 1); }
   Bitboard tm_ep() const { return st->tmEp; }
   bool tm_king_attacked(Color c) const;
-  bool tm_finish_legal(Move m) const;
+  bool tm_finish_legal(Move m, bool checkDouble = true) const;
   bool tm_safe_finish(Move m) const;
   bool tm_in_check() const;
   bool tm_threatens_in_two() const;

@@ -66,17 +66,21 @@
       if (keys.length >= 3) { const key = keys[keys.length - 1]; let count = 0; for (const k of keys) if (k === key && ++count === 3) return 'threefold repetition'; }
       return '';
     }
-    function castleSafe(s, f, t) {
+    function castleSafe(s, f, t, attacksOnly) {
       const enemy = -s.t, step = t > f ? 1 : -1;
-      if (attacks(s, f, enemy)) return false;
+      const handover = s.n + (turn(s.n + 1) === s.t ? 2 : 1);
+      const checkDouble = !attacksOnly && turn(handover + 1) === enemy;
+      const unsafe = (b, square) => attacks({ b }, square, enemy) ||
+        (checkDouble && !!captureRoute({ ...s, b, n: handover, t: enemy, ep: square === f ? [] : epTargets(s) }));
+      if (unsafe(s.b, f)) return false;
       const b = s.b.slice(), king = b[f]; b[f] = '.'; b[f + step] = king;
-      if (attacks({ b }, f + step, enemy)) return false;
+      if (unsafe(b, f + step)) return false;
       b[f + step] = '.'; b[t] = king;
       const rf = step === 1 ? f + 3 : f - 4; b[f + step] = b[rf]; b[rf] = '.';
-      return !attacks({ b }, t, enemy);
+      return !unsafe(b, t);
     }
     function start() { const b = Array(128).fill('.');['rnbqkbnr', 'pppppppp', '........', '........', '........', '........', 'PPPPPPPP', 'RNBQKBNR'].forEach((r, y) => [...r].forEach((p, x) => b[y * 16 + x] = p)); const s = { b, t: 1, n: 0, c: 15, ep: [], last: null, label: '', half: 0, turnReset: false }; s.repetitions = [repetitionKey(s)]; return s; }
-    function pseudo(s) { if (!s.b.includes('K') || !s.b.includes('k')) return []; const out = enPassantMoves(s); for (let f = 0; f < 128; f++) { if (!on(f) || side(s.b[f]) !== s.t) continue; const p = s.b[f].toLowerCase(); const add = (t, flag = '') => { if (p === 'p' && ((t >> 4) === 0 || (t >> 4) === 7)) { for (const q of ['q', 'r', 'b', 'n']) out.push([f, t, q, flag]); } else out.push([f, t, '', flag]); }; if (p === 'p') { const t = f - 16 * s.t; if (on(t) && s.b[t] === '.') { add(t); const u = t - 16 * s.t; if ((f >> 4) === (s.t === 1 ? 6 : 1) && s.b[u] === '.') add(u); } for (const d of [-1, 1]) { const u = t + d; if (!on(u)) continue; if (side(s.b[u]) === -s.t) add(u); } } else { for (const d of (dirs[p] || dirs.k)) for (let t = f + d; on(t); t += d) { if (side(s.b[t]) === s.t) break; add(t); if (s.b[t] !== '.' || p === 'n' || p === 'k') break; } const home = s.t === 1 ? 116 : 4, rook = s.t === 1 ? 'R' : 'r', bits = s.t === 1 ? [1, 2] : [4, 8]; if (p === 'k' && f === home) { if ((s.c & bits[0]) && s.b[f + 3] === rook && s.b[f + 1] === '.' && s.b[f + 2] === '.' && castleSafe(s, f, f + 2)) add(f + 2, 'castle'); if ((s.c & bits[1]) && s.b[f - 4] === rook && s.b[f - 1] === '.' && s.b[f - 2] === '.' && s.b[f - 3] === '.' && castleSafe(s, f, f - 2)) add(f - 2, 'castle'); } } } return out; }
+    function pseudo(s, attacksOnly = false) { if (!s.b.includes('K') || !s.b.includes('k')) return []; const out = enPassantMoves(s); for (let f = 0; f < 128; f++) { if (!on(f) || side(s.b[f]) !== s.t) continue; const p = s.b[f].toLowerCase(); const add = (t, flag = '') => { if (p === 'p' && ((t >> 4) === 0 || (t >> 4) === 7)) { for (const q of ['q', 'r', 'b', 'n']) out.push([f, t, q, flag]); } else out.push([f, t, '', flag]); }; if (p === 'p') { const t = f - 16 * s.t; if (on(t) && s.b[t] === '.') { add(t); const u = t - 16 * s.t; if ((f >> 4) === (s.t === 1 ? 6 : 1) && s.b[u] === '.') add(u); } for (const d of [-1, 1]) { const u = t + d; if (!on(u)) continue; if (side(s.b[u]) === -s.t) add(u); } } else { for (const d of (dirs[p] || dirs.k)) for (let t = f + d; on(t); t += d) { if (side(s.b[t]) === s.t) break; add(t); if (s.b[t] !== '.' || p === 'n' || p === 'k') break; } const home = s.t === 1 ? 116 : 4, rook = s.t === 1 ? 'R' : 'r', bits = s.t === 1 ? [1, 2] : [4, 8]; if (p === 'k' && f === home) { if ((s.c & bits[0]) && s.b[f + 3] === rook && s.b[f + 1] === '.' && s.b[f + 2] === '.' && castleSafe(s, f, f + 2, attacksOnly)) add(f + 2, 'castle'); if ((s.c & bits[1]) && s.b[f - 4] === rook && s.b[f - 1] === '.' && s.b[f - 2] === '.' && s.b[f - 3] === '.' && castleSafe(s, f, f - 2, attacksOnly)) add(f - 2, 'castle'); } } } return out; }
     function notation(s, m, options) { const [f, t, promo, flag] = m, p = s.b[f].toUpperCase(), cap = s.b[t] !== '.' || flag === 'ep'; if (flag === 'castle') return t > f ? 'O-O' : 'O-O-O'; let text = ''; if (p !== 'P') { text = p; const other = (options ?? legal(s)).filter(x => x[0] !== f && x[1] === t && s.b[x[0]] === s.b[f]); if (other.length) text += !other.some(x => (x[0] & 7) === (f & 7)) ? sq(f)[0] : !other.some(x => (x[0] >> 4) === (f >> 4)) ? sq(f)[1] : sq(f); } else if (cap) text = sq(f)[0]; return text + (cap ? 'x' : '') + sq(t) + (promo ? '=' + promo.toUpperCase() : ''); }
     function moveBoard(s, m) {
       const [f, t, promo, flag] = m, b = s.b.slice(), piece = b[f];
@@ -89,14 +93,14 @@
       const target = s.b.indexOf(s.t === 1 ? 'k' : 'K');
       if (target < 0) return null;
       if (attacks(s,target,s.t)) {
-        const direct = pseudo(s).find(m=>m[1]===target);
+        const direct = pseudo(s, true).find(m=>m[1]===target);
         if (direct) return [direct];
       }
       if (turn(s.n+1)!==s.t) return null;
-      for (const first of pseudo(s)) {
+      for (const first of pseudo(s, true)) {
         if (!attacks({b:moveBoard(s,first)},target,s.t)) continue;
         const next = advance(s,first);
-        const second = pseudo(next).find(m=>m[1]===target);
+        const second = pseudo(next, true).find(m=>m[1]===target);
         if (second) return [first,second];
       }
       return null;

@@ -1067,7 +1067,7 @@ bool Position::tm_attack_after(Move m) const {
     if (type_of(m)!=CASTLING && to==king) return true;
     Bitboard occ=(pieces()^from)|to;
     if (type_of(m)==CASTLING) {
-        if (!tm_finish_legal(m)) return false;
+        if (!tm_finish_legal(m, false)) return false;
         Square dest=make_square(to>from?FILE_G:FILE_C,rank_of(from));
         Square rook=dest-(to>from?EAST:WEST);
         occ=(pieces()^from^to)|dest|rook;
@@ -1109,7 +1109,7 @@ std::vector<Move> Position::tm_capture_plan(bool ignoreDraw) {
     return {};
 }
 
-bool Position::tm_finish_legal(Move m) const {
+bool Position::tm_finish_legal(Move m, bool checkDouble) const {
     Color us=sideToMove;
     Square from=from_sq(m), to=to_sq(m);
     if (!pieces(us, COMMONER)) return false;
@@ -1121,7 +1121,24 @@ bool Position::tm_finish_legal(Move m) const {
         Direction step=dest>from?EAST:WEST;
         Square rook=dest-step;
         if (attackers_to(from,~us) || attackers_to(from+step,(pieces()^from)|(from+step),~us)) return false;
-        return !attackers_to(dest,(pieces()^from^to)|dest|rook,~us);
+        if (attackers_to(dest,(pieces()^from^to)|dest|rook,~us)) return false;
+        // Attack generation itself must not recurse into hypothetical double turns.
+        if (!checkDouble) return true;
+        const int handover=tm_double()?3:1;
+        if (!multimove_pass(gamePly+handover+1)) return true;
+        if (tm_in_check()) return false;
+        Position& p=const_cast<Position&>(*this);
+        auto exposed = [&](Move test) {
+            StateInfo probe;
+            p.do_move(test,probe,false,false,false);
+            p.gamePly+=handover-1;
+            const bool attacked=p.tm_threatens_in_two();
+            p.gamePly-=handover-1;
+            p.undo_move(test);
+            return attacked;
+        };
+        // tm_safe_finish already tests the landing square on a turn-ending move.
+        return !exposed(make_move(from,from+step)) && (handover==1 || !exposed(m));
     }
     if (type_of(m)==EN_PASSANT) occ &= ~square_bb(to-pawn_push(us));
     if (from==king) king=to;
@@ -1171,9 +1188,9 @@ bool Position::tm_legal(Move m) const { return tm_legal(m, false); }
 bool Position::tm_legal(Move m, bool /*ignoreDraw*/) const {
     if (is_pass(m)) return tm_pass();
     if (tm_pass() || !pieces(WHITE,COMMONER) || !pieces(BLACK,COMMONER)) return false;
+    if (!tm_double()) return tm_safe_finish(m);
     if (type_of(m)==CASTLING && !tm_finish_legal(m)) return false;
     if (type_of(m)!=CASTLING && piece_on(to_sq(m))==make_piece(~sideToMove,COMMONER)) return false;
-    if (!tm_double()) return tm_safe_finish(m);
     // The first move must leave at least one legal way to complete the turn.
     // Make/undo here is local to this thread and does not charge search nodes.
     Position& pos=const_cast<Position&>(*this);

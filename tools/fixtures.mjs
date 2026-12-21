@@ -8,6 +8,10 @@ export function fixtures(randomGames=8){
  add('temporary king exposure',position({a1:'K',e8:'k',e7:'r',e1:'R'},1));
  add('safe castling',position({e1:'K',h1:'R',a8:'k'},0,1));
  for(const file of ['e','f','g'])add('castling attack '+file,position({e1:'K',h1:'R',a8:'k',[file+'8']:'r'},0,1));
+ for(const n of [0,3,5,6])for(const file of ['e','f','g'])
+   add('castle vs knight '+file+'5 phase '+n,position({e1:'K',h1:'R',a8:'k',[file+'5']:'n'},n,1));
+ add('long castle transit',position({e1:'K',a1:'R',h8:'k',d5:'n'},0,2));
+ add('black castle transit',position({e8:'k',h8:'r',a1:'K',f4:'N'},4,4));
  add('white promotion',position({e1:'K',e8:'k',a7:'P'}));
  add('black promotion',position({e1:'K',e8:'k',a2:'p'},1));
  add('two active EP targets',position({a1:'K',h8:'k',e5:'P',d5:'p',f5:'p'},3,0,['d6','f6']));
