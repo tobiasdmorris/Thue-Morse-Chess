@@ -127,6 +127,7 @@
 
             <nav class="site-navigation" aria-label="Website navigation">
                 <a href="/">Play</a>
+                <a href="/#analysis=">Analysis board</a>
                 <a href="/rules">Rules</a>
                 <a href="/strategy">Strategy</a>
                 <a href="/engine" aria-current="page">Engine</a>
@@ -136,7 +137,7 @@
 
             <article>
                 <h1>Thue-Morse Chess Engine</h1>
-                <p>The computer opponent and analysis board use an adaptation of Fairy-Stockfish's experimental multimove branch, rather than an ordinary chess engine playing one ply at a time.</p>
+                <p>The computer opponent and <a href="/#analysis=">analysis board</a> use an adaptation of Fairy-Stockfish's experimental multimove branch, rather than an ordinary chess engine playing one ply at a time.</p>
 
                 <h2>Multimove search</h2>
                 <p>The upstream branch uses internal mandatory passes to represent consecutive actions by the same player within Stockfish's alternating-colour search. The adaptation follows the Thue–Morse sequence and implements this site's king safety, en passant, castling, and turn-based draw rules. Internal passes are not moves in the displayed game. The engine retains Stockfish's native iterative deepening, transposition table, move ordering and classical evaluation. Every level checks whether the king would be safe through the opponent’s entire next turn. The engine uses classical evaluation with NNUE disabled.</p>

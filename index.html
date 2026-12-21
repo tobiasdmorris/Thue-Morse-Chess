@@ -2574,7 +2574,11 @@
       resetSelection(); render();
     }
     $('historyFirst').onclick = () => navigateHistory(0);
-    $('historyPrev').onclick = () => navigateHistory(displayedCursor() - 1);
+    function previousPosition() {
+      if (trial && (trial.path.length || pending || selected !== -1)) return resetTry();
+      navigateHistory(displayedCursor() - 1);
+    }
+    $('historyPrev').onclick = previousPosition;
     $('historyNext').onclick = () => navigateHistory(displayedCursor() + 1);
     $('historyLive').onclick = () => navigateHistory(historyEnd());
     function orientLocalTurn(before, after) {
@@ -3140,7 +3144,8 @@
       if (thinking && !review) $('status').append(loadingText(' · Thinking'));
       $('status').classList.toggle('is-loading', thinking && !review);
       $('reviewStatus').classList.toggle('is-loading', thinking && review);
-      $('historyFirst').disabled = $('historyPrev').disabled = at === 0;
+      $('historyFirst').disabled = at === 0;
+      $('historyPrev').disabled = at === 0 && !(trial && (trial.path.length || pending || selected !== -1));
       $('historyNext').disabled = $('historyLive').disabled = at === end;
       $('historyPosition').textContent = (at ? 'Move ' + moveNumber(history[at - 1].n) + ' · ' + color(history[at - 1].t) + (at > 1 && history[at - 2].t === history[at - 1].t ? ' (2/2)' : history[at].t === history[at - 1].t ? ' (1/2)' : '') : 'Start') + (end ? ' / ' + moveNumber(history[end - 1].n) : '') + (analysisMode() ? ' · Analysis' : review || trial ? ' · Review' : ' · Live');
       $('reviewStatus').hidden = !review;
@@ -3325,7 +3330,7 @@
     function online() { return config?.mode === 'online'; }
     function onlineBlocked() {
       if (!online()) return false;
-      if (!room?.joined || !netConnected || room.result || history[cursor].t !== config.human) return true;
+      if (!room?.joined || room.playback || !netConnected || room.result || history[cursor].t !== config.human) return true;
       return netBusy && (!room.outbox.length || room.outbox.at(-1).terminal);
     }
     const positionResults = new WeakMap();
@@ -3345,7 +3350,7 @@
       $('inviteLink').value = roomUrl(room.id);
       $('roomInfo').textContent = 'You are ' + color(room.color) + ' · ' + (!netConnected ? 'Reconnecting…' : !room.joined ? 'Waiting for your friend to join' : room.opponentOnline ? 'Friend connected' : 'Friend disconnected');
       $('netError').textContent = netError;
-      const unavailable = !room.joined || netBusy || !netConnected || finished(history[cursor]).done;
+      const unavailable = !room.joined || room.playback || netBusy || !netConnected || finished(history[cursor]).done;
       $('resign').disabled = unavailable;
       const offer = finished(history[cursor]).done ? null : room.drawOffer;
       $('offerDraw').disabled = unavailable || !!offer;
@@ -3354,8 +3359,42 @@
       $('drawResponse').hidden = !offer || offer.by === room.color;
       $('acceptDraw').disabled = unavailable; $('declineDraw').disabled = unavailable;
     }
-    function acceptSnapshot(data) {
+    const opponentMoveInterval = 450;
+    async function acceptSnapshot(data) {
       if (!room || data.id !== room.id || data.moves.length < cursor) return;
+      const current = room;
+      const before = history[cursor];
+      const incoming = data.moves.length - cursor;
+      if (incoming && before.t !== config.human && !viewingHistory()) {
+        if (incoming === 2 && turn(before.n + 1) === before.t) {
+          current.playback = true;
+          try {
+            showSnapshot({ ...data, moves: data.moves.slice(0, -1), result: null, drawOffer: null });
+            await new Promise(resolve => setTimeout(resolve, opponentMoveInterval));
+          } finally {
+            current.playback = false;
+          }
+        } else if (incoming === 1 && current.firstPly === cursor) {
+          const remaining = current.secondDue - performance.now();
+          if (remaining > 0) {
+            current.playback = true;
+            try {
+              onlineInfo();
+              await new Promise(resolve => setTimeout(resolve, remaining));
+            } finally {
+              current.playback = false;
+            }
+          }
+        }
+        if (room !== current) return;
+      }
+      showSnapshot(data);
+      if (incoming === 1 && before.t !== config.human && history[cursor].t === before.t) {
+        current.firstPly = cursor;
+        current.secondDue = performance.now() + opponentMoveInterval;
+      }
+    }
+    function showSnapshot(data) {
       const changed = data.moves.length !== cursor || JSON.stringify(data.result) !== JSON.stringify(room.result);
       const metaChanged = data.joined !== room.joined || data.opponentOnline !== room.opponentOnline || !netConnected;
       Object.assign(room, data); netConnected = true; netError = '';
@@ -3367,7 +3406,7 @@
       if (generation !== netGeneration || !room) return;
       if (netBusy) { queuePoll(generation); return; }
       const { id, token } = room, revision = netRevision;
-      try { const data = await api('/' + id, token); if (generation !== netGeneration || netBusy || revision !== netRevision) return; acceptSnapshot(data); }
+      try { const data = await api('/' + id, token); if (generation !== netGeneration || netBusy || revision !== netRevision) return; await acceptSnapshot(data); }
       catch (e) { if (generation !== netGeneration || revision !== netRevision) return; netConnected = false; netError = e.message; render(); if ([403, 404].includes(e.status)) return; }
       if (generation === netGeneration) queuePoll(generation);
     }
@@ -3450,9 +3489,9 @@
     }
 
     async function sendOnline(action, offerId) {
-      if (!room || netBusy || !netConnected) return;
+      if (!room || room.playback || netBusy || !netConnected) return;
       const generation = netGeneration, { id, token } = room; netBusy = true; netRevision++; netError = ''; resetSelection(); render();
-      try { const data = await api('/' + id + '/' + action, token, offerId ? { offerId } : {}); if (generation === netGeneration) acceptSnapshot(data); }
+      try { const data = await api('/' + id + '/' + action, token, offerId ? { offerId } : {}); if (generation === netGeneration) await acceptSnapshot(data); }
       catch (e) { if (generation === netGeneration) { netError = e.message; netConnected = false; } }
       finally { if (generation === netGeneration) { netBusy = false; render(); queuePoll(generation, 0); } }
     }
@@ -3827,7 +3866,8 @@
       if (!config || event.target?.closest?.('dialog[open]') || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
       if (event.key === 'Escape' && trial && !pending) { resetTry(); return; }
       if (event.key.toLowerCase() === 'x') { if (!event.repeat) { event.preventDefault(); flipBoard(); } return; }
-      const destinations = { ArrowLeft: () => displayedCursor() - 1, ArrowRight: () => displayedCursor() + 1, ArrowUp: () => 0, ArrowDown: () => historyEnd() };
+      if (event.key === 'ArrowLeft') { event.preventDefault(); previousPosition(); return; }
+      const destinations = { ArrowRight: () => displayedCursor() + 1, ArrowUp: () => 0, ArrowDown: () => historyEnd() };
       if (Object.hasOwn(destinations, event.key)) { event.preventDefault(); navigateHistory(destinations[event.key]()); }
     }
     $('flip').onclick = () => { cancelDrag(); flipBoard(); };
