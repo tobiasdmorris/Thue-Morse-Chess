@@ -2576,13 +2576,19 @@
     function orientLocalTurn(before, after) {
       if (config?.mode === 'local' && config.autoFlip !== false && before.t !== after.t && !finished(after).done) orientBoard(after.t);
     }
-    function play(m) { if (analysisMode()) { playAnalysisMoves([uci(m)]); return; } if (online()) { if (!onlineBlocked()) sendOnline('move', m); return; } paused = false; const s = history[cursor]; history = history.slice(0, cursor + 1); const next = apply(s, m); history.push(next); cursor++; playMoveSound(s, m, next); resetSelection(); orientLocalTurn(s, next); render(); scheduleBot(); }
+    function play(m) { if (analysisMode()) { playAnalysisMoves([uci(m)]); return; } if (online()) { submitRoomMove(m); return; } paused = false; const s = history[cursor]; history = history.slice(0, cursor + 1); const next = apply(s, m); history.push(next); cursor++; playMoveSound(s, m, next); resetSelection(); orientLocalTurn(s, next); render(); scheduleBot(); }
     function choose(i) {
       if (viewingHistory()) return;
       if (trial) { chooseDefence(i); return; }
-      const s = history[cursor], moves = legal(s); if (finished(s, moves).done || pending || !config || isBotTurn() || onlineBlocked()) return; if (side(s.b[i]) === s.t) { selected = selected === i ? -1 : i; render(); return; } const choices = moves.filter(m => m[0] === selected && m[1] === i); if (choices.length > 1) { pending = choices; render(); } else if (choices.length === 1) play(choices[0]); else { selected = -1; render(); } }
+      const s = history[cursor], moves = boardMoves(s); if (finished(s, moves).done || pending || !config || isBotTurn() || onlineBlocked()) return; if (side(s.b[i]) === s.t) { selected = selected === i ? -1 : i; render(); return; } const choices = moves.filter(m => m[0] === selected && m[1] === i); if (choices.length > 1) { pending = choices; render(); } else if (choices.length === 1) play(choices[0]); else { selected = -1; render(); } }
 
     let drag = null, suppressDragClick = false, dragCancelledByRightClick = false;
+    // History entries are immutable. Reuse move generation across pointer events and repaints.
+    const moveCache = new WeakMap();
+    function boardMoves(state) {
+      if (!moveCache.has(state)) moveCache.set(state, legal(state));
+      return moveCache.get(state);
+    }
     function cancelDrag() {
       if (!drag) return;
       const previous = drag; drag = null;
@@ -2626,7 +2632,7 @@
       event.preventDefault();
       if (state !== (trial?.position ?? history[cursor]) || !dragAllowed(state)) { resetSelection(); render(); return; }
       const to = target ? Number(target.dataset.square) : -1;
-      if (to !== from && (trial ? trial.moves : legal(state)).some(m => m[0] === from && m[1] === to)) { selected = from; choose(to); }
+      if (to !== from && (trial ? trial.moves : boardMoves(state)).some(m => m[0] === from && m[1] === to)) { selected = from; choose(to); }
       else { selected = allowsClick() ? from : -1; render(); }
     }
     function interruptDrag(event) { if (drag?.pointerId === event.pointerId) { const wasActive = drag.active; cancelDrag(); if (wasActive) { suppressDragClick = true; render(); } } }
@@ -3118,10 +3124,12 @@
     function render() {
       if (drag && drag.orientation !== boardOrientation) cancelDrag();
       const at=displayedCursor(), review=viewingHistory(), end=historyEnd(), actual=history[at];
-      const options=legal(actual), st=review?status(actual,options):finished(actual,options);
+      const waiting = online() && actual.t !== config.human;
+      const options = review || waiting ? undefined : boardMoves(actual);
+      const st = review ? status(actual) : finished(actual, options);
       if (review || !st.done || !canExplain(actual)) trial=null;
       else if(trial?.root!==actual) startTrial(actual);
-      const s=trial?.position ?? actual, moves=trial?.moves ?? options;
+      const s=trial?.position ?? actual, moves=trial?.moves ?? options ?? [];
       const highlights=trial?.path.length ? {first:[],last:s.last??[]} : moveHighlights(history,at);
       const targets=new Set(review?[]:moves.filter(m=>m[0]===selected).map(m=>m[1]));
       $('status').textContent=(analysisMode()?'Analysis · ':review?'Review · ':'')+st.text;
@@ -3311,8 +3319,22 @@
       if (!response.ok) throw Object.assign(new Error(result.error || 'Request failed.'), { status: response.status }); return result;
     }
     function online() { return config?.mode === 'online'; }
-    function onlineBlocked() { return online() && (!room?.joined || !netConnected || netBusy || !!room.result || history[cursor].t !== config.human); }
-    function finished(s, moves) { return online() && room?.result ? { done: true, winner: room.result.winner, text: room.result.winner === 0 ? 'Draw — agreement.' : color(room.result.winner) + ' wins — resignation.' } : status(s, moves); }
+    function onlineBlocked() {
+      if (!online()) return false;
+      if (!room?.joined || !netConnected || room.result || history[cursor].t !== config.human) return true;
+      return netBusy && (!room.outbox.length || room.outbox.at(-1).terminal);
+    }
+    const positionResults = new WeakMap();
+    function finished(s, moves) {
+      if (online() && room?.result) {
+        const { winner } = room.result;
+        return { done: true, winner, text: winner === 0 ? 'Draw — agreement.' : color(winner) + ' wins — resignation.' };
+      }
+      if (online() && s === history[cursor] && room?.outbox.at(-1)?.terminal)
+        return { done: false, text: 'Confirming move…' };
+      if (!positionResults.has(s)) positionResults.set(s, status(s, moves));
+      return positionResults.get(s);
+    }
     function onlineInfo() {
       $('roomPanel').hidden = !online(); $('undo').hidden = online(); $('resign').hidden = !online(); $('offerDraw').hidden = !online();
       if (!online() || !room) return;
@@ -3346,7 +3368,7 @@
       if (generation === netGeneration) queuePoll(generation);
     }
     function openRoom(data, token) {
-      cancelBot(); netGeneration++; clearTimeout(pollTimer); room = { ...data, token }; storeToken(data.id, token); setHash(data.id); netConnected = true; netBusy = false; netError = '';
+      cancelBot(); netGeneration++; clearTimeout(pollTimer); room = { ...data, token, outbox: [] }; storeToken(data.id, token); setHash(data.id); netConnected = true; netBusy = false; netError = '';
       config = { mode: 'online', human: data.color }; shownResult = null; history = [start()]; cursor = 0; reviewCursor = null; resetSelection(); paused = false; engineDetail = '';
       for (const m of data.moves) { const s = history[cursor]; const found = legal(s).find(x => x.every((v, i) => v === m[i])); if (!found) throw new Error('Invalid room history.'); history.push(apply(s, found)); cursor++; }
       $('setup').hidden = true; $('layout').hidden = false; orientBoard(data.color); render(); queuePoll(netGeneration);
@@ -3370,10 +3392,63 @@
         setupFields();
       }
     }
-    async function sendOnline(action, move, offerId) {
+    function submitRoomMove(move) {
+      if (onlineBlocked() || viewingHistory()) return;
+      const before = history[cursor];
+      if (finished(before).done || !boardMoves(before).some(m => m.every((v, i) => v === move[i]))) return;
+      const next = apply(before, move);
+      const terminal = finished(next).done;
+      room.outbox.push({ ply: before.n, move, terminal });
+      history.push(next);
+      cursor++;
+      resetSelection();
+      if (!terminal) playMoveSound(before, move, next);
+      if (netBusy) render();
+      else flushRoomMoves();
+    }
+
+    async function flushRoomMoves() {
+      const generation = netGeneration, { id, token, outbox } = room;
+      netBusy = true;
+      netRevision++;
+      netError = '';
+      clearTimeout(pollTimer);
+      try {
+        render();
+        // Keep room.moves at the last confirmed ply, even during a fast double turn.
+        while (outbox.length) {
+          const { ply, move, terminal } = outbox[0];
+          const data = await api('/' + id + '/move', token, { ply, move });
+          if (generation !== netGeneration) return;
+          if (data.id !== id || data.moves.length !== ply + 1 ||
+              !move.every((value, i) => data.moves[ply][i] === value))
+            throw new Error('Position changed. Synchronising…');
+          Object.assign(room, data);
+          outbox.shift();
+          if (terminal) playMoveSound(history[ply], move, history[ply + 1]);
+        }
+      } catch (error) {
+        if (generation !== netGeneration) return;
+        outbox.length = 0;
+        cursor = room.moves.length;
+        history.length = cursor + 1;
+        reviewCursor = null;
+        resetSelection();
+        netConnected = false;
+        netError = error.message;
+      } finally {
+        if (generation === netGeneration) {
+          netBusy = false;
+          render();
+          queuePoll(generation, 0);
+        }
+      }
+    }
+
+    async function sendOnline(action, offerId) {
       if (!room || netBusy || !netConnected) return;
       const generation = netGeneration, { id, token } = room; netBusy = true; netRevision++; netError = ''; resetSelection(); render();
-      try { const data = await api('/' + id + '/' + action, token, action === 'move' ? { ply: history[cursor].n, move } : offerId ? { offerId } : {}); if (generation === netGeneration) acceptSnapshot(data); }
+      try { const data = await api('/' + id + '/' + action, token, offerId ? { offerId } : {}); if (generation === netGeneration) acceptSnapshot(data); }
       catch (e) { if (generation === netGeneration) { netError = e.message; netConnected = false; } }
       finally { if (generation === netGeneration) { netBusy = false; render(); queuePoll(generation, 0); } }
     }
@@ -3756,8 +3831,8 @@
     $('joinRoom').onclick = () => { const raw = $('joinId').value.trim(); const id = raw.match(/#room=([a-f0-9]{32})$/)?.[1] || raw; enterRoom(id || inviteId() || 'invalid'); };
     $('copyInvite').onclick = async () => { try { await navigator.clipboard.writeText($('inviteLink').value); $('netError').textContent = 'Invitation copied.'; } catch { $('inviteLink').select(); $('netError').textContent = 'Copy the selected invitation link.'; } };
     $('offerDraw').onclick = () => sendOnline('offer-draw');
-    $('acceptDraw').onclick = () => sendOnline('accept-draw', null, room?.drawOffer?.id);
-    $('declineDraw').onclick = () => sendOnline('decline-draw', null, room?.drawOffer?.id);
+    $('acceptDraw').onclick = () => sendOnline('accept-draw', room?.drawOffer?.id);
+    $('declineDraw').onclick = () => sendOnline('decline-draw', room?.drawOffer?.id);
     $('resign').onclick = () => { if (confirm('Resign this game?')) sendOnline('resign'); };
     function initPositionEditor(){
       const dialog=$('positionEditor'),board=$('peBoard'),strip=$('peStrip'),scroll=$('peScroll');
