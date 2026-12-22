@@ -1066,7 +1066,7 @@
       border-color: transparent
     }
 
-    #drawResponse[hidden] {
+    #drawResponse[hidden], #rematchResponse[hidden] {
       display: none
     }
 
@@ -1988,6 +1988,10 @@
           <p id="drawStatus" aria-live="polite" hidden></p>
           <div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button
               id="declineDraw">Decline draw</button></div>
+          <div id="rematchResponse" hidden>
+            <p id="pendingRematchStatus" role="status"></p>
+            <div class="actions" id="pendingRematchActions"></div>
+          </div>
           <p id="netError" class="muted" aria-live="polite"></p>
         </section>
         <p id="engine" class="engine" aria-live="polite"></p>
@@ -3429,15 +3433,21 @@
     }
     function updateRematch() {
       const visible = online() && room?.joined && finished(history[cursor]).done;
+      const requestPending = !!(visible && room.rematch);
+      const controls = $('roomRematch');
+      const destination = requestPending ? $('pendingRematchActions') : $('restart').parentElement;
+      if (controls.parentElement !== destination) destination.prepend(controls);
+      $('rematchResponse').hidden = !requestPending;
+      $('roomRematchStatus').hidden = requestPending || !visible;
       for (const id of rematchPanels) {
         $(id).hidden = !visible;
-        const label = $(id + 'Status');
+        const label = requestPending && id === 'roomRematch' ? $('pendingRematchStatus') : $(id + 'Status');
         if (!visible) { label.hidden = true; continue; }
         const offer = room.rematch;
         const mine = offer?.by === room.color;
         const message = netError || (!netConnected ? 'Reconnecting…' :
           mine ? 'Waiting for your friend…' :
-          offer ? 'Rematch? Play again with colours swapped.' : '');
+          offer ? 'Your friend wants a rematch. Colours will swap.' : '');
         label.hidden = !message;
         if (label.textContent !== message) label.textContent = message;
         const play = $(id + 'Play'), dismiss = $(id + 'Dismiss');
