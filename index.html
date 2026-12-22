@@ -2078,9 +2078,13 @@
             <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3+; Nc6 *. Paste a record or open a .tpgn file.</p>
             <textarea id="analysisImport" aria-label="TPGN game record" placeholder="1. e4; e5, d5 *"
               spellcheck="false"></textarea>
-            <div class="actions"><button id="analysisLoad">Load TPGN</button><button id="analysisOpenFile">Open
-                .tpgn</button><input id="analysisTpgnFile" type="file" accept=".tpgn,text/plain" hidden><button
-                id="analysisExport">Download .tpgn</button><button id="analysisNotation">Copy TPGN</button></div>
+            <div class="actions">
+              <button id="analysisOpenFile">Import .tpgn</button>
+              <input id="analysisTpgnFile" type="file" accept=".tpgn,text/plain" hidden>
+              <button id="analysisExport">Export .tpgn</button>
+              <button id="analysisLoad">Load game</button>
+              <button id="analysisNotation">Copy game</button>
+            </div>
           </details>
           <p id="analysisMessage" class="muted" aria-live="polite"></p>
         </section>
@@ -2182,7 +2186,7 @@
           <option value="click">Click-to-move only</option>
         </select></label>
       <label class="settings-toggle">Show legal moves<input type="checkbox" id="hints" checked></label>
-      <label class="settings-toggle">Show threat arrows for double-turn checks<input type="checkbox" id="threatArrows"></label>
+      <label class="settings-toggle">Show threat arrows for double-turn checks<input type="checkbox" id="threatArrows" checked></label>
       <label class="settings-toggle">Sounds<input type="checkbox" id="soundEffects" checked></label>
     </div>
     <p class="settings-credits"><a href="https://www.flaticon.com/free-animated-icon/research_15401503" target="_blank" rel="noopener noreferrer">Multiplayer loading icon adapted from Research on Flaticon</a></p>
@@ -2476,10 +2480,10 @@
     })));
     const PIECE_SETS = { "cburnett": ["CBurnett", "Colin M. L. Burnett", "GPL-2.0-or-later"], "merida": ["Merida", "Armando Hernandez Marroquin", "GPL-2.0-or-later"], "staunty": ["Staunty", "sadsnake1", "CC BY-NC-SA 4.0"], "maestro": ["Maestro", "sadsnake1", "CC BY-NC-SA 4.0"], "chessnut": ["Chessnut", "Alexis Luengas", "Apache 2.0"], "cardinal": ["Cardinal", "sadsnake1", "CC BY-NC-SA 4.0"], "gioco": ["Gioco", "sadsnake1", "CC BY-NC-SA 4.0"], "tatiana": ["Tatiana", "sadsnake1", "CC BY-NC-SA 4.0"], "spatial": ["Spatial", "Maurizio Monge", "MIT"], "fantasy": ["Fantasy", "Maurizio Monge", "MIT"], "celtic": ["Celtic", "Maurizio Monge", "MIT"], "rhosgfx": ["RhosGFX", "RhosGFX", "CC0 1.0"] };
     const BOARD_THEMES = { "brown": ["#f0d9b5", "#b58863"], "green": ["#eeeed2", "#769656"], "blue": ["#dee3e6", "#8ca2ad"], "grey": ["#e8e8e8", "#999999"], "walnut": ["#e3c9a6", "#906346"], "slate": ["#d8e0e6", "#64798c"], "sand": ["#f4e8d4", "#c4a16b"], "purple": ["#e7dff0", "#947aa9"], "olive": ["#e9e6c9", "#8b9060"], "rose": ["#f4e2de", "#bd8a87"] };
-    const DEFAULT_SETTINGS = Object.freeze({ pieces: 'cburnett', theme: 'brown', input: 'both', coordinates: 'inside', boardSize: 600, notation: 'algebraic', hints: true, threatArrows: false, sound: true });
+    const DEFAULT_SETTINGS = Object.freeze({ pieces: 'cburnett', theme: 'brown', input: 'both', coordinates: 'inside', boardSize: 600, notation: 'algebraic', hints: true, threatArrows: true, sound: true });
     const SETTINGS_KEY = 'tm-chess-settings-v1';
     function normalizeBoardSize(value) { return typeof value === 'number' && Number.isFinite(value) ? Math.max(280, Math.min(1100, Math.round(value))) : DEFAULT_SETTINGS.boardSize; }
-    function normalizeSettings(value) { return { pieces: Object.hasOwn(PIECE_SETS, value?.pieces) ? value.pieces : DEFAULT_SETTINGS.pieces, theme: Object.hasOwn(BOARD_THEMES, value?.theme) ? value.theme : DEFAULT_SETTINGS.theme, input: ['both', 'click', 'drag'].includes(value?.input) ? value.input : DEFAULT_SETTINGS.input, coordinates: ['inside', 'outside', 'off'].includes(value?.coordinates) ? value.coordinates : DEFAULT_SETTINGS.coordinates, boardSize: normalizeBoardSize(value?.boardSize), notation: value?.notation === 'figurine' ? 'figurine' : 'algebraic', hints: value?.hints !== false, threatArrows: value?.threatArrows === true, sound: value?.sound !== false }; }
+    function normalizeSettings(value) { return { pieces: Object.hasOwn(PIECE_SETS, value?.pieces) ? value.pieces : DEFAULT_SETTINGS.pieces, theme: Object.hasOwn(BOARD_THEMES, value?.theme) ? value.theme : DEFAULT_SETTINGS.theme, input: ['both', 'click', 'drag'].includes(value?.input) ? value.input : DEFAULT_SETTINGS.input, coordinates: ['inside', 'outside', 'off'].includes(value?.coordinates) ? value.coordinates : DEFAULT_SETTINGS.coordinates, boardSize: normalizeBoardSize(value?.boardSize), notation: value?.notation === 'figurine' ? 'figurine' : 'algebraic', hints: value?.hints !== false, threatArrows: value?.threatArrows !== false, sound: value?.sound !== false }; }
     function loadSettings() { try { return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY))); } catch { return { ...DEFAULT_SETTINGS }; } }
     let preferences = loadSettings();
     // MOVE SOUNDS START
@@ -2760,8 +2764,9 @@
       warningAnimation.onfinish = event => {
         if (warningAnimation === event.target) square.classList.remove('check-warning');
       };
-      if (preferences.threatArrows) {
-        line.forEach((m, i) => arrow(m, i + 1, i === line.length - 1));
+      const handover = state.n + (turn(state.n + 1) === state.t ? 2 : 1);
+      if (preferences.threatArrows && turn(handover + 1) === -state.t) {
+        line.forEach((m, i) => arrow(m, i + 1));
         const paths = $('paths');
         const frames = reduced ? [{opacity: 1}, {opacity: 1}] : [
           {opacity: 0}, {opacity: 1, offset: .12}, {opacity: .42, offset: .28},
@@ -3007,10 +3012,10 @@
         const x=(i&7)*100+50,y=(i>>4)*100+50;
         return boardOrientation===1?[x,y]:[800-x,800-y];
       }
-      function arrow(m,number,final){
+      function arrow(m,number){
         const [x,y]=point(m[0]),[u,v]=point(m[1]);
         const length=Math.hypot(u-x,v-y),dx=(u-x)/length,dy=(v-y)/length;
-        const ink=final?'#e8bc19':'#4285d4',a=u-25*dx,b=v-25*dy;
+        const ink=number===2?'#e8bc19':'#4285d4',a=u-25*dx,b=v-25*dy;
         const cx=x+dx*length*.47,cy=y+dy*length*.47;
         $('paths').insertAdjacentHTML('beforeend',`<path d="M${x+dx*26} ${y+dy*26} L${a-16*dx} ${b-16*dy}" stroke="white" stroke-opacity=".84" stroke-width="19" stroke-linecap="round"/>
           <path d="M${x+dx*26} ${y+dy*26} L${a-16*dx} ${b-16*dy}" stroke="${ink}" stroke-width="12" stroke-linecap="round"/>
@@ -3089,7 +3094,7 @@
       help.textContent=step===line.length?'The king would be captured.':line.length===1?'The king is still in check.':color(end.t)+' can play both moves before '+color(root.t)+' can reply.';
       $('stepTry').textContent=step===line.length?'Replay':labelLine(position,[line[step]]);
       $('otherRoute').textContent='Another reply ('+(index+1)+'/'+replies.length+')';
-      line.forEach((m,i)=>{if(i>=step)arrow(m,i+1,i===line.length-1)});
+      line.forEach((m,i)=>{if(i>=step)arrow(m,i+1)});
     }
     $('resetTry').onclick=resetTry;
     $('stepTry').onclick=()=>{
@@ -3255,12 +3260,15 @@
       }
     });
     function moveHighlights(states, at) {
-      const s = states[at];
       if (at === 0) return { first: [], last: [] };
-      const moved = states[at - 1].t;
-      if (s.t === moved) return { first: s.last ?? [], last: [] };
-      const first = at >= 2 && states[at - 2].t === moved ? states[at - 1].last ?? [] : [];
-      return { first, last: s.last ?? [] };
+      const { n, last } = states[at];
+      const second = n >= 2 && turn(n - 2) === turn(n - 1);
+      if (!second) return { first: last ?? [], last: [] };
+      return { first: states[at - 1].last ?? [], last: last ?? [] };
+    }
+    function trialHighlights({ path, replies, index, step }) {
+      const moves = step ? replies[index].slice(0, step) : path;
+      return { first: moves[0].slice(0, 2), last: moves[1]?.slice(0, 2) ?? [] };
     }
     // Move numbering counts White turn starts; a turn may contain two real plies.
     const moveNumbers = [1];
@@ -3346,7 +3354,7 @@
       if (review || !st.done || !canExplain(actual)) trial=null;
       else if(trial?.root!==actual) startTrial(actual);
       const s=trial?.position ?? actual, moves=trial?.moves ?? options ?? [];
-      const highlights=trial?.path.length ? {first:[],last:s.last??[]} : moveHighlights(history,at);
+      const highlights=trial?.path.length ? trialHighlights(trial) : moveHighlights(history,at);
       const targets=new Set(review?[]:moves.filter(m=>m[0]===selected).map(m=>m[1]));
       $('status').textContent=(analysisMode()?'Analysis · ':review?'Review · ':'')+st.text;
       if (thinking && !review) $('status').append(loadingText(' · Thinking'));
