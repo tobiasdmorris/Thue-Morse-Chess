@@ -741,6 +741,15 @@ test('illustrations contain the correct pieces, legal move sequences and termina
      }
      assert.ok(attr('position'),`Missing position metadata: ${title}`);
      assert.deepEqual(pieces,parsePlacement(attr('position')),title);
+     if(attr('diagram')==='static'){
+       assert.ok(!Object.values(pieces).some(p=>p==='K'||p==='k'),title);
+       assert.equal(attr('castling'),'0',title);
+       assert.equal(attr('ep'),'',title);
+       assert.equal(attr('line'),'',title);
+       assert.equal(attr('alternatives'),undefined,title);
+       assert.equal(attr('result'),undefined,title);
+       continue;
+     }
      assert.equal(Object.values(pieces).filter(p=>p==='K').length,1,title);
      assert.equal(Object.values(pieces).filter(p=>p==='k').length,1,title);
      assert.match(attr('ply')??'',/^\d+$/,title);assert.ok(Number.isSafeInteger(Number(attr('ply'))),title);
