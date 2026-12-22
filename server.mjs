@@ -42,7 +42,7 @@ function snapshot(room, player) {
   player.seen = now;
   room.updated = now;
   const opponent = room.players.find(p => p !== player);
-  return {id:room.id, game:room.game, rematch:room.rematch, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result, drawOffer:room.drawOffer};
+  return {id:room.id, game:room.game, undoVersion:room.undoVersion, rematch:room.rematch, color:player.color, joined:!!opponent, opponentOnline:!!opponent && now-opponent.seen<15000, moves:room.moves, result:room.result, drawOffer:room.drawOffer};
 }
 const publicFiles = new Map([
   ['/rules',['pages/rules.html','text/html; charset=utf-8']],
@@ -110,10 +110,10 @@ export function createApp({frontend='', redirect=false}={}) {
         if(existing){send(res,200,snapshot(existing,existing.players[0]));return;}
         if(rooms.size>=1000)throw error(503,'Room capacity reached.');
         const player={token,color:data.color==='random'?(randomBytes(1)[0]%2?1:-1):data.color,seen:Date.now()};
-        const room={id:secret(),players:[player],game:1,rematch:null,moves:[],position:start(),result:null,drawOffer:null,updated:Date.now()};
+        const room={id:secret(),players:[player],game:1,undoVersion:0,rematch:null,moves:[],position:start(),result:null,drawOffer:null,updated:Date.now()};
         rooms.set(room.id,room);send(res,201,snapshot(room,player));return;
       }
-      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|rematch|dismiss-rematch|move|resign|offer-draw|accept-draw|decline-draw))?$/);
+      const match=path.match(/^\/api\/rooms\/([a-f0-9]{32})(?:\/(join|rematch|dismiss-rematch|undo|move|resign|offer-draw|accept-draw|decline-draw))?$/);
       if(!match)throw error(404,'Not found.');
       cleanRooms();
       const room=rooms.get(match[1]);if(!room)throw error(404,'Room expired or does not exist.');
@@ -125,7 +125,7 @@ export function createApp({frontend='', redirect=false}={}) {
       }
       const player=room.players.find(p=>p.token===token);if(!player)throw error(403,'Not a player in this room.');
       if(!action && req.method==='GET'){send(res,200,snapshot(room,player));return;}
-      if(req.method!=='POST'||!['rematch','dismiss-rematch','move','resign','offer-draw','accept-draw','decline-draw'].includes(action))throw error(405,'Method not allowed.');
+      if(req.method!=='POST'||!['rematch','dismiss-rematch','undo','move','resign','offer-draw','accept-draw','decline-draw'].includes(action))throw error(405,'Method not allowed.');
       const data=await body(req);
       if(room.players.length!==2)throw error(409,'Waiting for the second player.');
       // Clients predating rematches may only submit actions for the first game.
@@ -146,7 +146,7 @@ export function createApp({frontend='', redirect=false}={}) {
             throw error(409,'That rematch request has expired.');
           room.game++;
           for (const p of room.players) p.color = -p.color;
-          Object.assign(room,{moves:[],position:start(),result:null,drawOffer:null,rematch:null});
+          Object.assign(room,{moves:[],position:start(),result:null,drawOffer:null,rematch:null,undoVersion:0,turnStart:null});
         }
         send(res,200,snapshot(room,player));
         return;
@@ -166,10 +166,25 @@ export function createApp({frontend='', redirect=false}={}) {
       }
       if(!data || data.ply!==room.position.n)throw error(409,'Position changed. Refresh and retry.');
       if(room.position.t!==player.color)throw error(403,'It is not your turn.');
+      if ((data.undoVersion ?? 0) !== room.undoVersion) throw error(409,'Position changed. Refresh and retry.');
+      if (action === 'undo') {
+        if (!room.turnStart || room.turnStart.t !== player.color || room.turnStart.n + 1 !== room.position.n)
+          throw error(409,'Only the first move of your current double turn can be undone.');
+        room.position = room.turnStart;
+        room.turnStart = null;
+        room.moves.pop();
+        room.undoVersion++;
+        room.drawOffer = null;
+        send(res,200,snapshot(room,player));
+        return;
+      }
       if(!Array.isArray(data.move)||data.move.length!==4)throw error(400,'Invalid move.');
       const move=legal(room.position).find(m=>m.every((v,i)=>v===data.move[i]));
       if(!move)throw error(400,'Illegal move.');
-      room.position=apply(room.position,move);room.moves.push(move);
+      const before = room.position;
+      room.position = apply(before,move);
+      room.turnStart = before.t === room.position.t ? before : null;
+      room.moves.push(move);
       if(room.drawOffer?.by===-player.color||status(room.position).done)room.drawOffer=null;
       send(res,200,snapshot(room,player));
     }catch(e){if(!res.headersSent)send(res,e.code && Number.isInteger(e.code)?e.code:500,{error:e.code && Number.isInteger(e.code)?e.message:'Server error.'});else res.end();}

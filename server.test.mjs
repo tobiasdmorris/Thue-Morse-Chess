@@ -944,3 +944,43 @@ test('same-room rematches require two players, swap sides and isolate games',asy
  await request(b,'/dismiss-rematch',{game:3,offerId:offer.rematch.id});
  assert.equal((await request(w,'')).rematch,null);
 });
+
+test('online undo restores the first ply only while its owner still has the move',async t=>{
+ const server=createApp();
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>server.close());
+ let url='http://127.0.0.1:'+server.address().port+'/api/rooms';
+ const white=token(),black=token();
+ async function post(who,action,body,expected=200){
+   const r=await fetch(url+action,{method:'POST',headers:{Authorization:'Bearer '+who,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const state=await r.json();
+   assert.equal(r.status,expected,JSON.stringify(state));
+   return state;
+ }
+ url+='/'+(await post(white,'',{color:1},201)).id;
+ await post(black,'/join',{});
+ await post(white,'/undo',{ply:0},409);
+ await post(white,'/move',{ply:0,move:move('e2','e4')});
+ await post(black,'/undo',{ply:1},409);
+ await post(black,'/move',{ply:1,move:move('d7','d5')});
+ await post(white,'/undo',{ply:2},403);
+ await post(token(),'/undo',{ply:2},403);
+ const restored=await post(black,'/undo',{ply:2,undoVersion:0});
+ assert.deepEqual(restored.moves,[move('e2','e4')]);
+ assert.equal(restored.undoVersion,1);
+ await post(black,'/undo',{ply:1,undoVersion:1},409);
+ await post(black,'/move',{ply:1,undoVersion:1,move:move('e7','e5')});
+ await post(black,'/undo',{ply:2,undoVersion:0},409);
+ await post(black,'/move',{ply:2,undoVersion:0,move:move('g8','f6')},409);
+ await post(black,'/move',{ply:2,undoVersion:1,move:move('g8','f6')});
+ await post(white,'/undo',{ply:3,undoVersion:1},409);
+ await post(black,'/undo',{ply:3,undoVersion:1},403);
+ await post(white,'/move',{ply:3,undoVersion:1,move:move('b1','c3')});
+ await post(black,'/move',{ply:4,undoVersion:1,move:move('b8','c6')});
+ await post(white,'/move',{ply:5,undoVersion:1,move:move('g1','f3')});
+ const again=await post(white,'/undo',{ply:6,undoVersion:1});
+ assert.equal(again.moves.length,5);
+ await post(white,'/move',{ply:5,undoVersion:2,move:move('g1','f3')});
+ await post(black,'/resign',{});
+ await post(white,'/undo',{ply:6,undoVersion:2},409);
+});

@@ -3361,7 +3361,7 @@
       shownResult = null; history = [start()]; cursor = 0; reviewCursor = null; paused = false; engineDetail = ''; resetSelection(); orientBoard(mode === 'local' ? 1 : config.human);
       $('setup').hidden = true; $('layout').hidden = false; render(); scheduleBot();
     };
-    $('undo').onclick = () => { if (!viewingHistory() && !online() && cursor > 0) { cancelBot(); const before = history[cursor]; cursor--; paused = config.mode !== 'local'; resetSelection(); orientLocalTurn(before, history[cursor]); render(); } };
+    $('undo').onclick = () => { if (online()) return undoRoomMove(); if (!viewingHistory() && cursor > 0) { cancelBot(); const before = history[cursor]; cursor--; paused = config.mode !== 'local'; resetSelection(); orientLocalTurn(before, history[cursor]); render(); } };
     $('resume').onclick = () => { paused = false; render(); scheduleBot(); };
     $('restart').onclick = () => { trial=null; cancelDrag(); stopAnalysis(); if (analysisMode()) { window.history.replaceState(null, '', location.pathname + location.search); originalAnalysis = null; } if (online()) { if (!finished(history[cursor]).done && !confirm('Leave this room? You can reconnect using its invitation link in this tab.')) return; leaveRoom(); } cancelBot(); config = null; shownResult = null; if ($('resultDialog').open) $('resultDialog').close(); $('layout').hidden = true; $('setup').hidden = false; setupFields(); };
     $('homeButton').onclick = () => { if (!$('layout').hidden) $('restart').click(); };
@@ -3460,7 +3460,7 @@
     }
     function onlineInfo() {
       updateRematch();
-      $('roomPanel').hidden = !online(); $('undo').hidden = online(); $('resign').hidden = !online(); $('offerDraw').hidden = !online();
+      $('roomPanel').hidden = !online(); $('undo').hidden = online() && !canUndoRoomMove(); $('resign').hidden = !online(); $('offerDraw').hidden = !online();
       if (!online() || !room) return;
       $('inviteLink').value = roomUrl(room.id);
       $('roomInfo').textContent = 'You are ' + color(room.color) + ' · ' + (!netConnected ? 'Reconnecting…' : !room.joined ? 'Waiting for your friend to join' : room.opponentOnline ? 'Friend connected' : 'Friend disconnected');
@@ -3486,7 +3486,18 @@
         openRoom(data, room.token);
         return;
       }
-      if (data.moves.length < cursor) return;
+      // An undo and replacement may arrive in one poll, even at the same ply.
+      if ((data.undoVersion ?? 0) < (room.undoVersion ?? 0)) return;
+      if ((data.undoVersion ?? 0) > (room.undoVersion ?? 0)) {
+        let shared = 0;
+        while (shared < cursor && shared < data.moves.length &&
+               room.moves[shared].every((v,i) => data.moves[shared][i] === v)) shared++;
+        history.length = shared + 1;
+        cursor = shared;
+        if (reviewCursor !== null && reviewCursor >= shared) reviewCursor = null;
+        room.firstPly = null;
+        resetSelection();
+      } else if (data.moves.length < cursor) return;
       const current = room;
       const before = history[cursor];
       const incoming = data.moves.length - cursor;
@@ -3520,7 +3531,7 @@
       }
     }
     function showSnapshot(data) {
-      const changed = data.moves.length !== cursor || JSON.stringify(data.result) !== JSON.stringify(room.result);
+      const changed = data.undoVersion !== room.undoVersion || data.moves.length !== cursor || JSON.stringify(data.result) !== JSON.stringify(room.result);
       const metaChanged = data.joined !== room.joined || data.opponentOnline !== room.opponentOnline || !netConnected;
       Object.assign(room, data); netConnected = true; netError = '';
       if (changed) { while (cursor < data.moves.length) { const s = history[cursor]; const m = legal(s).find(m => m.every((v, i) => v === data.moves[cursor][i])); if (!m) throw new Error('Server move history is inconsistent.'); const next = apply(s, m); history.push(next); cursor++; if (cursor === data.moves.length) playMoveSound(s, m, next); } resetSelection(); }
@@ -3538,7 +3549,7 @@
     function openRoom(data, token) {
       cancelBot(); netGeneration++; clearTimeout(pollTimer); room = { ...data, token, outbox: [] }; storeToken(data.id, token); setHash(data.id); netConnected = true; netBusy = false; netError = '';
       config = { mode: 'online', human: data.color }; shownResult = null; history = [start()]; cursor = 0; reviewCursor = null; resetSelection(); paused = false; engineDetail = '';
-      for (const m of data.moves) { const s = history[cursor]; const found = legal(s).find(x => x.every((v, i) => v === m[i])); if (!found) throw new Error('Invalid room history.'); history.push(apply(s, found)); cursor++; }
+      history = confirmedHistory(data.moves); cursor = history.length - 1;
       $('setup').hidden = true; $('layout').hidden = false; orientBoard(data.color); render(); queuePoll(netGeneration);
     }
     async function enterRoom(joinId = '') {
@@ -3559,6 +3570,30 @@
         setupBusy = false;
         setupFields();
       }
+    }
+    function canUndoRoomMove() {
+      return online() && Number.isInteger(room?.undoVersion) && !onlineBlocked() &&
+        !viewingHistory() && cursor > 0 && history[cursor - 1].t === config.human &&
+        !finished(history[cursor]).done;
+    }
+    function undoRoomMove() {
+      if (!canUndoRoomMove()) return;
+      room.outbox.push({ ply: cursor, undo: true });
+      history.pop();
+      cursor--;
+      resetSelection();
+      if (netBusy) render();
+      else flushRoomMoves();
+    }
+    function confirmedHistory(moves) {
+      const states = [start()];
+      for (const move of moves) {
+        const state = states.at(-1);
+        const found = legal(state).find(m => m.every((v, i) => v === move[i]));
+        if (!found) throw new Error('Invalid room history.');
+        states.push(apply(state, found));
+      }
+      return states;
     }
     function submitRoomMove(move) {
       if (onlineBlocked() || viewingHistory()) return;
@@ -3585,11 +3620,13 @@
         render();
         // Keep room.moves at the last confirmed ply, even during a fast double turn.
         while (outbox.length) {
-          const { ply, move, terminal } = outbox[0];
-          const data = await api('/' + id + '/move', token, { ply, move, game: room.game });
+          const { ply, move, terminal, undo } = outbox[0];
+          const { game, undoVersion } = room;
+          const data = await api('/' + id + (undo ? '/undo' : '/move'), token, { ply, move, game, undoVersion });
           if (generation !== netGeneration) return;
-          if (data.id !== id || data.moves.length !== ply + 1 ||
-              !move.every((value, i) => data.moves[ply][i] === value))
+          if (data.id !== id || data.game !== game || data.moves.length !== ply + (undo ? -1 : 1) ||
+              (undo ? data.undoVersion !== undoVersion + 1 :
+                !move.every((value, i) => data.moves[ply][i] === value)))
             throw new Error('Position changed. Synchronising…');
           Object.assign(room, data);
           outbox.shift();
@@ -3598,8 +3635,8 @@
       } catch (error) {
         if (generation !== netGeneration) return;
         outbox.length = 0;
-        cursor = room.moves.length;
-        history.length = cursor + 1;
+        history = confirmedHistory(room.moves);
+        cursor = history.length - 1;
         reviewCursor = null;
         resetSelection();
         netConnected = false;
