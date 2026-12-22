@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://play-thue-morse-chess.onrender.com/sitemap.xml
+Sitemap: https://thue-morse-chess.onrender.com/sitemap.xml
