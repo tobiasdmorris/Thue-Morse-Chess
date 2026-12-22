@@ -583,7 +583,7 @@ test('homepage serves descriptive search metadata and visible game description w
  assert.equal(response.status,200);
  assert.match(response.headers.get('content-type'),/text\/html/);
  const html=await response.text();
- assert.match(html,/<title>Thue-Morse Chess – Play Online &amp; Analysis Board<\/title>/);
+ assert.match(html,/<title>Play Thue-Morse Chess<\/title>/);
  const meta=markupTags(html,'meta');
  assert.match(meta.find(m=>m.name==='description')?.content,/^Play Thue-Morse chess online.+/);
  assert.equal(meta.find(m=>m.name==='robots')?.content,'index, follow');
