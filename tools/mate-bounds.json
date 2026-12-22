@@ -1,0 +1,59 @@
+{
+  "method": "Original 500 games per pair. Scores for the higher level. Unchanged decisions keep the original result, newly found mate wins, any other possible change counts as a loss for minimum and a win for maximum. Conditional on the archived engine proposals and random seeds. Not a new tournament.",
+  "bounds": [
+    {
+      "pair": [
+        8,
+        9
+      ],
+      "games": 500,
+      "minimum": 84,
+      "maximum": 468
+    },
+    {
+      "pair": [
+        9,
+        10
+      ],
+      "games": 500,
+      "minimum": 134,
+      "maximum": 453
+    },
+    {
+      "pair": [
+        10,
+        11
+      ],
+      "games": 500,
+      "minimum": 229,
+      "maximum": 430
+    },
+    {
+      "pair": [
+        11,
+        12
+      ],
+      "games": 500,
+      "minimum": 271,
+      "maximum": 420
+    },
+    {
+      "pair": [
+        12,
+        13
+      ],
+      "games": 500,
+      "minimum": 294,
+      "maximum": 394
+    },
+    {
+      "pair": [
+        13,
+        14
+      ],
+      "games": 500,
+      "minimum": 345.5,
+      "maximum": 394.5
+    }
+  ]
+}

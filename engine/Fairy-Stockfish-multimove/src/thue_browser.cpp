@@ -149,7 +149,24 @@ std::string protectTurn(const std::string& history, const std::string& proposed,
             played.push_back(skip);
         }
     }
-    if (played.empty() || p.tm_second() || tactics::won(p)) return proposed;
+    if (played.empty() || p.tm_second()) return proposed;
+    if (tactics::won(p)) {
+        if (!(flags & 8)) return proposed;
+        for (auto m = played.rbegin(); m != played.rend(); ++m) p.undo_move(*m);
+        // Skip a mate only if a non-terminal alternative avoids an immediate loss.
+        // On double turns prefer to keep the engine's first submove.
+        tactics::Turn alternative;
+        auto consider = [&](tactics::Turn candidate) {
+            tactics::Turn reply;
+            if (p.tm_draw() || !p.tm_has_legal_move() || tactics::mate(p, reply)) return false;
+            alternative = candidate;
+            return true;
+        };
+        if (played.size() > 1 && tactics::each(p, [&](tactics::Turn t) {
+                return t.first == played.front() && consider(t);
+            })) return encode(alternative);
+        return tactics::each(p, consider) ? encode(alternative) : proposed;
+    }
     tactics::Turn win;
     const bool unsafe = (flags & 6) && tactics::mate(p, win);
     if (!unsafe && !(flags & 1)) return proposed;

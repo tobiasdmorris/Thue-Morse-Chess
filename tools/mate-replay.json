@@ -1,0 +1,131 @@
+{
+  "method": "In-sample check on all archived mate opportunities using the original turn seeds. Only levels 8-14 included in defensive corrections. Each decision tested on its original position.",
+  "stats": [
+    {
+      "level": 1,
+      "possible": 6184,
+      "missed": 4745,
+      "protected": 1314,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 2,
+      "possible": 12728,
+      "missed": 8236,
+      "protected": 4010,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 3,
+      "possible": 9312,
+      "missed": 5127,
+      "protected": 3676,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 4,
+      "possible": 5287,
+      "missed": 2467,
+      "protected": 2345,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 5,
+      "possible": 3306,
+      "missed": 1365,
+      "protected": 1451,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 6,
+      "possible": 1800,
+      "missed": 629,
+      "protected": 640,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 7,
+      "possible": 1023,
+      "missed": 307,
+      "protected": 245,
+      "overlooked": 0,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 8,
+      "possible": 719,
+      "missed": 182,
+      "protected": 11,
+      "overlooked": 0,
+      "ordinaryCorrections": 447,
+      "uniqueCorrections": 7
+    },
+    {
+      "level": 9,
+      "possible": 537,
+      "missed": 118,
+      "protected": 0,
+      "overlooked": 70,
+      "ordinaryCorrections": 372,
+      "uniqueCorrections": 3
+    },
+    {
+      "level": 10,
+      "possible": 532,
+      "missed": 85,
+      "protected": 0,
+      "overlooked": 45,
+      "ordinaryCorrections": 193,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 11,
+      "possible": 544,
+      "missed": 103,
+      "protected": 0,
+      "overlooked": 66,
+      "ordinaryCorrections": 127,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 12,
+      "possible": 528,
+      "missed": 65,
+      "protected": 0,
+      "overlooked": 30,
+      "ordinaryCorrections": 96,
+      "uniqueCorrections": 1
+    },
+    {
+      "level": 13,
+      "possible": 508,
+      "missed": 54,
+      "protected": 0,
+      "overlooked": 38,
+      "ordinaryCorrections": 35,
+      "uniqueCorrections": 0
+    },
+    {
+      "level": 14,
+      "possible": 385,
+      "missed": 16,
+      "protected": 0,
+      "overlooked": 16,
+      "ordinaryCorrections": 0,
+      "uniqueCorrections": 0
+    }
+  ]
+}

@@ -9,6 +9,8 @@ import {profiles} from '../public-engine/profiles.mjs';
 import {chooseTurn,analyzePosition} from '../public-engine/transport.mjs';
 // Identical complete-turn correction protocol in the native and browser builds.
 const mateCases = [
+  ['b1c3 g8f6 pass b8c6','c3b5',8,'a2a3'],
+  ['e2e4 a7a6 pass a8a7 c2c3 a7a8','f1b5 d1b3',8,'f1b5 a2a3'],
   ['b1c3 g8f6 pass b8c6','a2a3',1,'c3b5'],
   ['b1c3 g8f6 pass b8c6','c3b5',7,'c3b5'],
   ['e2e4 a7a6 pass a8a7 c2c3 a7a8','b2b3 f1e2',1,'f1b5 d1b3'],

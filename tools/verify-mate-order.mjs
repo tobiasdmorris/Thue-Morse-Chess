@@ -6,15 +6,17 @@ import {pathToFileURL} from 'node:url';
 import {matches} from './matches.mjs';
 import {profiles} from '../public-engine/profiles.mjs';
 
-export function summarize(games) {
-  return Array.from({length:7},(_,lo)=>{
+export function summarize(games,edges=7) {
+  return Array.from({length:edges},(_,lo)=>{
     const subset=games.filter(g=>g.lo===lo && g.hi===lo+1);
     const rounds=new Map();
     for (const game of subset) {
-      const group=rounds.get(game.round)??new Map();
+      // Separate tournaments may reuse the same round and opening.
+      const pairSeed=(game.seed-Number(game.whiteHigh))>>>0;
+      const group=rounds.get(pairSeed)??new Map();
       if(group.has(game.whiteHigh)) throw Error('Duplicate colour in pair');
       group.set(game.whiteHigh,game.score);
-      rounds.set(game.round,group);
+      rounds.set(pairSeed,group);
     }
     const pairs=[...rounds.values()];
     if(pairs.length<2 || pairs.some(g=>g.size!==2)) throw Error('Incomplete pairs');
@@ -35,9 +37,9 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [pairs,workers,seed]=[pairCount,workerCount,initialSeed].map(Number);
   if (![pairs,workers,seed].every(Number.isSafeInteger)||pairs<2||workers<1) throw Error('Invalid arguments');
   const file=join(mkdtempSync(join(tmpdir(),'tm-order-')),'games.jsonl');
-  const edges=Array.from({length:7},(_,lo)=>[lo,lo+1]);
+  const edges=Array.from({length:Object.keys(profiles).length-1},(_,lo)=>[lo,lo+1]);
   const games=await matches({binary,workers,limit:240,file,rows:Object.values(profiles).map(x=>x.profile),edges,pairs,seed});
-  const results=summarize(games);
+  const results=summarize(games,edges.length);
   console.table(results);
   if(results.some(x=>!x.ahead)) process.exitCode=1;
 }
