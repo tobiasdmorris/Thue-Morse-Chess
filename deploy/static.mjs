@@ -63,6 +63,7 @@ export function build(root,site,backend=old) {
     write(page+'/index.html',pageLinks(read('pages/'+page+'.html')));
   write('robots.txt',read('robots.txt').replaceAll(old,site));
   write('sitemap.xml',pageLinks(read('sitemap.xml')));
+  if (existsSync(join(root, 'indexnow.txt'))) copy('indexnow.txt');
   for(const file of readdirSync(root))if(/^google[a-zA-Z0-9]+\.html$/.test(file))copy(file);
   const pieces=join(root,'pieces');
   if(!existsSync(pieces))throw Error('Missing pieces. Run node download-pieces.mjs before building.');
