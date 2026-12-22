@@ -27,17 +27,45 @@ export function build(root,site,backend=old) {
     if (matches.length !== 1) throw Error('Expected one multiplayer client match for ' + pattern + ', found ' + matches.length);
     return source.replace(pattern, replacement);
   }
-  const wake=`async function wakeMultiplayer(){
-    $('setupError').textContent='Connecting to multiplayer. The server may take a minute to start.';
-    const deadline=Date.now()+95000;
-    while(Date.now()<deadline){
-      try {
-        const r=await fetch('${backend}/health',{cache:'no-store',signal:AbortSignal.timeout(12000)});
-        if(r.ok && (await r.json()).ok)return;
-      } catch {}
-      await new Promise(resolve=>setTimeout(resolve,2500));
+  const wake=`async function wakeMultiplayer() {
+    // A simple GET can wake a sleeping host before the authenticated POST preflight.
+    // If health is unavailable, let the actual room request determine readiness.
+    try {
+      await fetch('${backend}/health', {cache:'no-store', signal:AbortSignal.timeout(12000)});
+    } catch (error) {
+      console.debug('Multiplayer warm-up unavailable', error.name);
     }
-    throw Error('Multiplayer did not respond. Please retry or select another game mode.');
+  }
+  async function connectRoom(path, token, data) {
+    // The server recognises repeated create/join requests by their original token.
+    const deadline = Date.now() + 90000;
+    let delay = 1500;
+    const label = $('connectionStatus').querySelector('.loading-dots');
+    const original = label.textContent;
+    try {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await api(path, token, data);
+        } catch (error) {
+          const transient = error.status
+            ? [408, 500, 502, 503, 504].includes(error.status) && error.message !== 'Room capacity reached.'
+            : ['TypeError', 'TimeoutError', 'AbortError'].includes(error.name) ||
+              error.message.startsWith('Multiplayer server unavailable.');
+          if (!transient) throw error;
+          if (Date.now() + delay >= deadline) {
+            const reason = error.status ? 'HTTP ' + error.status :
+              error.name === 'TimeoutError' ? 'request timed out' :
+              error.name === 'TypeError' ? 'network or browser access error' : 'unexpected server response';
+            throw new Error('Could not ' + (path ? 'join' : 'create') + ' the room (' + reason + '). Please retry.');
+          }
+          label.textContent = 'Retrying multiplayer (' + attempt + ')';
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay = Math.min(6000, delay * 2);
+        }
+      }
+    } finally {
+      label.textContent = original;
+    }
   }
   `;
   let html=pageLinks(home);
@@ -45,6 +73,8 @@ export function build(root,site,backend=old) {
   html=rewriteOnce(html,/\bfetch\s*\(\s*(['"])\/api\/rooms\1\s*\+\s*path\b/g, ()=>"fetch('"+backend+"/api/rooms'+path");
   html=rewriteOnce(html,/async\s+function\s+enterRoom\s*\(/g, match=>wake+match);
   html=rewriteOnce(html,/const\s+token\s*=\s*joinId\s*\?/g, match=>'await wakeMultiplayer();\n    '+match);
+  html=rewriteOnce(html,/const data = joinId \? await api\([^;]+;/g, line =>
+    line.replaceAll('await api(', 'await connectRoom('));
   html=html.replace('Multiplayer server unavailable. Use the Node-hosted site.', 'Multiplayer server unavailable. Please try again.');
   if (/\bfetch\s*\(\s*['"]\/api\//.test(html)) throw Error('Incomplete room split');
   const siteIdentity={
