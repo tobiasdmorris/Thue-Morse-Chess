@@ -876,6 +876,10 @@
       object-fit: contain
     }
 
+    .settings-fields + .settings-credits {
+      margin-top: 24px
+    }
+
     .settings-credits {
       font-size: .78rem;
       line-height: 1.4;
@@ -1019,7 +1023,7 @@
       background: #0008
     }
 
-    .result-dialog #resultClose {
+    :is(#resultClose, #closeSettings) {
       position: absolute;
       top: 6px;
       right: 6px;
@@ -1033,7 +1037,7 @@
       line-height: 1;
       border-radius: 50%;
     }
-    .result-dialog #resultClose:hover { background: #8883 }
+    :is(#resultClose, #closeSettings):hover { background: #8883 }
     .rematch-controls[hidden] { display: none }
     .rematch-controls:not([hidden]) { display: contents }
     .game-actions {
@@ -1078,7 +1082,16 @@
       margin: 0
     }
 
-    .result-dialog #resultNewGame {
+    .post-game:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-inline-start: auto;
+      max-width: 100%;
+    }
+
+    #restart, .result-dialog #resultNewGame {
       background: #346d55;
       color: white;
       border-color: transparent
@@ -1987,14 +2000,17 @@
         <p id="reviewStatus" class="review-status muted" hidden></p>
         <div class="actions"><button id="undo">Undo</button><button id="resume" hidden>Resume computer</button><button
             id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip"
-            title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="openAnalysis" hidden>Analysis
-            board</button><button id="exportGame" type="button" hidden>Export .tpgn</button>
-          <div class="game-actions">
-            <div id="roomRematch" class="rematch-controls" hidden>
-              <button type="button" id="roomRematchPlay" title="Play again with colours swapped">Rematch</button>
-              <button type="button" id="roomRematchDismiss" hidden>Decline</button>
+            title="Flip board (X)" aria-keyshortcuts="X">Flip board</button>
+          <div class="post-game" id="postGameActions" hidden>
+            <button id="openAnalysis" hidden>Analysis board</button>
+            <button id="exportGame" type="button" hidden>Export .tpgn</button>
+            <div class="game-actions">
+              <div id="roomRematch" class="rematch-controls" hidden>
+                <button type="button" id="roomRematchPlay" title="Play again with colours swapped">Rematch</button>
+                <button type="button" id="roomRematchDismiss" hidden>Decline</button>
+              </div>
+              <button id="restart">New game</button>
             </div>
-            <button id="restart">New game</button>
           </div>
         </div>
         <p id="roomRematchStatus" role="status" hidden></p>
@@ -2124,7 +2140,7 @@
   </dialog>
   <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
     <div class="settings-heading">
-      <h2 id="settingsTitle">Settings</h2><button id="closeSettings" aria-label="Close settings">Close</button>
+      <h2 id="settingsTitle">Settings</h2><button type="button" id="closeSettings" aria-label="Close settings" title="Close">×</button>
     </div>
     <div class="settings-fields"><label>Piece style<select id="pieceStyle">
           <option value="cburnett">CBurnett</option>
@@ -2165,7 +2181,7 @@
           <option value="click">Click-to-move only</option>
         </select></label>
       <label class="settings-toggle">Show legal moves<input type="checkbox" id="hints" checked></label>
-      <label class="settings-toggle">Show threat arrows on failed moves<input type="checkbox" id="threatArrows"></label>
+      <label class="settings-toggle">Show threat arrows for double-turn checks<input type="checkbox" id="threatArrows"></label>
       <label class="settings-toggle">Sounds<input type="checkbox" id="soundEffects" checked></label>
     </div>
     <p class="settings-credits"><a href="https://www.flaticon.com/free-animated-icon/research_15401503" target="_blank" rel="noopener noreferrer">Multiplayer loading icon adapted from Research on Flaticon</a></p>
@@ -3355,7 +3371,8 @@
       const line = !trial ? threat(s) : null;
       if (line) squares.find(([i])=>i===s.b.indexOf(s.t===1?'K':'k'))[1].classList.add(line.length===1?'directKing':'dangerKing');
       syncAnnotations(s); renderPromotion(s, review, st.done);
-      $('undo').disabled = review || cursor === 0; $('help').textContent = review ? 'Use the arrows or select a move to review.' : trial ? 'Review only. Your attempts do not change the game.' : st.done ? 'Game finished.' : onlineBlocked() ? (!room?.joined ? 'Share the invitation link.' : !netConnected ? 'Connection interrupted.' : netBusy ? 'Sending move…' : 'Waiting for your friend to move.') : isBotTurn() ? (paused ? 'Computer paused. Resume to continue.' : 'Computer to move.') : pending ? 'Choose a promotion piece.' : selected >= 0 ? 'Choose a highlighted destination.' : (preferences.input === 'click' ? 'Click' : preferences.input === 'drag' ? 'Drag' : 'Click or drag') + ' a ' + color(s.t).toLowerCase() + ' piece.'; renderHistory(at, end, review); onlineInfo(); $('analysisPanel').hidden = !analysisMode(); $('historyTitle').textContent = analysisMode() ? 'Analysis moves' : 'Move history'; const showReviewTools = !analysisMode() && finished(history[cursor]).done; $('exportGame').hidden = !showReviewTools; $('openAnalysis').hidden = !showReviewTools; $('openAnalysis').disabled = !showReviewTools; $('openAnalysis').title = 'Open a separate analysis board'; if (analysisMode()) refreshAnalysis(); showGameResult();
+      $('undo').disabled = review || cursor === 0; $('help').textContent = review ? 'Use the arrows or select a move to review.' : trial ? 'Review only. Your attempts do not change the game.' : st.done ? 'Game finished.' : onlineBlocked() ? (!room?.joined ? 'Share the invitation link.' : !netConnected ? 'Connection interrupted.' : netBusy ? 'Sending move…' : 'Waiting for your friend to move.') : isBotTurn() ? (paused ? 'Computer paused. Resume to continue.' : 'Computer to move.') : pending ? 'Choose a promotion piece.' : selected >= 0 ? 'Choose a highlighted destination.' : (preferences.input === 'click' ? 'Click' : preferences.input === 'drag' ? 'Drag' : 'Click or drag') + ' a ' + color(s.t).toLowerCase() + ' piece.'; renderHistory(at, end, review); onlineInfo(); $('analysisPanel').hidden = !analysisMode(); $('historyTitle').textContent = analysisMode() ? 'Analysis moves' : 'Move history'; const showReviewTools = !analysisMode() && finished(history[cursor]).done; $('postGameActions').hidden = !showReviewTools;
+      $('exportGame').hidden = !showReviewTools; $('openAnalysis').hidden = !showReviewTools; $('openAnalysis').disabled = !showReviewTools; $('openAnalysis').title = 'Open a separate analysis board'; if (analysisMode()) refreshAnalysis(); showGameResult();
     }
 
     function isBotTurn() { return config && config.mode === 'rated' && history[cursor].t !== config.human; }
