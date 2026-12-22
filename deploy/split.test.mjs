@@ -59,7 +59,7 @@ test('Static build keeps levels, diagrams, verification and browser engine on th
   assert.ok(schemas.some(item=>item['@type']==='WebApplication'));
   const sites=schemas.filter(item=>item['@type']==='WebSite');
   assert.equal(sites.length,1);
-  assert.equal(sites[0].name,'Thue–Morse Chess');
+  assert.equal(sites[0].name,'Play Thue-Morse Chess');
   assert.equal(sites[0].url,frontend+'/');
   assert.ok(html.includes('rel="icon" type="image/png" sizes="192x192" href="/favicon.png"'));
   const png=readFileSync(join(dist,'favicon.png'));

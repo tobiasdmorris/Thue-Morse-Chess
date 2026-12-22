@@ -50,7 +50,7 @@ export function build(root,site,backend=old) {
   const siteIdentity={
     '@context':'https://schema.org',
     '@type':'WebSite',
-    name:'Thue–Morse Chess',
+    name:'Play Thue-Morse Chess',
     alternateName:'Thue-Morse Chess',
     url:site+'/'
   };
