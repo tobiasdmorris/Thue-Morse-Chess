@@ -16,6 +16,7 @@
 #include "uci.h"
 #include "piece.h"
 #include "variant.h"
+#include "tm_tactics.h"
 
 using namespace Stockfish;
 
@@ -100,6 +101,67 @@ static std::string runSearchImpl(const std::string& fen, const std::string& hist
     return capture.text();
 }
 
+// Check the complete proposed turn. A forced reply is counted by distinct
+// resulting positions, not by how many move orders reach the same position.
+std::string protectTurn(const std::string& history, const std::string& proposed, int flags) {
+    initialize();
+    if (!flags) return proposed;
+    Position p;
+    std::deque<StateInfo> states(1);
+    const Variant* variant = variants.find("thuemorse")->second;
+    p.set(variant, variant->startFen, false, &states.back(), Threads.main());
+    auto push = [&](std::string text) {
+        Move m = UCI::to_move(p, text);
+        if (m != MOVE_NONE) {
+            states.emplace_back();
+            p.do_move(m, states.back());
+        }
+        return m;
+    };
+    std::istringstream input(history);
+    std::string token;
+    while (input >> token)
+        if (push(token) == MOVE_NONE) return proposed;
+    if (p.tm_pass() || p.tm_second() || p.tm_draw()) return proposed;
+    auto encode = [&](tactics::Turn turn) {
+        std::string plan = UCI::move(p, turn.first);
+        if (turn.second != MOVE_NONE) {
+            StateInfo first, pass;
+            p.do_move(turn.first, first, false, false);
+            Square sq = lsb(p.pieces(p.side_to_move()));
+            Move skip = make<SPECIAL>(sq,sq);
+            p.do_move(skip, pass, false, false);
+            plan += " " + UCI::move(p, turn.second);
+            p.undo_move(skip);
+            p.undo_move(turn.first);
+        }
+        return plan;
+    };
+    std::istringstream plan(proposed);
+    std::vector<Move> played;
+    while (plan >> token) {
+        Move m = push(token);
+        if (m == MOVE_NONE) return proposed;
+        played.push_back(m);
+        if (p.tm_pass()) {
+            Move skip = push("pass");
+            if (skip == MOVE_NONE) return proposed;
+            played.push_back(skip);
+        }
+    }
+    if (played.empty() || p.tm_second() || tactics::won(p)) return proposed;
+    tactics::Turn win;
+    const bool unsafe = (flags & 6) && tactics::mate(p, win);
+    if (!unsafe && !(flags & 1)) return proposed;
+    for (auto m = played.rbegin(); m != played.rend(); ++m) p.undo_move(*m);
+    if (tactics::mate(p, win)) return (flags & 1) ? encode(win) : proposed;
+    if (!unsafe) return proposed;
+    auto choices = tactics::classify(p, true);
+    if (choices.safe && (flags & (choices.safe == 1 ? 4 : 2)))
+        return encode(choices.defence);
+    return proposed;
+}
+
 std::string runSearch(const std::string& fen, const std::string& history,
                       int nodes, int depth, int skill, bool perft) {
     return runSearchImpl(fen, history, nodes, depth, skill, perft, 1);
@@ -129,6 +191,7 @@ bool configureAnalysis(int threads, int hash, int millis) {
     return true;
 }
 EMSCRIPTEN_BINDINGS(thue_browser) {
+    emscripten::function("protectTurn", &protectTurn);
     emscripten::function("configureAnalysis", &configureAnalysis);
     emscripten::function("runLiveAnalysis", &runLiveAnalysis);
     emscripten::function("runSearch", &runSearch);
@@ -139,6 +202,16 @@ EMSCRIPTEN_BINDINGS(thue_browser) {
 int main() {
     std::string line;
     while (std::getline(std::cin, line)) {
+        if (line.rfind("protect ", 0) == 0) {
+            std::istringstream request(line.substr(8));
+            std::string flags, history, plan;
+            std::getline(request, flags, '\t');
+            std::getline(request, history, '\t');
+            std::getline(request, plan);
+            initialize();
+            std::cout << "plan " << protectTurn(history, plan, std::stoi(flags)) << "\nEND_REQUEST\n" << std::flush;
+            continue;
+        }
         std::istringstream request(line);
         std::string fen, history;
         int nodes, depth, skill, perft, multiPV = 1;

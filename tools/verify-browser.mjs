@@ -7,6 +7,16 @@ import {start,status,legal,uci,apply,idx} from './reference.mjs';
 import {fen,parsePlan,parseAnalysis,replay,analysisTurnKey} from '../public-engine/transport.mjs';
 import {profiles} from '../public-engine/profiles.mjs';
 import {chooseTurn,analyzePosition} from '../public-engine/transport.mjs';
+// Identical complete-turn correction protocol in the native and browser builds.
+const mateCases = [
+  ['b1c3 g8f6 pass b8c6','a2a3',1,'c3b5'],
+  ['b1c3 g8f6 pass b8c6','c3b5',7,'c3b5'],
+  ['e2e4 a7a6 pass a8a7 c2c3 a7a8','b2b3 f1e2',1,'f1b5 d1b3'],
+  ['e2e4 a7a6 pass a8a7 c2c3','a7a8',2,'e7e6'],
+  ['e2e4 a7a6 pass a8a7 c2c3','a7a8',4,'a7a8'],
+  ['h2h3 g7g5 pass f8g7 e2e3 g7f8 g1e2 pass c2c3 f8g7 pass f7f5 e2d4 pass d4c2 g7d4 d1h5','g8h6 h6f7',4,'g8f6 f6h5'],
+  ['h2h3 g7g5 pass f8g7 e2e3 g7f8 g1e2 pass c2c3 f8g7 pass f7f5 e2d4 pass d4c2 g7d4 d1h5','g8h6 h6f7',2,'g8h6 h6f7']
+];
 const levels=Object.values(profiles).map(item=>item.profile);
 assert.equal(levels.length,14);
 assert.deepEqual(levels.at(-1),{nodes:1048576,depth:20,skill:20,blunder:0,temperature:0,guard:1});
@@ -108,6 +118,8 @@ for(let i=0;i<levels.length;i++){
 if(!process.argv[2]){
   const {default:createEngine}=await import('../public-engine/fairy-engine.mjs');
   const wasm=await createEngine({wasmBinary:readFileSync(new URL('../public-engine/fairy-engine.wasm',import.meta.url))});
+  for (const [history,plan,flags,expected] of mateCases)
+    assert.equal(wasm.protectTurn(history,plan,flags),expected);
   for(const p of levels)assert.equal(chooseTurn(wasm,['b1c3'],p,12345).length,2);
 }
 
@@ -157,3 +169,11 @@ assert.ok(multi.lines.every(x=>x.depth===multi.depth&&Number.isFinite(x.score.va
 assert.equal(parsePlan(resetOutput,skillPosition.state).length,2);
 assert.doesNotMatch(resetOutput,/\bmultipv [2-9]\b/);
 console.log('PASS MultiPV',multi.lines.map(x=>[x.score.value,x.pv.join(' ')]),'and gameplay reset');
+
+if (process.argv[2]) {
+  const input=mateCases.map(([h,p,f])=>'protect '+f+'\t'+h+'\t'+p+'\n').join('');
+  const run=spawnSync(process.argv[2],[],{input,encoding:'utf8',timeout:30000});
+  assert.equal(run.status,0,run.stderr);
+  assert.deepEqual([...run.stdout.matchAll(/^plan (.+)$/gm)].map(m=>m[1]),mateCases.map(c=>c[3]));
+}
+console.log('PASS complete-turn mate, ordinary and unique defences');

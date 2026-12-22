@@ -2,9 +2,10 @@ import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {appendFileSync, existsSync, readFileSync, truncateSync} from 'node:fs';
 import {start, legal, apply, status, uci, seeded} from '../public-engine/reference.mjs';
-import {prepareTurn} from '../public-engine/transport.mjs';
+import {validatePlan} from '../public-engine/turn-plan.mjs';
+import {prepareTurn,mateFlags} from '../public-engine/transport.mjs';
 
-class Native {
+export class Native {
   constructor(binary) {
     this.child = spawn(binary, [], {stdio:['pipe','pipe','inherit'], windowsHide:true});
     this.lines = createInterface({input:this.child.stdout})[Symbol.asyncIterator]();
@@ -15,6 +16,16 @@ class Native {
     if (this.error) throw this.error;
     const {nodes,depth,skill} = profile;
     this.child.stdin.write([nodes,depth,skill,0,width].join(' ')+'\t\t'+tokens.join(' ')+'\n');
+    return this.readReply();
+  }
+  async protect(tokens, plan, flags) {
+    if (this.error) throw this.error;
+    this.child.stdin.write('protect '+flags+'\t'+tokens.join(' ')+'\t'+plan.join(' ')+'\n');
+    const match = (await this.readReply()).match(/^plan (.+)$/m);
+    if (!match) throw Error('Rebuild the native engine with mate support');
+    return match[1].split(' ');
+  }
+  async readReply() {
     const output = [];
     for (;;) {
       const line = await this.lines.next();
@@ -46,8 +57,12 @@ async function play(engine, rows, job, limit) {
   let result = status(s);
   while (!result.done && s.n < limit) {
     const profile = rows[(s.t === 1) === whiteHigh ? hi : lo];
-    const decision = prepareTurn(s, profile, Math.floor(rng()*2**32));
-    const moves = decision.moves ?? decision.finish(await engine.search(tokens,profile,decision.width));
+    const turnSeed = Math.floor(rng()*2**32);
+    const decision = prepareTurn(s, profile, turnSeed);
+    const plan = decision.moves ?? decision.finish(await engine.search(tokens,profile,decision.width));
+    const flags = mateFlags(profile,turnSeed);
+    const moves = flags ? await engine.protect(tokens,plan,flags) : plan;
+    if (flags) validatePlan(s,moves);
     moves.forEach(push);
     result = status(s);
   }

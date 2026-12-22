@@ -1,0 +1,292 @@
+{
+  "seed": 1883191,
+  "turnLimitInPlies": 240,
+  "games": 432,
+  "additionalSeed": 712074,
+  "results": [
+    {
+      "levels": [
+        1,
+        2
+      ],
+      "games": 48,
+      "capped": 0,
+      "points": 33,
+      "score": 0.6875,
+      "paired95": [
+        0.5581,
+        0.8169
+      ],
+      "ahead": true
+    },
+    {
+      "levels": [
+        2,
+        3
+      ],
+      "games": 48,
+      "capped": 0,
+      "points": 29,
+      "score": 0.6042,
+      "paired95": [
+        0.4865,
+        0.7218
+      ],
+      "ahead": true
+    },
+    {
+      "levels": [
+        3,
+        4
+      ],
+      "games": 96,
+      "capped": 1,
+      "points": 53,
+      "score": 0.5521,
+      "paired95": [
+        0.442,
+        0.6622
+      ],
+      "ahead": true
+    },
+    {
+      "levels": [
+        4,
+        5
+      ],
+      "games": 48,
+      "capped": 0,
+      "points": 29,
+      "score": 0.6042,
+      "paired95": [
+        0.4483,
+        0.76
+      ],
+      "ahead": true
+    },
+    {
+      "levels": [
+        5,
+        6
+      ],
+      "games": 48,
+      "capped": 0,
+      "points": 31,
+      "score": 0.6458,
+      "paired95": [
+        0.521,
+        0.7707
+      ],
+      "ahead": true
+    },
+    {
+      "levels": [
+        6,
+        7
+      ],
+      "games": 48,
+      "capped": 0,
+      "points": 34,
+      "score": 0.7083,
+      "paired95": [
+        0.6076,
+        0.8091
+      ],
+      "ahead": true
+    },
+    {
+      "levels": [
+        7,
+        8
+      ],
+      "games": 96,
+      "capped": 0,
+      "points": 56,
+      "score": 0.5833,
+      "paired95": [
+        0.4809,
+        0.6858
+      ],
+      "ahead": true
+    }
+  ],
+  "note": "24 colour-swapped pairs per edge including standard starts and 24 extra pairs each for 3-4 and 7-8 selected after early results. Descriptive intervals only. Error estimates cover the initial 336 games. Scores count capped games as losses for the stronger bot. Paired intervals are approximate. Errors are missed mate, ordinary defence failure and sole defence failure. Correct ordinary defences sampled at 10% and weighted by ten. Only-defence rates omitted where fewer than ten opportunities arose. Unique defences checked on every turn.",
+  "observed": [
+    {
+      "level": 1,
+      "counts": [
+        {
+          "bad": 55,
+          "good": 15
+        },
+        {
+          "bad": 82,
+          "good": 42
+        },
+        {
+          "bad": 2,
+          "good": 1
+        }
+      ],
+      "errors": [
+        0.7857,
+        0.1633,
+        null
+      ]
+    },
+    {
+      "level": 2,
+      "counts": [
+        {
+          "bad": 93,
+          "good": 52
+        },
+        {
+          "bad": 120,
+          "good": 60
+        },
+        {
+          "bad": 4,
+          "good": 1
+        }
+      ],
+      "errors": [
+        0.6414,
+        0.1667,
+        null
+      ]
+    },
+    {
+      "level": 3,
+      "counts": [
+        {
+          "bad": 62,
+          "good": 49
+        },
+        {
+          "bad": 93,
+          "good": 61
+        },
+        {
+          "bad": 3,
+          "good": 2
+        }
+      ],
+      "errors": [
+        0.5586,
+        0.1323,
+        null
+      ]
+    },
+    {
+      "level": 4,
+      "counts": [
+        {
+          "bad": 37,
+          "good": 46
+        },
+        {
+          "bad": 85,
+          "good": 53
+        },
+        {
+          "bad": 2,
+          "good": 4
+        }
+      ],
+      "errors": [
+        0.4458,
+        0.1382,
+        null
+      ]
+    },
+    {
+      "level": 5,
+      "counts": [
+        {
+          "bad": 33,
+          "good": 46
+        },
+        {
+          "bad": 57,
+          "good": 39
+        },
+        {
+          "bad": 9,
+          "good": 4
+        }
+      ],
+      "errors": [
+        0.4177,
+        0.1275,
+        0.6923
+      ]
+    },
+    {
+      "level": 6,
+      "counts": [
+        {
+          "bad": 26,
+          "good": 45
+        },
+        {
+          "bad": 41,
+          "good": 61
+        },
+        {
+          "bad": 6,
+          "good": 3
+        }
+      ],
+      "errors": [
+        0.3662,
+        0.063,
+        null
+      ]
+    },
+    {
+      "level": 7,
+      "counts": [
+        {
+          "bad": 18,
+          "good": 51
+        },
+        {
+          "bad": 30,
+          "good": 35
+        },
+        {
+          "bad": 4,
+          "good": 10
+        }
+      ],
+      "errors": [
+        0.2609,
+        0.0789,
+        0.2857
+      ]
+    },
+    {
+      "level": 8,
+      "counts": [
+        {
+          "bad": 11,
+          "good": 31
+        },
+        {
+          "bad": 23,
+          "good": 14
+        },
+        {
+          "bad": 1,
+          "good": 0
+        }
+      ],
+      "errors": [
+        0.2619,
+        0.1411,
+        null
+      ]
+    }
+  ]
+}

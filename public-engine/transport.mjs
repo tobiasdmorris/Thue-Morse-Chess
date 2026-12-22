@@ -269,14 +269,49 @@ function selectTurn(state, profile, seed) {
   }};
 }
 
+// Complete-turn mate corrections, separate from the historical capture benchmark.
+const mateCorrections = /* mate-start */ {
+  "128/1/800/1/0/0.995/20/1/0.98/16": [0.227129, 0.628961, 0.160844],
+  "128/1/800/1/0/0.995/20/0.8056/0.6136/0": [0.328095, 0.638491, 0.30636],
+  "128/1/800/1/0/0.995/20/0.4576/0.3256/0": [0.409114, 0.620132, 0.272134],
+  "128/1/800/1/0/0.995/20/0.0104/0.0074/0": [0.484979, 0.639151, 0.33115],
+  "128/1/800/0.986446/0/0.219233/20/0/0/0": [0.51368, 0.713043, 0.115524],
+  "131/1/792.993919/0.80581/0/0/20/0/0/0": [0.504715, 0.784871, 0.355728],
+  "214/1/659.748503/0.509749/0/0/20/0/0/0": [0.477724, 0.814683, 0.383544],
+  "858/2/390.177644/0.243754/0/0/20/0/0/0": [0.087424, 0.022143, 0],
+  "7551/5/177.978047/0.066378/0.014783/0/20/0/0/0": [0, 0.030907, 0],
+  "22179/7/127.373926/0.040277/0.121318/0/20/0/0/0": [0, 0.058304, 0],
+  "61974/10/81.728333/0.017928/0.259083/0/20/0/0/0": [0, 0.09455, 0],
+  "147844/13/51.525772/0.007262/0.484742/0/20/0/0/0": [0, 0.129408, 0],
+  "389840/17/24.348641/0.002076/0.756513/0/20/0/0/0": [0, 0.283214, 0]
+} /* mate-end */;
+
+export function mateKey(p) {
+  return [profileKey(p),p.passivity??0,p.missMate??0,p.passiveSamples??0].join('/');
+}
+
+export function mateFlags(profile, seed) {
+  const rates = mateCorrections[mateKey(profile)];
+  if (!rates) return 0;
+  const [attack, ordinary, only] = rates;
+  const defence = guardDraw(seed, false);
+  return (guardDraw(seed,true) < attack ? 1 : 0)
+    | (defence < ordinary ? 2 : 0) | (defence < only ? 4 : 0);
+}
+
 export function chooseTurn(engine, moves, profile, seed) {
   const {state, tokens} = replay(moves);
   const decision = prepareTurn(state, profile, seed);
-  if (decision.moves) return decision.moves;
-  const args = ['', tokens.join(' '), profile.nodes, profile.depth];
-  return decision.finish(decision.width === 1
+  const history = tokens.join(' ');
+  const args = ['', history, profile.nodes, profile.depth];
+  const plan = decision.moves ?? decision.finish(decision.width === 1
     ? engine.runSearch(...args, profile.skill, false)
     : engine.runAnalysis(...args, decision.width));
+  const flags = mateFlags(profile, seed);
+  if (!flags || !engine.protectTurn) return plan;
+  const corrected = engine.protectTurn(history, plan.join(' '), flags).split(' ');
+  validatePlan(state, corrected);
+  return corrected;
 }
 export function fen(s){
   const rows=[];for(let y=0;y<8;y++){let row='',empty=0;for(let x=0;x<8;x++){const p=s.b[y*16+x];if(p==='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;rows.push(row);}
