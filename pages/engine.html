@@ -117,6 +117,100 @@
                 outline:2px solid Highlight;
                 outline-offset:3px
             }
+            .difficulty {
+                --fewer: #1666ae;
+                --more: #a6430a;
+                --line: color-mix(in srgb, CanvasText 15%, Canvas);
+                --wash: color-mix(in srgb, CanvasText 5%, Canvas)
+            }
+            @media (prefers-color-scheme:dark) {
+                .difficulty {
+                    --fewer: #86c6ff;
+                    --more: #ffad75
+                }
+            }
+            .difficulty h3 {
+                margin: 24px 0 6px;
+                font-size: 1.08rem
+            }
+            .difficulty h4 {
+                margin: 0;
+                font-size: 1rem
+            }
+            .metrics {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 26px 20px;
+                margin: 20px 0
+            }
+            .metric {
+                display: flex;
+                flex-direction: column;
+                min-width: 0
+            }
+            .metric p, .difficulty .note {
+                font-size: .91rem;
+                line-height: 1.5;
+                margin: 6px 0 12px
+            }
+            .metric .table-wrap {
+                margin-top: auto
+            }
+            .table-wrap {
+                overflow-x: auto;
+                border: 1px solid var(--line);
+                border-radius: 9px
+            }
+            .difficulty table {
+                max-width: none;
+                font-size: .9rem;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap
+            }
+            .difficulty :is(th, td) {
+                padding: .44em .5em;
+                text-align: right;
+                border-color: var(--line)
+            }
+            .difficulty th:first-child {
+                text-align: left;
+                padding-left: .8em
+            }
+            .difficulty thead {
+                background: var(--wash);
+                font-size: .94em
+            }
+            .difficulty tbody th {
+                font-weight: 600
+            }
+            .difficulty tbody tr:last-child > * {
+                border: 0
+            }
+            .difficulty tbody tr:hover {
+                background: var(--wash)
+            }
+            .difference {
+                display: inline-block;
+                min-width: 4.6em;
+                padding: .15em .55em;
+                border-radius: 5px;
+                font-weight: 650;
+                background: color-mix(in srgb, currentColor var(--strength, 10%), Canvas)
+            }
+            .fewer { color: var(--fewer) }
+            .more { color: var(--more) }
+            .difficulty .legend {
+                font-size: .94rem;
+                line-height: 1.65
+            }
+            @media (max-width:780px) {
+                .metrics { grid-template-columns: minmax(0, 1fr) }
+            }
+            @media (max-width:430px) {
+                .difficulty table { font-size: clamp(.75rem, 3.7vw, .9rem) }
+                .difficulty :is(th, td) { padding: .5em .26em }
+                .difficulty th:first-child { padding-left: .45em }
+            }
         </style>
     </head>
     <body>
@@ -142,8 +236,629 @@
                 <h2>Multimove search</h2>
                 <p>The upstream branch uses internal mandatory passes to represent consecutive actions by the same player within Stockfish's alternating-colour search. The adaptation follows the Thue–Morse sequence and implements this site's king safety, en passant, castling, and turn-based draw rules. Internal passes are not moves in the displayed game. The engine retains Stockfish's native iterative deepening, transposition table, move ordering and classical evaluation. Every level checks whether the king would be safe through the opponent’s entire next turn. The engine uses classical evaluation with NNUE disabled.</p>
 
-                <h2>Computer difficulty</h2>
-                <p>There are 14 difficulty levels. Levels 1 and 2 often pass up captures. Level 3 plays almost entirely at random. Levels 4–14 retain the previous eleven settings. Higher levels search more positions and make fewer random moves. Level 14 uses the full search budget of 1,048,576 nodes at a maximum depth of 20, including internal passes. The level labels are provisional. Level 14 is set to 2800. The earlier self-play estimates predate double-turn check.</p>
+                <section class="difficulty" aria-labelledby="difficulty">
+                    <h2 id="difficulty">Computer difficulty</h2>
+                    <p>Choose from 14 levels, from about 200 to 2800 Elo. The ratings help you pick an opponent.
+                        Two levels 200 points apart can be quite close in practice.</p>
+                    <p>Higher levels generally search more positions and make fewer mistakes. Level 14 can search
+                        up to 1,048,576 positions at depth 20. Even this bot can miss mate. The
+                        <a href="/#analysis=">analysis board</a> runs without the bot handicaps.</p>
+
+                    <h3>How often do the bots make mistakes?</h3>
+                    <p>Each percentage counts errors when that particular opportunity arose. Mate in one means
+                        checkmate in one turn, which can include two moves. Move orders that reach the same
+                        position count as one choice.</p>
+                    <p class="legend">The difference is the bot’s rate minus the human target, in percentage points (pp).
+                        <strong class="fewer">Blue (−)</strong> means fewer mistakes and
+                        <strong class="more">orange (+)</strong> means more. Stronger colour means a larger difference.</p>
+
+                    <div class="metrics">
+                        <section class="metric">
+                            <h4 id="metric-1">Missed mate in one</h4>
+                            <p>The bot could checkmate this turn but missed it.</p>
+                            <div class="table-wrap">
+                                <table aria-labelledby="metric-1">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Level</th>
+                                            <th scope="col">Elo</th>
+                                            <th scope="col">Human</th>
+                                            <th scope="col">Bot</th>
+                                            <th scope="col">Δ (pp)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>200</td>
+                                            <td>75.72%</td>
+                                            <td>76.73%</td>
+                                            <td><span class="difference more" style="--strength: 15%">+1.01</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">2</th>
+                                            <td>400</td>
+                                            <td>64.65%</td>
+                                            <td>64.71%</td>
+                                            <td><span class="difference more" style="--strength: 8%">+0.06</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">3</th>
+                                            <td>600</td>
+                                            <td>54.78%</td>
+                                            <td>55.06%</td>
+                                            <td><span class="difference more" style="--strength: 10%">+0.28</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">4</th>
+                                            <td>800</td>
+                                            <td>45.96%</td>
+                                            <td>46.66%</td>
+                                            <td><span class="difference more" style="--strength: 13%">+0.70</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">5</th>
+                                            <td>1000</td>
+                                            <td>40.58%</td>
+                                            <td>41.29%</td>
+                                            <td><span class="difference more" style="--strength: 13%">+0.71</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">6</th>
+                                            <td>1200</td>
+                                            <td>34.52%</td>
+                                            <td>34.94%</td>
+                                            <td><span class="difference more" style="--strength: 11%">+0.42</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">7</th>
+                                            <td>1400</td>
+                                            <td>28.47%</td>
+                                            <td>30.01%</td>
+                                            <td><span class="difference more" style="--strength: 17%">+1.54</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">8</th>
+                                            <td>1600</td>
+                                            <td>24.20%</td>
+                                            <td>25.31%</td>
+                                            <td><span class="difference more" style="--strength: 15%">+1.11</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">9</th>
+                                            <td>1800</td>
+                                            <td>21.58%</td>
+                                            <td>21.97%</td>
+                                            <td><span class="difference more" style="--strength: 11%">+0.39</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">10</th>
+                                            <td>2000</td>
+                                            <td>19.55%</td>
+                                            <td>15.98%</td>
+                                            <td><span class="difference fewer" style="--strength: 22%">−3.57</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">11</th>
+                                            <td>2200</td>
+                                            <td>19.47%</td>
+                                            <td>18.93%</td>
+                                            <td><span class="difference fewer" style="--strength: 12%">−0.54</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">12</th>
+                                            <td>2400</td>
+                                            <td>14.95%</td>
+                                            <td>12.31%</td>
+                                            <td><span class="difference fewer" style="--strength: 20%">−2.64</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">13</th>
+                                            <td>2600</td>
+                                            <td>11.52%</td>
+                                            <td>10.63%</td>
+                                            <td><span class="difference fewer" style="--strength: 14%">−0.89</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">14</th>
+                                            <td>2800</td>
+                                            <td>11.52%</td>
+                                            <td>4.16%</td>
+                                            <td><span class="difference fewer" style="--strength: 29%">−7.36</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="metric">
+                            <h4 id="metric-2">Missed defence with several options</h4>
+                            <p>The bot allowed mate next turn despite having at least two safe choices.</p>
+                            <div class="table-wrap">
+                                <table aria-labelledby="metric-2">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Level</th>
+                                            <th scope="col">Elo</th>
+                                            <th scope="col">Human</th>
+                                            <th scope="col">Bot</th>
+                                            <th scope="col">Δ (pp)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>200</td>
+                                            <td>21.13%</td>
+                                            <td>22.22%</td>
+                                            <td><span class="difference more" style="--strength: 15%">+1.09</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">2</th>
+                                            <td>400</td>
+                                            <td>17.51%</td>
+                                            <td>17.31%</td>
+                                            <td><span class="difference fewer" style="--strength: 10%">−0.20</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">3</th>
+                                            <td>600</td>
+                                            <td>15.15%</td>
+                                            <td>14.98%</td>
+                                            <td><span class="difference fewer" style="--strength: 9%">−0.17</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">4</th>
+                                            <td>800</td>
+                                            <td>12.34%</td>
+                                            <td>12.32%</td>
+                                            <td><span class="difference fewer" style="--strength: 7%">−0.02</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">5</th>
+                                            <td>1000</td>
+                                            <td>9.51%</td>
+                                            <td>9.26%</td>
+                                            <td><span class="difference fewer" style="--strength: 10%">−0.25</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">6</th>
+                                            <td>1200</td>
+                                            <td>7.20%</td>
+                                            <td>7.38%</td>
+                                            <td><span class="difference more" style="--strength: 10%">+0.18</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">7</th>
+                                            <td>1400</td>
+                                            <td>5.00%</td>
+                                            <td>5.17%</td>
+                                            <td><span class="difference more" style="--strength: 9%">+0.17</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">8</th>
+                                            <td>1600</td>
+                                            <td>4.25%</td>
+                                            <td>4.27%</td>
+                                            <td><span class="difference more" style="--strength: 7%">+0.02</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">9</th>
+                                            <td>1800</td>
+                                            <td>3.40%</td>
+                                            <td>3.08%</td>
+                                            <td><span class="difference fewer" style="--strength: 11%">−0.32</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">10</th>
+                                            <td>2000</td>
+                                            <td>2.69%</td>
+                                            <td>2.75%</td>
+                                            <td><span class="difference more" style="--strength: 8%">+0.06</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">11</th>
+                                            <td>2200</td>
+                                            <td>1.95%</td>
+                                            <td>2.08%</td>
+                                            <td><span class="difference more" style="--strength: 9%">+0.13</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">12</th>
+                                            <td>2400</td>
+                                            <td>1.16%</td>
+                                            <td>1.24%</td>
+                                            <td><span class="difference more" style="--strength: 8%">+0.08</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">13</th>
+                                            <td>2600</td>
+                                            <td>0.61%</td>
+                                            <td>0.49%</td>
+                                            <td><span class="difference fewer" style="--strength: 9%">−0.12</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">14</th>
+                                            <td>2800</td>
+                                            <td>0.21%</td>
+                                            <td>0.00%</td>
+                                            <td><span class="difference fewer" style="--strength: 10%">−0.21</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="metric">
+                            <h4 id="metric-3">Missed only defence</h4>
+                            <p>The bot missed the one safe way to prevent mate next turn.</p>
+                            <div class="table-wrap">
+                                <table aria-labelledby="metric-3">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Level</th>
+                                            <th scope="col">Elo</th>
+                                            <th scope="col">Human</th>
+                                            <th scope="col">Bot</th>
+                                            <th scope="col">Δ (pp)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>200</td>
+                                            <td>53.27%</td>
+                                            <td>55.09%</td>
+                                            <td><span class="difference more" style="--strength: 17%">+1.82</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">2</th>
+                                            <td>400</td>
+                                            <td>51.31%</td>
+                                            <td>50.61%</td>
+                                            <td><span class="difference fewer" style="--strength: 13%">−0.70</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">3</th>
+                                            <td>600</td>
+                                            <td>50.13%</td>
+                                            <td>53.55%</td>
+                                            <td><span class="difference more" style="--strength: 22%">+3.42</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">4</th>
+                                            <td>800</td>
+                                            <td>45.25%</td>
+                                            <td>48.73%</td>
+                                            <td><span class="difference more" style="--strength: 22%">+3.48</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">5</th>
+                                            <td>1000</td>
+                                            <td>41.89%</td>
+                                            <td>48.41%</td>
+                                            <td><span class="difference more" style="--strength: 28%">+6.52</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">6</th>
+                                            <td>1200</td>
+                                            <td>35.37%</td>
+                                            <td>43.21%</td>
+                                            <td><span class="difference more" style="--strength: 30%">+7.84</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">7</th>
+                                            <td>1400</td>
+                                            <td>31.30%</td>
+                                            <td>37.10%</td>
+                                            <td><span class="difference more" style="--strength: 26%">+5.80</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">8</th>
+                                            <td>1600</td>
+                                            <td>24.49%</td>
+                                            <td>31.82%</td>
+                                            <td><span class="difference more" style="--strength: 29%">+7.33</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">9</th>
+                                            <td>1800</td>
+                                            <td>20.19%</td>
+                                            <td>23.64%</td>
+                                            <td><span class="difference more" style="--strength: 22%">+3.45</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">10</th>
+                                            <td>2000</td>
+                                            <td>16.87%</td>
+                                            <td>15.12%</td>
+                                            <td><span class="difference fewer" style="--strength: 17%">−1.75</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">11</th>
+                                            <td>2200</td>
+                                            <td>13.48%</td>
+                                            <td>14.15%</td>
+                                            <td><span class="difference more" style="--strength: 13%">+0.67</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">12</th>
+                                            <td>2400</td>
+                                            <td>10.69%</td>
+                                            <td>12.39%</td>
+                                            <td><span class="difference more" style="--strength: 17%">+1.70</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">13</th>
+                                            <td>2600</td>
+                                            <td>9.21%</td>
+                                            <td>6.54%</td>
+                                            <td><span class="difference fewer" style="--strength: 20%">−2.67</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">14</th>
+                                            <td>2800</td>
+                                            <td>2.17%</td>
+                                            <td>0.00%</td>
+                                            <td><span class="difference fewer" style="--strength: 18%">−2.17</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="metric">
+                            <h4 id="metric-4">All avoidable mates</h4>
+                            <p>Both defence cases combined, weighted by how often each occurred.</p>
+                            <div class="table-wrap">
+                                <table aria-labelledby="metric-4">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Level</th>
+                                            <th scope="col">Elo</th>
+                                            <th scope="col">Human</th>
+                                            <th scope="col">Bot</th>
+                                            <th scope="col">Δ (pp)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>200</td>
+                                            <td>24.29%</td>
+                                            <td>23.05%</td>
+                                            <td><span class="difference fewer" style="--strength: 15%">−1.24</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">2</th>
+                                            <td>400</td>
+                                            <td>20.48%</td>
+                                            <td>17.92%</td>
+                                            <td><span class="difference fewer" style="--strength: 20%">−2.56</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">3</th>
+                                            <td>600</td>
+                                            <td>18.01%</td>
+                                            <td>15.60%</td>
+                                            <td><span class="difference fewer" style="--strength: 19%">−2.41</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">4</th>
+                                            <td>800</td>
+                                            <td>14.84%</td>
+                                            <td>12.93%</td>
+                                            <td><span class="difference fewer" style="--strength: 18%">−1.91</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">5</th>
+                                            <td>1000</td>
+                                            <td>11.67%</td>
+                                            <td>9.98%</td>
+                                            <td><span class="difference fewer" style="--strength: 17%">−1.69</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">6</th>
+                                            <td>1200</td>
+                                            <td>8.81%</td>
+                                            <td>8.06%</td>
+                                            <td><span class="difference fewer" style="--strength: 13%">−0.75</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">7</th>
+                                            <td>1400</td>
+                                            <td>6.29%</td>
+                                            <td>5.76%</td>
+                                            <td><span class="difference fewer" style="--strength: 12%">−0.53</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">8</th>
+                                            <td>1600</td>
+                                            <td>5.22%</td>
+                                            <td>4.84%</td>
+                                            <td><span class="difference fewer" style="--strength: 11%">−0.38</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">9</th>
+                                            <td>1800</td>
+                                            <td>4.19%</td>
+                                            <td>3.56%</td>
+                                            <td><span class="difference fewer" style="--strength: 13%">−0.63</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">10</th>
+                                            <td>2000</td>
+                                            <td>3.29%</td>
+                                            <td>3.09%</td>
+                                            <td><span class="difference fewer" style="--strength: 10%">−0.20</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">11</th>
+                                            <td>2200</td>
+                                            <td>2.43%</td>
+                                            <td>2.48%</td>
+                                            <td><span class="difference more" style="--strength: 8%">+0.05</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">12</th>
+                                            <td>2400</td>
+                                            <td>1.54%</td>
+                                            <td>1.64%</td>
+                                            <td><span class="difference more" style="--strength: 9%">+0.10</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">13</th>
+                                            <td>2600</td>
+                                            <td>0.86%</td>
+                                            <td>0.70%</td>
+                                            <td><span class="difference fewer" style="--strength: 9%">−0.16</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">14</th>
+                                            <td>2800</td>
+                                            <td>0.25%</td>
+                                            <td>0.00%</td>
+                                            <td><span class="difference fewer" style="--strength: 10%">−0.25</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                    <p class="note">The human targets come from Chess.com 10-minute games without increment.
+                        Levels 3–11 also use converted Lichess rapid ratings, with each observation given a quarter
+                        of the weight of a Chess.com observation.</p>
+                    <p class="note">Bot rates are estimates from 6,500 calibration games. Successful defences with
+                        several options were sampled and weighted. Rare situations give less precise estimates.
+                        For example, Level 8 missed the only defence in 14 of 44 cases.</p>
+
+                    <h3 id="self-play">Self-play results</h3>
+                    <p>Each bot played the level below it from the same openings with colours reversed.
+                        A win earns one point and a draw earns half a point. A score above 50% favours the higher level.</p>
+                    <div class="table-wrap">
+                        <table aria-labelledby="self-play">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Level</th>
+                                    <th scope="col">Opponent</th>
+                                    <th scope="col">Games</th>
+                                    <th scope="col">Points</th>
+                                    <th scope="col">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">2</th>
+                                    <td>1</td>
+                                    <td>48</td>
+                                    <td>33</td>
+                                    <td>68.8%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">3</th>
+                                    <td>2</td>
+                                    <td>48</td>
+                                    <td>29</td>
+                                    <td>60.4%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">4</th>
+                                    <td>3</td>
+                                    <td>192</td>
+                                    <td>101</td>
+                                    <td>52.6%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">5</th>
+                                    <td>4</td>
+                                    <td>48</td>
+                                    <td>32</td>
+                                    <td>66.7%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">6</th>
+                                    <td>5</td>
+                                    <td>48</td>
+                                    <td>29</td>
+                                    <td>60.4%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">7</th>
+                                    <td>6</td>
+                                    <td>48</td>
+                                    <td>34</td>
+                                    <td>70.8%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">8</th>
+                                    <td>7</td>
+                                    <td>96</td>
+                                    <td>74</td>
+                                    <td>77.1%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">9</th>
+                                    <td>8</td>
+                                    <td>72</td>
+                                    <td>55</td>
+                                    <td>76.4%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">10</th>
+                                    <td>9</td>
+                                    <td>24</td>
+                                    <td>16</td>
+                                    <td>66.7%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">11</th>
+                                    <td>10</td>
+                                    <td>24</td>
+                                    <td>17</td>
+                                    <td>70.8%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="note">Level 4 scored 101 out of 192 against Level 3. That small lead could be due to
+                        chance. Two games reached the move limit and counted as losses for the higher level.</p>
+
+                    <h3 id="upper-replay">Levels 12–14 · Replay estimates</h3>
+                    <p>For the highest levels, we replayed 500 earlier games per pairing. The range shows how the
+                        higher level would score if it lost every game with an uncertain outcome, or won them all.</p>
+                    <div class="table-wrap">
+                        <table aria-labelledby="upper-replay">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Level</th>
+                                    <th scope="col">Opponent</th>
+                                    <th scope="col">Games</th>
+                                    <th scope="col">Score range</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">12</th>
+                                    <td>11</td>
+                                    <td>500</td>
+                                    <td>54.2–84.0%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">13</th>
+                                    <td>12</td>
+                                    <td>500</td>
+                                    <td>58.8–78.8%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">14</th>
+                                    <td>13</td>
+                                    <td>500</td>
+                                    <td>69.1–78.9%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
                 <h2>Analysis</h2>
                 <p>The analysis board displays evaluations and up to five principal variations using native MultiPV. Equivalent completed double turns are consolidated when their relevant rule state matches. Choose one to five lines and a search time. At checkmate, try a defense on the board to inspect the threat.</p>
