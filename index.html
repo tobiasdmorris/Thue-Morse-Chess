@@ -837,6 +837,20 @@
       font-size: .9rem
     }
 
+    .settings-fields .settings-toggle {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      min-height: 28px;
+      cursor: pointer
+    }
+
+    .settings-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      cursor: pointer
+    }
+
     .settings-preview {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -1846,7 +1860,7 @@
 #board .unsafeTry:after{background:#ae4528aa;border-color:#ae4528aa}
 
 #defenseTitle{margin-bottom:4px}
-#hints{width:auto}
+
 </style>
 </head>
 
@@ -2133,7 +2147,6 @@
           <option value="olive">Olive</option>
           <option value="rose">Rose</option>
         </select></label>
-      <label><input type="checkbox" id="hints" checked>Legal move hints</label>
       <div id="settingsPreview" class="settings-preview" aria-label="Piece and board preview"></div><label>Board
         coordinates<select id="coordinateStyle">
           <option value="inside">Inside the board</option>
@@ -2142,14 +2155,13 @@
         </select></label><label>Move notation<select id="notationStyle">
           <option value="algebraic">Algebraic (Nf3)</option>
           <option value="figurine">Figurine (♘f3)</option>
-        </select></label><label>Sound effects<select id="soundEffects">
-          <option value="on">On</option>
-          <option value="off">Off</option>
         </select></label><label>Move input<select id="moveInput">
           <option value="both">Drag and click</option>
           <option value="drag">Drag-to-move only</option>
           <option value="click">Click-to-move only</option>
         </select></label>
+      <label class="settings-toggle">Show legal moves<input type="checkbox" id="hints" checked></label>
+      <label class="settings-toggle">Sounds<input type="checkbox" id="soundEffects" checked></label>
     </div>
     <p class="settings-credits"><a href="https://www.flaticon.com/free-animated-icon/research_15401503" target="_blank" rel="noopener noreferrer">Multiplayer loading icon adapted from Research on Flaticon</a></p>
     <p id="settingsCredits" class="settings-credits"></p>
@@ -2586,7 +2598,7 @@
       applyBoardSize();
       $('hints').checked = preferences.hints;
       $('board').classList.toggle('noHints', !preferences.hints);
-      $('pieceStyle').value = preferences.pieces; $('boardTheme').value = preferences.theme; $('moveInput').value = preferences.input; $('coordinateStyle').value = preferences.coordinates; $('notationStyle').value = preferences.notation; $('soundEffects').value = preferences.sound ? 'on' : 'off'; updateSoundVolume();
+      $('pieceStyle').value = preferences.pieces; $('boardTheme').value = preferences.theme; $('moveInput').value = preferences.input; $('coordinateStyle').value = preferences.coordinates; $('notationStyle').value = preferences.notation; $('soundEffects').checked = preferences.sound; updateSoundVolume();
       const [light, dark] = BOARD_THEMES[preferences.theme];
       document.documentElement.style.setProperty('--light', light); document.documentElement.style.setProperty('--dark', dark);
       $('board').dataset.input = preferences.input; $('boardFrame').dataset.coordinates = preferences.coordinates; $('pieceLoadNotice').hidden = true;
@@ -2614,7 +2626,7 @@
       $('notationStyle').onchange = e => updatePreferences({ ...preferences, notation: e.target.value });
       $('coordinateStyle').onchange = e => updatePreferences({ ...preferences, coordinates: e.target.value });
       $('hints').onchange = e => updatePreferences({ ...preferences, hints: e.target.checked });
-      $('soundEffects').onchange = e => { updatePreferences({ ...preferences, sound: e.target.value === 'on' }); unlockAudio(); };
+      $('soundEffects').onchange = e => { updatePreferences({ ...preferences, sound: e.target.checked }); unlockAudio(); };
       document.addEventListener('pointerdown', unlockAudio, { passive: true });
       document.addEventListener('click', unlockAudio, true);
       document.addEventListener('keydown', unlockAudio);
