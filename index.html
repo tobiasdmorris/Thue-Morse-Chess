@@ -988,7 +988,7 @@
     }
 
     .result-dialog {
-      width: min(400px, calc(100% - 24px));
+      width: min(440px, calc(100% - 24px));
       padding: 24px;
       border: 1px solid #8888;
       border-radius: 12px;
@@ -1017,10 +1017,34 @@
     }
     .result-dialog #resultClose:hover { background: #8883 }
     .rematch-controls[hidden] { display: none }
-    .rematch-controls { margin: 12px 0 }
-    .rematch-controls .actions { justify-content: center }
-    .rematch-controls p { margin: 0 0 8px; font-size: .92rem }
-    .rematch-controls button:first-child { background: #346d55; color: white }
+    .rematch-controls:not([hidden]) { display: contents }
+    .game-actions {
+      display: inline-flex;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .game-actions button { min-width: 0; overflow-wrap: anywhere }
+    .game-actions .rematch-controls button:first-child {
+      background: #346d55;
+      color: white;
+      border-color: transparent;
+    }
+    .result-dialog .result-tools {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .result-dialog .result-tools button { padding-inline: 4px; overflow-wrap: anywhere }
+    .result-dialog .game-actions { margin-top: 10px }
+    .result-dialog .game-actions button { flex: 1 1 0 }
+    .result-dialog .game-actions:has(.rematch-controls:not([hidden])) { width: 100% }
+    .result-dialog .game-actions:has(.rematch-controls[hidden]) button { flex: auto }
+    .result-dialog #resultRematchStatus { margin: 10px 0 0; font-size: .92rem }
+    #roomRematchStatus { margin: 0 0 12px }
+    @media (max-width: 420px) {
+      .result-dialog .game-actions button, .game-actions:has(.rematch-controls:not([hidden])) button {
+        padding-inline: 5px;
+      }
+    }
     .result-dialog h2 {
       padding-inline: 22px;
       font-size: 1.55rem;
@@ -1946,8 +1970,16 @@
         <div class="actions"><button id="undo">Undo</button><button id="resume" hidden>Resume computer</button><button
             id="offerDraw" hidden>Offer draw</button><button id="resign" hidden>Resign</button><button id="flip"
             title="Flip board (X)" aria-keyshortcuts="X">Flip board</button><button id="openAnalysis" hidden>Analysis
-            board</button><button id="exportGame" type="button" hidden>Export .tpgn</button><button id="restart">New
-            game</button></div>
+            board</button><button id="exportGame" type="button" hidden>Export .tpgn</button>
+          <div class="game-actions">
+            <div id="roomRematch" class="rematch-controls" hidden>
+              <button type="button" id="roomRematchPlay" title="Play again with colours swapped">Rematch</button>
+              <button type="button" id="roomRematchDismiss" hidden>Decline</button>
+            </div>
+            <button id="restart">New game</button>
+          </div>
+        </div>
+        <p id="roomRematchStatus" role="status" hidden></p>
         <section id="roomPanel" hidden>
           <h2>Private room</h2>
           <p id="roomInfo" aria-live="polite"></p>
@@ -1956,13 +1988,6 @@
           <p id="drawStatus" aria-live="polite" hidden></p>
           <div id="drawResponse" class="actions" hidden><button id="acceptDraw">Accept draw</button><button
               id="declineDraw">Decline draw</button></div>
-          <div id="roomRematch" class="rematch-controls" hidden>
-            <p id="roomRematchStatus" role="status"></p>
-            <div class="actions">
-              <button type="button" id="roomRematchPlay">Rematch</button>
-              <button type="button" id="roomRematchDismiss" hidden>Decline</button>
-            </div>
-          </div>
           <p id="netError" class="muted" aria-live="polite"></p>
         </section>
         <p id="engine" class="engine" aria-live="polite"></p>
@@ -2133,16 +2158,19 @@
     <button type="button" id="resultClose" aria-label="Close game over" title="Close">×</button>
     <h2 id="resultTitle">Game over</h2>
     <p id="resultReason"></p>
-    <div id="resultRematch" class="rematch-controls" hidden>
-      <p id="resultRematchStatus" role="status"></p>
-      <div class="actions">
-        <button type="button" id="resultRematchPlay">Rematch</button>
+    <div class="actions result-tools">
+      <button id="resultReview" autofocus>Review board</button>
+      <button id="resultAnalysis">Analysis board</button>
+      <button id="resultExport" type="button">Export .tpgn</button>
+    </div>
+    <p id="resultRematchStatus" role="status" hidden></p>
+    <div class="game-actions">
+      <div id="resultRematch" class="rematch-controls" hidden>
+        <button type="button" id="resultRematchPlay" title="Play again with colours swapped">Rematch</button>
         <button type="button" id="resultRematchDismiss" hidden>Decline</button>
       </div>
+      <button id="resultNewGame">New game</button>
     </div>
-    <div class="actions"><button id="resultReview" autofocus>Review board</button><button id="resultAnalysis">Analysis
-        board</button><button id="resultExport" type="button">Export .tpgn</button><button id="resultNewGame">New
-        game</button></div>
   </dialog>
   
   <script>
@@ -3403,13 +3431,14 @@
       const visible = online() && room?.joined && finished(history[cursor]).done;
       for (const id of rematchPanels) {
         $(id).hidden = !visible;
-        if (!visible) continue;
+        const label = $(id + 'Status');
+        if (!visible) { label.hidden = true; continue; }
         const offer = room.rematch;
         const mine = offer?.by === room.color;
         const message = netError || (!netConnected ? 'Reconnecting…' :
           mine ? 'Waiting for your friend…' :
-          offer ? 'Your friend wants a rematch. Colours will swap.' : 'Play again with colours swapped.');
-        const label = $(id + 'Status');
+          offer ? 'Your friend wants a rematch. Colours will swap.' : '');
+        label.hidden = !message;
         if (label.textContent !== message) label.textContent = message;
         const play = $(id + 'Play'), dismiss = $(id + 'Dismiss');
         play.textContent = offer ? 'Accept rematch' : 'Rematch';
