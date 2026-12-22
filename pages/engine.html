@@ -183,6 +183,22 @@
             .difficulty tbody th {
                 font-weight: 600
             }
+            .matchups .versus { display: none }
+            .matchups th[scope="colgroup"] { text-align: center }
+            .matchups th[scope="colgroup"],
+            .matchups thead tr:nth-child(2) th:nth-child(odd),
+            .matchups tbody td:nth-child(3),
+            .matchups tbody td:nth-child(5) {
+                border-left: 1px solid var(--line)
+            }
+            .matchups thead tr:nth-child(2) th { text-align: right }
+            #upper-replay tr:first-child > * { border-top: 1px solid var(--line) }
+            #upper-replay td:last-child { background: var(--wash) }
+            @media (max-width: 520px) {
+                .matchups .opponent { display: none }
+                .matchups .versus { display: inline }
+                .difficulty .matchups :is(th,td) { padding: .55em .2em }
+            }
             .difficulty tbody tr:last-child > * {
                 border: 0
             }
@@ -244,18 +260,155 @@
                         up to 1,048,576 positions at depth 20. Even this bot can miss mate. The
                         <a href="/#analysis=">analysis board</a> runs without the bot handicaps.</p>
 
-                    <h3>How often do the bots make mistakes?</h3>
+                    <h3 id="self-play">Self-play results</h3>
+                    <p>
+                        To create the 14 levels at approximately 200 Elo spacing, the bots were matched against each other in a tournament. Level 14 was fixed at 2800 and the lower Elo bot was tuned such that the higher Elo bot had around a 75% win-rate (200 Elo difference).
+                        Then bots were adjusted based on a benchmark of human players to make their offensive and defensive error-rates match more closely to human error rates.
+                    </p>
+                    <p>
+                        The following table shows the scores from self-play before and after human error-rate calibration.
+                    </p>
+                    <div class="table-wrap">
+                        <table class="matchups" aria-labelledby="self-play">
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" scope="col">Bot Level</th>
+                                    <th rowspan="2" scope="col"><span class="opponent">Opponent Bot</span><span class="versus">vs.</span></th>
+                                    <th colspan="2" scope="colgroup">Before</th>
+                                    <th colspan="2" scope="colgroup">After</th>
+                                </tr>
+                                <tr>
+                                    <th scope="col">Games</th>
+                                    <th scope="col">Score</th>
+                                    <th scope="col">Games</th>
+                                    <th scope="col">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">2</th>
+                                    <td>1</td>
+                                    <td>500</td>
+                                    <td>73.9%</td>
+                                    <td>48</td>
+                                    <td>68.8%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">3</th>
+                                    <td>2</td>
+                                    <td>500</td>
+                                    <td>76.1%</td>
+                                    <td>48</td>
+                                    <td>60.4%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">4</th>
+                                    <td>3</td>
+                                    <td>500</td>
+                                    <td>72.8%</td>
+                                    <td>192</td>
+                                    <td>52.6%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">5</th>
+                                    <td>4</td>
+                                    <td>500</td>
+                                    <td>76.4%</td>
+                                    <td>48</td>
+                                    <td>66.7%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">6</th>
+                                    <td>5</td>
+                                    <td>500</td>
+                                    <td>78.2%</td>
+                                    <td>48</td>
+                                    <td>60.4%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">7</th>
+                                    <td>6</td>
+                                    <td>500</td>
+                                    <td>72.0%</td>
+                                    <td>48</td>
+                                    <td>70.8%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">8</th>
+                                    <td>7</td>
+                                    <td>500</td>
+                                    <td>77.8%</td>
+                                    <td>96</td>
+                                    <td>77.1%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">9</th>
+                                    <td>8</td>
+                                    <td>500</td>
+                                    <td>72.6%</td>
+                                    <td>72</td>
+                                    <td>76.4%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">10</th>
+                                    <td>9</td>
+                                    <td>500</td>
+                                    <td>74.8%</td>
+                                    <td>24</td>
+                                    <td>66.7%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">11</th>
+                                    <td>10</td>
+                                    <td>500</td>
+                                    <td>76.4%</td>
+                                    <td>24</td>
+                                    <td>70.8%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">12</th>
+                                    <td>11</td>
+                                    <td>500</td>
+                                    <td>74.8%</td>
+                                    <td>-</td>
+                                    <td>~54–84%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">13</th>
+                                    <td>12</td>
+                                    <td>500</td>
+                                    <td>75.8%</td>
+                                    <td>-</td>
+                                    <td>~59–79%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">14</th>
+                                    <td>13</td>
+                                    <td>500</td>
+                                    <td>77.1%</td>
+                                    <td>-</td>
+                                    <td>~69–79%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="note">For Levels 12–14, the After column shows estimates from replays of the
+                        same 500 games per pairing.</p>
+
+                    <h3>Error-rates of bots</h3>
                     <p>Each percentage counts errors when that particular opportunity arose. Mate in one means
-                        checkmate in one turn, which can include two moves. Move orders that reach the same
-                        position count as one choice.</p>
+                        checkmate in one turn, which can include double move turns.</p>
                     <p class="legend">The difference is the bot’s rate minus the human target, in percentage points (pp).
                         <strong class="fewer">Blue (−)</strong> means fewer mistakes and
-                        <strong class="more">orange (+)</strong> means more. Stronger colour means a larger difference.</p>
+                        <strong class="more">orange (+)</strong> means more than the human benchmark.</p>
 
                     <div class="metrics">
                         <section class="metric">
                             <h4 id="metric-1">Missed mate in one</h4>
-                            <p>The bot could checkmate this turn but missed it.</p>
+                            <p>The player could deliver checkmate this turn but missed it.</p>
                             <div class="table-wrap">
                                 <table aria-labelledby="metric-1">
                                     <thead>
@@ -373,7 +526,7 @@
 
                         <section class="metric">
                             <h4 id="metric-2">Missed defence with several options</h4>
-                            <p>The bot allowed mate next turn despite having at least two safe choices.</p>
+                            <p>The player allowed a mate on the next turn despite having at least two safe choices.</p>
                             <div class="table-wrap">
                                 <table aria-labelledby="metric-2">
                                     <thead>
@@ -491,7 +644,7 @@
 
                         <section class="metric">
                             <h4 id="metric-3">Missed only defence</h4>
-                            <p>The bot missed the one safe way to prevent mate next turn.</p>
+                            <p>The player missed the one safe way to prevent mate on the next turn.</p>
                             <div class="table-wrap">
                                 <table aria-labelledby="metric-3">
                                     <thead>
@@ -728,136 +881,6 @@
                     <p class="note">The human targets come from Chess.com 10-minute games without increment.
                         Levels 3–11 also use converted Lichess rapid ratings, with each observation given a quarter
                         of the weight of a Chess.com observation.</p>
-                    <p class="note">Bot rates are estimates from 6,500 calibration games. Successful defences with
-                        several options were sampled and weighted. Rare situations give less precise estimates.
-                        For example, Level 8 missed the only defence in 14 of 44 cases.</p>
-
-                    <h3 id="self-play">Self-play results</h3>
-                    <p>Each bot played the level below it from the same openings with colours reversed.
-                        A win earns one point and a draw earns half a point. A score above 50% favours the higher level.</p>
-                    <div class="table-wrap">
-                        <table aria-labelledby="self-play">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Level</th>
-                                    <th scope="col">Opponent</th>
-                                    <th scope="col">Games</th>
-                                    <th scope="col">Points</th>
-                                    <th scope="col">Score</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th scope="row">2</th>
-                                    <td>1</td>
-                                    <td>48</td>
-                                    <td>33</td>
-                                    <td>68.8%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">3</th>
-                                    <td>2</td>
-                                    <td>48</td>
-                                    <td>29</td>
-                                    <td>60.4%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">4</th>
-                                    <td>3</td>
-                                    <td>192</td>
-                                    <td>101</td>
-                                    <td>52.6%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">5</th>
-                                    <td>4</td>
-                                    <td>48</td>
-                                    <td>32</td>
-                                    <td>66.7%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">6</th>
-                                    <td>5</td>
-                                    <td>48</td>
-                                    <td>29</td>
-                                    <td>60.4%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">7</th>
-                                    <td>6</td>
-                                    <td>48</td>
-                                    <td>34</td>
-                                    <td>70.8%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">8</th>
-                                    <td>7</td>
-                                    <td>96</td>
-                                    <td>74</td>
-                                    <td>77.1%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">9</th>
-                                    <td>8</td>
-                                    <td>72</td>
-                                    <td>55</td>
-                                    <td>76.4%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">10</th>
-                                    <td>9</td>
-                                    <td>24</td>
-                                    <td>16</td>
-                                    <td>66.7%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">11</th>
-                                    <td>10</td>
-                                    <td>24</td>
-                                    <td>17</td>
-                                    <td>70.8%</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <p class="note">Level 4 scored 101 out of 192 against Level 3. That small lead could be due to
-                        chance. Two games reached the move limit and counted as losses for the higher level.</p>
-
-                    <h3 id="upper-replay">Levels 12–14 · Replay estimates</h3>
-                    <p>For the highest levels, we replayed 500 earlier games per pairing. The range shows how the
-                        higher level would score if it lost every game with an uncertain outcome, or won them all.</p>
-                    <div class="table-wrap">
-                        <table aria-labelledby="upper-replay">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Level</th>
-                                    <th scope="col">Opponent</th>
-                                    <th scope="col">Games</th>
-                                    <th scope="col">Score range</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th scope="row">12</th>
-                                    <td>11</td>
-                                    <td>500</td>
-                                    <td>54.2–84.0%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">13</th>
-                                    <td>12</td>
-                                    <td>500</td>
-                                    <td>58.8–78.8%</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">14</th>
-                                    <td>13</td>
-                                    <td>500</td>
-                                    <td>69.1–78.9%</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
                 </section>
 
                 <h2>Analysis</h2>
