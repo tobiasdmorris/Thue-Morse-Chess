@@ -587,9 +587,11 @@
       line-height: 1
     }
 
-    .board {
-      user-select: none;
-      -webkit-user-select: none
+    :is(#boardFrame, #peBoard, #pePalette),
+    :is(#boardFrame, #peBoard, #pePalette) * {
+      -webkit-user-drag: none;
+      -webkit-user-select: none;
+      user-select: none
     }
 
     .square {
@@ -2695,6 +2697,18 @@
     window.addEventListener('contextmenu', event => {
       if (dragCancelledByRightClick) event.preventDefault();
     }, true);
+    // A selection spanning the board can start a native drag before the piece moves.
+    for (const id of ['boardFrame', 'peBoard', 'pePalette']) {
+      const surface = $(id);
+      surface.addEventListener('dragstart', event => event.preventDefault(), true);
+      surface.addEventListener('selectstart', event => event.preventDefault(), true);
+      surface.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        const selection = window.getSelection?.();
+        if (selection && !selection.isCollapsed && selection.containsNode(surface, true))
+          selection.removeAllRanges();
+      }, true);
+    }
     $('board').addEventListener('pointerdown', startDrag);
     window.addEventListener('pointermove', moveDrag, { passive: false });
     window.addEventListener('pointerup', endDrag);
