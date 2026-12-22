@@ -146,6 +146,13 @@
       const finished = next !== s.t, reset = Boolean(s.turnReset) || irreversible;
       return { b, t: next, n, c, half: finished ? (reset ? 0 : (s.half ?? 0) + 1) : (s.half ?? 0), turnReset: !finished && reset, ep, last: [f, t], label: '' };
     }
+    function checkSuffix(state) {
+      const direct = kingAttacked(state);
+      if (!direct && !threat(state)) return '';
+      const mate = !legal(state, true).length;
+      if (!mate && drawReason(state)) return '';
+      return (mate ? '#' : '+') + (direct ? '' : '"');
+    }
     function apply(s, m, withNotation = true) {
       const result = advance(s, m);
       const finished = result.t !== s.t;
@@ -153,10 +160,7 @@
       result.label = withNotation ? color(s.t) + ' · ' + notation(s, m) : '';
       result.repetitions = irreversible ? [] : [...(s.repetitions ?? [])];
       if (finished) result.repetitions.push(repetitionKey(result));
-      if (withNotation && finished && inCheck(result)) {
-        if (!legal(result, true).length) result.label += '#';
-        else if (!drawReason(result)) result.label += '+';
-      }
+      if (withNotation && finished) result.label += checkSuffix(result);
       return result;
     }
     function status(s, moves) {

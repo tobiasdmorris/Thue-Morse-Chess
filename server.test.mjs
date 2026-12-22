@@ -264,11 +264,11 @@ test('turn-pair notation groups real plies, including mid-turn variations',async
  runInNewContext(rules+"\nconst uci=m=>sq(m[0])+sq(m[1])+m[2];\n"+notation+replay+labels+`
  const states=replayAnalysisMoves(['e2e4','e7e5','d7d5','g1f3','b8c6','b1c3','f1b5','g8f6','c8d7']);
  const entries=historyEntries(states);
- assert.equal(groupedNotation(entries),'1. e4; e5, d5 2. Nf3+; Nc6 3. Nc3, Bb5+; Nf6, Bd7');
- assert.equal(groupedNotation(entries.slice(1,4)),'1... e5, d5 2. Nf3+');
- assert.equal(groupedNotation(entries.slice(2,4)),'1... …, d5 2. Nf3+');
- assert.equal(groupedNotation(entries.slice(6,9)),'3. …, Bb5+; Nf6, Bd7');
- assert.equal(groupedNotation(lineLabels(states[1],['e7e5','d7d5','g1f3'])), '1... e5, d5 2. Nf3+');
+ assert.equal(groupedNotation(entries),'1. e4; e5, d5 2. Nf3+"; Nc6 3. Nc3, Bb5+"; Nf6, Bd7');
+ assert.equal(groupedNotation(entries.slice(1,4)),'1... e5, d5 2. Nf3+"');
+ assert.equal(groupedNotation(entries.slice(2,4)),'1... …, d5 2. Nf3+"');
+ assert.equal(groupedNotation(entries.slice(6,9)),'3. …, Bb5+"; Nf6, Bd7');
+ assert.equal(groupedNotation(lineLabels(states[1],['e7e5','d7d5','g1f3'])), '1... e5, d5 2. Nf3+"');
  assert.equal(historyMoves(states).length,9);
  `,{assert});
 });
@@ -308,11 +308,30 @@ test('TPGN exports and imports grouped SAN, headers, partial turns, and complete
    assert.equal(parsed.tags.White,tags.White);assert.equal(parsed.tags.Black,tags.Black);assert.equal(parsed.result,'*');
  }
  const text=encodeTpgn(replayAnalysisMoves(moves),tags);
- assert.ok(text.includes('1. e4; e5, d5 2. Nf3+; Nc6 3. Nc3, Bb5+; Nf6, Bd7 *'));
+ assert.ok(text.includes('1. e4; e5, d5 2. Nf3+"; Nc6 3. Nc3, Bb5+"; Nf6, Bd7 *'));
  assert.equal(decodeTpgn('1. e4 {comment}; e5 $1, d5 *').moves.join(' '),'e2e4 e7e5 d7d5');
  const mate=['b1c3','g8f6','b8c6','c3b5'];
- const won=encodeTpgn(replayAnalysisMoves(mate));assert.match(won,/Nb5# 1-0/);
+ const won=encodeTpgn(replayAnalysisMoves(mate));assert.match(won,/Nb5#" 1-0/);
  assert.equal(decodeTpgn(won).moves.join(' '),mate.join(' '));assert.equal(decodeTpgn(won).result,'1-0');
+ for (const [record,marker] of [['1. e4; Nf6, c5 2. Qg4+" *','+"'],['1. Nc3; f6, c5 2. Nb5#" 1-0','#"']]) {
+   const parsed=decodeTpgn(record);
+   const legacy=decodeTpgn(record.replace('"',''));
+   assert.equal(parsed.moves.join(' '),legacy.moves.join(' '));
+   assert.ok(encodeTpgn(replayAnalysisMoves(legacy.moves)).endsWith(record+'\\n'));
+   assert.throws(()=>decodeTpgn(record.replace(marker,marker==='+"'?'#"':'+"')),/Illegal/);
+ }
+ assert.throws(()=>decodeTpgn('1. e4+" *'),/Illegal/);
+ assert.throws(()=>decodeTpgn('1. e4; Nf6+", c5 *'),/Illegal/);
+ const direct='1. f3; e5, Qh4+ *';
+ assert.ok(encodeTpgn(replayAnalysisMoves(decodeTpgn(direct).moves)).includes(direct));
+ assert.throws(()=>decodeTpgn(direct.replace('Qh4+','Qh4+"')),/Illegal/);
+ const root=start();
+ root.b.fill('.');root.c=0;root.n=3;
+ for(const [square,piece] of [['a8','k'],['c7','K'],['h1','R']])root.b[idx(square)]=piece;
+ const rook=legal(root).find(m=>uci(m)==='h1a1');
+ const final=apply(root,rook);
+ assert.equal(final.label,'White · Ra1#');
+ assert.equal(tpgnSan(root,rook,final),'Ra1#');
  const resignation=encodeTpgn(replayAnalysisMoves(moves),{Termination:'resignation'},'1-0');
  assert.equal(decodeTpgn(resignation).result,'1-0');assert.equal(decodeTpgn(resignation).tags.Termination,'resignation');
  assert.throws(()=>decodeTpgn('1. e4; e5; d5 *'),/Expected/);
@@ -455,7 +474,7 @@ test('history rows group White and Black turns while keeping every ply selectabl
  }
  `+source+`
  renderHistory(2,9,true);
- assert.deepEqual(panel.childNodes.map(row=>row.childNodes.map(cell=>cell.textContent)),[['1.','e4','e5, d5'],['2.','Nf3+','Nc6'],['3.','Nc3, Bb5+','Nf6, Bd7']]);
+ assert.deepEqual(panel.childNodes.map(row=>row.childNodes.map(cell=>cell.textContent)),[['1.','e4','e5, d5'],['2.','Nf3+"','Nc6'],['3.','Nc3, Bb5+"','Nf6, Bd7']]);
  const black=panel.childNodes[0].childNodes[2];
  assert.equal(black.childNodes[0].attributes['aria-current'],'step');
  black.childNodes[2].onclick();assert.equal(selectedAt,3);
@@ -510,7 +529,8 @@ test('rules panel defaults to collapsed, documents completed-turn draws, and ret
  assert.match(rules,/no legal turn/);
  assert.match(rules,/checkmate/i);
  assert.match(rules,/stalemate/);
- assert.match(rules,/Orange means the opponent/);
+ assert.ok(rules.includes('Orange (<code>+"</code>) means the opponent'));
+ assert.ok(rules.includes('<code>#"</code> for double-turn mate'));
  assert.match(rules,/Finish safe from every attack/);
  assert.match(rules,/cannot castle out of, through or into regular or double-turn check/);
  assert.match(rules,/en passant on either move of your next turn/);

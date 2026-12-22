@@ -2075,7 +2075,7 @@
               analysis link</button></div>
           <details id="analysisTools">
             <summary>Import / export TPGN</summary>
-            <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3+; Nc6 *. Paste a record or open a .tpgn file.</p>
+            <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3+"; Nc6 *. Paste a record or open a .tpgn file.</p>
             <textarea id="analysisImport" aria-label="TPGN game record" placeholder="1. e4; e5, d5 *"
               spellcheck="false"></textarea>
             <div class="actions">
@@ -2095,8 +2095,8 @@
             <summary>Rules</summary>
             <p><strong>Turn order.</strong> The Thue–Morse sequence gives each player one or two moves per turn. On a
               double turn you may move one piece twice or two pieces once each.</p>
-            <p><strong>Winning the game.</strong> Checkmate wins. A king in check must have a safe way to complete its turn. After mate, try a defense on the board to see why it fails.</p>
-            <p><strong>Check.</strong> Red means an immediate attack. Orange means the opponent could reach your king in two moves on their next double turn if you passed.</p>
+            <p><strong>Winning the game.</strong> Checkmate wins. The move ends in <code>#</code> for regular mate or <code>#"</code> for double-turn mate. A king in check must have a safe way to complete its turn. After mate, try a defense on the board to see why it fails.</p>
+            <p><strong>Check.</strong> Red (<code>+</code>) means an immediate attack. Orange (<code>+"</code>) means the opponent could reach your king in two moves on their next double turn if you passed.</p>
             <p><strong>Moving through check.</strong> You may pass through check on a double turn. Finish safe from every attack the opponent can make in their next turn.</p>
             <p><strong>Castling.</strong> You cannot castle out of, through or into regular or double-turn check, even on the first move of a double turn.</p>
             <p><strong>En passant.</strong> You can capture en passant on either move of your next turn if the capture
@@ -2362,6 +2362,13 @@
       const finished = next !== s.t, reset = Boolean(s.turnReset) || irreversible;
       return { b, t: next, n, c, half: finished ? (reset ? 0 : (s.half ?? 0) + 1) : (s.half ?? 0), turnReset: !finished && reset, ep, last: [f, t], label: '' };
     }
+    function checkSuffix(state) {
+      const direct = kingAttacked(state);
+      if (!direct && !threat(state)) return '';
+      const mate = !legal(state, true).length;
+      if (!mate && drawReason(state)) return '';
+      return (mate ? '#' : '+') + (direct ? '' : '"');
+    }
     function apply(s, m, withNotation = true) {
       const result = advance(s, m);
       const finished = result.t !== s.t;
@@ -2369,10 +2376,7 @@
       result.label = withNotation ? color(s.t) + ' · ' + notation(s, m) : '';
       result.repetitions = irreversible ? [] : [...(s.repetitions ?? [])];
       if (finished) result.repetitions.push(repetitionKey(result));
-      if (withNotation && finished && inCheck(result)) {
-        if (!legal(result, true).length) result.label += '#';
-        else if (!drawReason(result)) result.label += '+';
-      }
+      if (withNotation && finished) result.label += checkSuffix(result);
       return result;
     }
     function status(s, moves) {
@@ -3864,10 +3868,7 @@
     const TPGN_TAG_ORDER = ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result', 'Variant', 'Termination'];
     function tpgnResult(end) { return !end.done ? '*' : end.winner === 1 ? '1-0' : end.winner === -1 ? '0-1' : '1/2-1/2'; }
     function tpgnSan(before, move, after) {
-      const base = notation(before, move).replace(/[+#]$/, '');
-      const end = status(after);
-      if (end.done && end.winner === before.t) return base + '#';
-      return base + (!end.done && after.t !== before.t && inCheck(after) ? '+' : '');
+      return notation(before, move) + (before.t === after.t ? '' : checkSuffix(after));
     }
     function escapeTpgnTag(value) { return String(value).replace(/[\r\n]/g, ' ').replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
     function encodeTpgn(states, tags = {}, recordedResult = null) {
@@ -3919,13 +3920,17 @@
         const token = text.match(/^[^\s,;]+/);
         if (!token) throw Error('Missing move at ply ' + (n + 1) + '.');
         const san = token[0].replace(/[!?]+$/, '').replace(/^0-0-0/, 'O-O-O').replace(/^0-0/, 'O-O');
+        const base = san.replace(/[+#]"?$/, '');
         const candidates = [];
         const options = legal(state);
         for (const move of options) {
-          const base = notation(state, move, options).replace(/[+#]$/, '');
-          if (base !== san.replace(/[+#]$/, '')) continue;
+          if (notation(state, move, options) !== base) continue;
           const next = apply(state, move);
-          if (/[+#]$/.test(san) && tpgnSan(state, move, next) !== san) continue;
+          if (san !== base) {
+            const canonical = next.label.split(' · ')[1];
+            // Older TPGN used plain + and # for both kinds of attack.
+            if (san !== canonical && san !== canonical.replace(/"$/, '')) continue;
+          }
           candidates.push({ move, next });
         }
         if (candidates.length !== 1) throw Error('Illegal or ambiguous move at ply ' + (n + 1) + ': ' + token[0]);
