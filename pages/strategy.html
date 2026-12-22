@@ -1245,8 +1245,7 @@
             </div>
 
             <h2>A single blockader is not enough</h2>
-            <p>A single enemy piece between a sliding attacker and the king can be captured on the first move, leaving
-                the king exposed to the second.</p>
+            <p>A single enemy piece between a long-range attacker and a vulnerable enemy piece is not enough to defend against a double turn.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg"
@@ -1255,7 +1254,7 @@
                         data-position="d8:r e8:k h8:r a7:p b7:p c7:q e7:p f7:p g7:p h7:p c6:n c5:B g4:b b3:P a2:P c2:P f2:P g2:P h2:P a1:R d1:Q e1:R g1:K"
                         data-castling="0" data-ep="" data-line="" data-threat="e1e7 e7e8">
                         <title id="diagram-89770517c5a2-title">Rxe7 followed by Rxe8</title>
-                        <desc id="diagram-89770517c5a2-desc">The pawn is the only blocker on the e-file. The rook could reach the king before Black can respond.</desc>
+                        <desc id="diagram-89770517c5a2-desc">The pawn is the only blocker on the e-file. The rook could reach the king before Black can respond. Therefore, the black king is in double-turn check.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1370,21 +1369,21 @@
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>Rxe7 followed by Rxe8</strong>
-                        <span>The pawn is the only blocker on the e-file. The rook could reach the king before Black can respond.</span></figcaption>
+                        <span>The pawn is the only blocker on the e-file. The rook could reach the king before Black can respond.  Therefore, the black king is in double-turn check.</span></figcaption>
                 </figure>
 
 
             </div>
 
             <h2>Discovered attacks</h2>
-            <p>Moving your own piece can uncover an attack that is immediately exploited on the second move.</p>
+            <p>Moving your own piece can uncover an attack that is immediately exploited on the second move of a double turn.</p>
             <div class="diagram-grid">
                 <figure class="chess-figure">
                     <svg class="chess-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img"
                         aria-labelledby="board-14-title board-14-desc" data-ply="4" data-position="h1:K a8:k a1:R a3:B"
                         data-castling="0" data-ep="" data-line="" data-threat="a3c1 a1a8">
                         <title id="board-14-title">Bc1, Rxa8</title>
-                        <desc id="board-14-desc">The bishop clears the a-file, then the rook could reach the king.</desc>
+                        <desc id="board-14-desc">The bishop clears the a-file, then the rook could reach the king. If it is white to move with a double turn, this position is infact checkmate. Convince yourself that this is true.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1487,7 +1486,7 @@
                         <text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>Bc1, Rxa8</strong>
-                        <span>The bishop clears the a-file, then the rook could reach the king.</span></figcaption>
+                        <span>The bishop clears the a-file, then the rook could reach the king.  If it is white to move with a double turn, this position is infact checkmate. Convince yourself that this is true.</span></figcaption>
                 </figure>
             </div>
 
@@ -1501,7 +1500,7 @@
                         aria-labelledby="diagram-158589ab20aa-title diagram-158589ab20aa-desc" data-ply="4"
                         data-position="d8:n f8:k c5:R a1:K" data-castling="0" data-ep="" data-line="" data-threat="c5f5 f5f8">
                         <title id="diagram-158589ab20aa-title">Rook: Rf5, Rxf8</title>
-                        <desc id="diagram-158589ab20aa-desc">In regular chess, this is a drawn endgame. But in Thue-Morse Chess, the rook can threaten the king on a double turn by changing directions.</desc>
+                        <desc id="diagram-158589ab20aa-desc">In regular chess, this is a drawn endgame. But in Thue-Morse chess, the rook can threaten the king on a double turn by changing directions. With white to move on a double turn, this position is checkmate for White.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1597,7 +1596,7 @@
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>Rook: Rf5, Rxf8</strong>
-                        <span>In regular chess, this is a drawn endgame. But in Thue-Morse Chess, the rook can threaten the king on a double turn by changing directions.</span></figcaption>
+                        <span>In regular chess, this is a drawn endgame. But in Thue-Morse chess, the rook can threaten the king on a double turn by changing directions. With white to move on a double turn, this position is checkmate for White.</span></figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -1606,7 +1605,7 @@
                         aria-labelledby="diagram-28b7c84ae988-title diagram-28b7c84ae988-desc" data-ply="4"
                         data-position="e7:B c5:P f2:k h2:p a1:K" data-castling="0" data-ep="" data-line="" data-threat="e7h4 h4f2">
                         <title id="diagram-28b7c84ae988-title">Bishop: Bh4, Bxf2</title>
-                        <desc id="diagram-28b7c84ae988-desc">In regular chess, this position is hopeless for White. But in Thue-Morse Chess, the bishop can give double-turn check via h4.</desc>
+                        <desc id="diagram-28b7c84ae988-desc">In regular chess, this position is hopeless for White. But in Thue-Morse chess with a double turn, the bishop can give double-turn check via h4. Black must move the king to a light-square (or g1), and White wins the pawn via Bd6, Bxh2.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1703,7 +1702,7 @@
                             text-anchor="middle">1</text><text x="384" y="413" text-anchor="middle">h</text>
                     </svg>
                     <figcaption><strong>Bishop: Bh4, Bxf2</strong>
-                        <span>In regular chess, this position is hopeless for White. But in Thue-Morse Chess, the bishop can give double-turn check via h4.</span></figcaption>
+                        <span>In regular chess, this position is hopeless for White. But in Thue-Morse chess with a double turn, the bishop can give double-turn check via h4. Black must move the king to a light-square (or g1), and White wins the pawn via Bd6, Bxh2.</span></figcaption>
                 </figure>
 
                 <figure class="chess-figure">
@@ -1713,7 +1712,7 @@
                         data-position="g8:k d3:Q a1:K" data-castling="0" data-ep="" data-line="" data-threat="d3g3 g3g8;d3g6 g6g8;d3d5 d5g8;d3d8 d8g8;d3c4 c4g8;d3b3 b3g8">
                         <title id="diagram-d3612ce50c1e-title">Queen: multiple capture routes</title>
                         <desc id="diagram-d3612ce50c1e-desc">With a double turn the queen becomes even nastier. A queen
-                            on d3 can attack the king on g8 from g3, g6, d5, d8, c4 or b3</desc>
+                            on d3 can attack the king on g8 from g3, g6, d5, d8, c4 or b3. With white to move on a double turn, this position is checkmate for White.</desc>
                         <rect x="24" y="12" width="48" height="48" fill="#f0d9b5" />
                         <rect x="72" y="12" width="48" height="48" fill="#b58863" />
                         <rect x="120" y="12" width="48" height="48" fill="#f0d9b5" />
@@ -1865,7 +1864,7 @@
                     </svg>
                     <figcaption><strong>Queen: multiple capture routes</strong><span>With a double turn the queen
                             becomes even nastier. A queen on d3 can attack the king on g8 from g3, g6, d5, d8, c4 or
-                            b3</span></figcaption>
+                            b3. With white to move on a double turn, this position is checkmate for White.</span></figcaption>
                 </figure>
             </div>
 
