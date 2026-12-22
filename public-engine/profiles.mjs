@@ -5,7 +5,10 @@ export const settings = [
     800,
     1,
     0,
-    0.995
+    0.995,
+    1,
+    0.98,
+    16
   ],
   [
     128,
@@ -13,84 +16,93 @@ export const settings = [
     800,
     1,
     0,
-    0.62
+    0.995,
+    0.8056,
+    0.6136
   ],
   [
     128,
     1,
     800,
-    0.98,
-    0
+    1,
+    0,
+    0.995,
+    0.4576,
+    0.3256
   ],
   [
     128,
     1,
     800,
-    0.9,
-    0
+    1,
+    0,
+    0.995,
+    0.0104,
+    0.0074
   ],
   [
     128,
     1,
     800,
-    0.733333,
-    0
+    0.986446,
+    0,
+    0.219233
   ],
   [
-    161,
+    131,
     1,
-    733.333333,
-    0.583333,
+    792.993919,
+    0.80581,
     0
   ],
   [
-    323,
+    214,
     1,
-    550,
-    0.4,
+    659.748503,
+    0.509749,
     0
   ],
   [
-    645,
+    858,
     2,
-    416.666667,
-    0.266667,
+    390.177644,
+    0.243754,
     0
   ],
   [
-    1625,
-    3,
-    305,
-    0.163333,
-    0
-  ],
-  [
-    6502,
+    7551,
     5,
-    185,
-    0.07,
-    0
+    177.978047,
+    0.066378,
+    0.014783
   ],
   [
-    49152,
-    9,
-    90,
-    0.021,
-    0.2
+    22179,
+    7,
+    127.373926,
+    0.040277,
+    0.121318
   ],
   [
-    131072,
-    12,
-    55,
-    0.008,
-    0.45
+    61974,
+    10,
+    81.728333,
+    0.017928,
+    0.259083
   ],
   [
-    330281,
-    16,
-    28.333333,
-    0.002333,
-    0.716667
+    147844,
+    13,
+    51.525772,
+    0.007262,
+    0.484742
+  ],
+  [
+    389840,
+    17,
+    24.348641,
+    0.002076,
+    0.756513
   ],
   [
     1048576,
@@ -100,9 +112,12 @@ export const settings = [
     1
   ]
 ];
-export function makeProfile([nodes,depth,temperature,blunder,guard,reluctance]){
+export function makeProfile([nodes,depth,temperature,blunder,guard,reluctance,passivity,missMate,passiveSamples]){
   const p = {nodes,depth,temperature,blunder,guard,skill:20};
   if (reluctance) p.reluctance = reluctance;
+  if (passivity) p.passivity = passivity;
+  if (missMate) p.missMate = missMate;
+  if (passiveSamples) p.passiveSamples = passiveSamples;
   return p;
 }
 export const profiles = Object.fromEntries(settings.map((row,i) =>

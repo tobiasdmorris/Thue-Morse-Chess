@@ -78,13 +78,16 @@ test('difficulty budgets are ordered and valid for the browser bridge',()=>{
   }
 });
 
-test('the former 11 settings remain unchanged at levels 4 to 14',async()=>{
-  const {readFileSync}=await import('node:fs');
-  const prior=JSON.parse(readFileSync(new URL('./previous-validation.json',import.meta.url)));
-  assert.deepEqual(settings.slice(3),prior.ladder);
-  for(const [i,[nodes,depth,temperature,blunder,guard]] of prior.ladder.entries()){
-    assert.deepEqual(profiles[i+4].profile,{nodes,depth,temperature,blunder,guard,skill:20});
-  }
+test('installed settings match all 14 validated levels',()=>{
+   assert.deepEqual(settings,[[128,1,800,1,0,0.995,1,0.98,16],[128,1,800,1,0,0.995,0.8056,0.6136],[128,1,800,1,0,0.995,0.4576,0.3256],[128,1,800,1,0,0.995,0.0104,0.0074],[128,1,800,0.986446,0,0.219233],[131,1,792.993919,0.80581,0],[214,1,659.748503,0.509749,0],[858,2,390.177644,0.243754,0],[7551,5,177.978047,0.066378,0.014783],[22179,7,127.373926,0.040277,0.121318],[61974,10,81.728333,0.017928,0.259083],[147844,13,51.525772,0.007262,0.484742],[389840,17,24.348641,0.002076,0.756513],[1048576,20,0,0,1]]);
+   for(const [i,[nodes,depth,temperature,blunder,guard,reluctance,passivity,missMate,passiveSamples]] of settings.entries()){
+     const p={nodes,depth,temperature,blunder,guard,skill:20};
+     if(reluctance)p.reluctance=reluctance;
+     if(passivity)p.passivity=passivity;
+     if(missMate)p.missMate=missMate;
+     if(passiveSamples)p.passiveSamples=passiveSamples;
+     assert.deepEqual(profiles[i+1].profile,p);
+   }
 });
 
 test('beginner profiles complete legal single and double turns without a search when random',()=>{
@@ -105,19 +108,18 @@ test('all levels stop at mate and keep both kings on the board',()=>{
  assert.ok(state.b.includes('K') && state.b.includes('k'));
 });
 
-test('level 1 passes up captures more often than level 2',async()=>{
-  const {position}=await import('./fixtures.mjs');
-  const s=position({a1:'K',h8:'k',c3:'N',e4:'q',d5:'r',b5:'p'},3);
-  const takes=[1,2].map(level=>{
-    let count=0;
-    for(let seed=0;seed<500;seed++) {
-      const plan=prepareTurn(s,profiles[level].profile,seed).moves;
-      validatePlan(s,plan);
-      if(['c3e4','c3d5','c3b5'].includes(plan[0]))count++;
-    }
-    return count;
-  });
-  assert.ok(takes[0]<takes[1] && takes[1]>20);
+test('the weakest bot often overlooks an available mate',()=>{
+   const {state}=replay(['b1c3','g8f6','b8c6']);
+   const plans=Array.from({length:32},(_,seed)=>prepareTurn(state,profiles[1].profile,seed).moves);
+   for(const plan of plans)validatePlan(state,plan);
+   assert.ok(plans.filter(plan=>plan[0]==='c3b5').length<8);
+});
+
+test('the first three beginner handicaps taper with level',()=>{
+   for(const field of ['passivity','missMate']){
+     const values=[1,2,3,4].map(i=>profiles[i].profile[field]??0);
+     for(let i=0;i<3;i++)assert.ok(values[i]<=1&&values[i]>values[i+1]);
+   }
 });
 
 test('double-turn threats depend on the schedule and cannot be ignored',async()=>{

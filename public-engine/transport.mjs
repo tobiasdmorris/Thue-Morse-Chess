@@ -1,4 +1,4 @@
-import {start,turn,legal,apply,status,uci,seeded,kingCapturePlan} from './reference.mjs';
+import {inCheck,pseudo,start,turn,legal,apply,status,uci,seeded,kingCapturePlan} from './reference.mjs';
 import {validatePlan} from './turn-plan.mjs';
 export function replay(moves,root=start()) {
   if(!Array.isArray(moves)||moves.length>4096)throw Error('Invalid game history');
@@ -46,6 +46,65 @@ function randomTurn(state, rng) {
 
 // Sample distinct complete turns. Weak beginners sometimes pass up a capture.
 // If every sampled turn captures, keep the last legal plan.
+// Sample complete turns. Beginner handicaps favour passive retreats and
+// exposed pieces, and often overlook a check or an available capture.
+function passiveTurn(state,rng,samples=10) {
+  const options=legal(state), side=state.t;
+  let best=-Infinity, plan;
+  const value={p:1,n:3,b:3,r:5,q:9,k:0};
+  for(let i=0;i<samples;i++){
+    let s=state, score=rng(), moves=[];
+    for(let ply=0;ply<2;ply++){
+      const choices=ply===0?options:legal(s);
+      const move=choices[Math.floor(rng()*choices.length)];
+      const [from,to]=move, piece=s.b[from].toLowerCase();
+      moves.push(uci(move));
+      const taken=value[s.b[to].toLowerCase()] || +(move[3]==='ep');
+      const advance=((from>>4)-(to>>4))*side;
+      score-=taken*14;
+      score+=piece==='k'?advance*2:piece==='p'?-2:-advance;
+      if(move[2])score-=20;
+      s=apply(s,move,false);
+      if(s.t!==side || status(s).done)break;
+    }
+    const outcome=status(s);
+    if(outcome.done)score-=outcome.winner===side?200:50;
+    else {
+      if(inCheck(s))score-=70;
+      for(const m of pseudo(s,true)){
+        const target=s.b[m[1]].toLowerCase();
+        if(target!=='.')score+=value[target]||0;
+      }
+    }
+    if(score>best){best=score;plan=moves;}
+  }
+  validatePlan(state,plan);
+  return plan;
+}
+
+function learningTurn(state,profile,rng){
+  const moves=rng()<profile.passivity ? passiveTurn(state,rng,profile.passiveSamples) : beginnerTurn(state,rng,profile.reluctance);
+  if(!profile.missMate)return moves;
+  let pos=state;
+  for(const code of moves)pos=apply(pos,legal(pos).find(m=>uci(m)===code),false);
+  if(status(pos).winner!==state.t || rng()>=profile.missMate)return moves;
+  // Keep forced mates legal, but overlook an available win when there is another choice.
+  const options=legal(state);
+  for(let i=0;i<12;i++){
+    const first=options[Math.floor(rng()*options.length)];
+    let next=apply(state,first,false);
+    const alt=[uci(first)];
+    if(next.t===state.t&&!status(next).done){
+      const seconds=legal(next);
+      const second=seconds[Math.floor(rng()*seconds.length)];
+      alt.push(uci(second));
+      next=apply(next,second,false);
+    }
+    if(status(next).winner!==state.t)return alt;
+  }
+  return moves;
+}
+
 function beginnerTurn(state, rng, reluctance) {
   const firstMoves = legal(state);
   const seen = new Set();
@@ -190,6 +249,7 @@ export function prepareTurn(state, profile, seed) {
 
 function selectTurn(state, profile, seed) {
   const rng = seeded(seed);
+  if (profile.passivity) return {moves:learningTurn(state,profile,rng)};
   if (rng() < profile.blunder) {
     return {moves:profile.reluctance ? beginnerTurn(state, rng, profile.reluctance) : randomTurn(state, rng)};
   }
