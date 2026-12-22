@@ -3437,7 +3437,7 @@
         const mine = offer?.by === room.color;
         const message = netError || (!netConnected ? 'Reconnecting…' :
           mine ? 'Waiting for your friend…' :
-          offer ? 'Your friend wants a rematch. Colours will swap.' : '');
+          offer ? 'Rematch? Play again with colours swapped.' : '');
         label.hidden = !message;
         if (label.textContent !== message) label.textContent = message;
         const play = $(id + 'Play'), dismiss = $(id + 'Dismiss');
