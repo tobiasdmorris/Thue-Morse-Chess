@@ -2692,12 +2692,26 @@
     }
 
     let warningAnimation, threatAnimation;
+    function unfinishedThreat(state, movedTo) {
+      const reply = { ...state, n: state.n + 1, t: -state.t, ep: [], turnReset: false };
+      const line = captureRoute(reply);
+      if (!line || !preferences.threatArrows) return line;
+
+      // Prefer a threat that survives the moved piece taking the apparent attacker.
+      const attacker = line.length === 2 && line[1][0] !== line[0][1] ? line[1][0] : line[0][0];
+      const capture = pseudo(state).find(m => m[0] === movedTo &&
+        (m[3] === 'ep' ? m[1] + 16 * state.t : m[1]) === attacker);
+      if (!capture) return line;
+      const afterCapture = advance(state, capture);
+      const surviving = new Set(routes(afterCapture).map(path => path.map(uci).join(' ')));
+      return routes(reply).find(path => surviving.has(path.map(uci).join(' '))) ?? line;
+    }
     function attemptedThreat(state, from, to) {
       const move = pseudo(state).find(m => m[0] === from && m[1] === to);
       if (move) {
         const next = advance(state, move);
         // On an unfinished turn, project the opponent's scheduled reply.
-        return next.t === state.t ? threat(next) : captureRoute(next);
+        return next.t === state.t ? unfinishedThreat(next, to) : captureRoute(next);
       }
       // Unsafe castles are already excluded by pseudo(). Check each king square
       // with the rook in its corresponding position.
