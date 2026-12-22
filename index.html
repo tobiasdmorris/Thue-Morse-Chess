@@ -146,6 +146,10 @@
       opacity: .75
     }
 
+    #board .square.check-warning::before {
+      visibility: hidden
+    }
+
     .square.target:after {
       content: '';
       position: absolute;
@@ -2161,7 +2165,7 @@
           <option value="click">Click-to-move only</option>
         </select></label>
       <label class="settings-toggle">Show legal moves<input type="checkbox" id="hints" checked></label>
-      <label class="settings-toggle">Show double-turn threat arrows<input type="checkbox" id="threatArrows"></label>
+      <label class="settings-toggle">Show threat arrows on failed moves<input type="checkbox" id="threatArrows"></label>
       <label class="settings-toggle">Sounds<input type="checkbox" id="soundEffects" checked></label>
     </div>
     <p class="settings-credits"><a href="https://www.flaticon.com/free-animated-icon/research_15401503" target="_blank" rel="noopener noreferrer">Multiplayer loading icon adapted from Research on Flaticon</a></p>
@@ -2687,31 +2691,58 @@
       }
     }
 
-    let warningAnimation, warningTimer;
-    function warnUnresolvedCheck(state, from, to) {
-      if (trial || from < 0 || to < 0 || from === to || side(state.b[to]) === state.t) return;
-      const line = threat(state);
-      if (!line) return;
-      // The caller has rejected the destination. Check movement geometry separately
-      // so a misdrop or blocked piece doesn't produce a check warning.
-      const king = state.b.indexOf(state.t === 1 ? 'K' : 'k');
+    let warningAnimation, threatAnimation;
+    function attemptedThreat(state, from, to) {
+      const move = pseudo(state).find(m => m[0] === from && m[1] === to);
+      if (move) {
+        const next = advance(state, move);
+        // On an unfinished turn, project the opponent's scheduled reply.
+        return next.t === state.t ? threat(next) : captureRoute(next);
+      }
+      // Unsafe castles are already excluded by pseudo(). Check each king square
+      // with the rook in its corresponding position.
+      const home = state.t === 1 ? 116 : 4;
+      if (from !== home || state.b[from].toLowerCase() !== 'k' || Math.abs(to - from) !== 2) return null;
       const step = Math.sign(to - from);
       const rook = step > 0 ? from + 3 : from - 4;
-      const castle = from === king && from === (state.t === 1 ? 116 : 4) &&
-        Math.abs(to - from) === 2 && (state.c & ((state.t === 1 ? 1 : 4) * (step > 0 ? 1 : 2))) &&
-        state.b[rook] === (state.t === 1 ? 'R' : 'r') &&
-        state.b[from + step] === '.' && state.b[to] === '.' && (step > 0 || state.b[from - 3] === '.');
-      if (!castle && !pseudo(state).some(m => m[0] === from && m[1] === to)) return;
-
+      const right = (state.t === 1 ? 1 : 4) * (step > 0 ? 1 : 2);
+      if (!(state.c & right) || state.b[rook] !== (state.t === 1 ? 'R' : 'r')) return null;
+      for (let q = from + step; q !== rook; q += step) if (state.b[q] !== '.') return null;
+      const n = state.n + (turn(state.n + 1) === state.t ? 2 : 1);
+      const enemy = { ...state, n, t: -state.t, ep: epTargets(state) };
+      return threat(state) ||
+        captureRoute({ ...enemy, b: moveBoard(state, [from, from + step, '', '']) }) ||
+        captureRoute({ ...enemy, b: moveBoard(state, [from, to, '', 'castle']) });
+    }
+    function warnUnresolvedCheck(state, from, to) {
+      if (trial || from < 0 || to < 0 || from === to || side(state.b[to]) === state.t) return;
+      const line = attemptedThreat(state, from, to);
+      if (!line) return;
+      const king = state.b.indexOf(state.t === 1 ? 'K' : 'k');
       const square = squares.find(([i]) => i === king)[1];
       const colour = line.length === 1 ? '#e33832' : '#ff9616';
       const pulse = {boxShadow: 'inset 0 0 0 5px ' + colour + ', inset 0 0 0 100px ' + colour + 'a8'};
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      square.classList.add('check-warning');
       warningAnimation = square.animate(reduced ? [pulse, pulse] : [{}, pulse, {}],
         {duration: reduced ? 480 : 310, iterations: reduced ? 1 : 2, easing: 'ease-in-out'});
-      if (preferences.threatArrows && line.length === 2) {
-        line.forEach((m, i) => arrow(m, i + 1, i === 1));
-        warningTimer = setTimeout(() => $('paths').replaceChildren(), 1600);
+      warningAnimation.onfinish = event => {
+        if (warningAnimation === event.target) square.classList.remove('check-warning');
+      };
+      if (preferences.threatArrows) {
+        line.forEach((m, i) => arrow(m, i + 1, i === line.length - 1));
+        const paths = $('paths');
+        const frames = reduced ? [{opacity: 1}, {opacity: 1}] : [
+          {opacity: 0}, {opacity: 1, offset: .12}, {opacity: .42, offset: .28},
+          {opacity: 1, offset: .43}, {opacity: 1, offset: .70}, {opacity: 0}
+        ];
+        const animation = paths.animate(frames, {duration: 1500, easing: 'linear'});
+        threatAnimation = animation;
+        animation.onfinish = () => {
+          if (threatAnimation !== animation) return;
+          paths.replaceChildren();
+          threatAnimation = null;
+        };
       }
       playCheckWarning();
     }
@@ -3274,7 +3305,8 @@
     function render() {
       warningAnimation?.cancel();
       warningAnimation = null;
-      clearTimeout(warningTimer);
+      threatAnimation?.cancel();
+      threatAnimation = null;
       if (drag && drag.orientation !== boardOrientation) cancelDrag();
       const at=displayedCursor(), review=viewingHistory(), end=historyEnd(), actual=history[at];
       const waiting = online() && actual.t !== config.human;
