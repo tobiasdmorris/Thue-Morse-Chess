@@ -1929,7 +1929,7 @@
                 aria-hidden="true"><span id="strengthMin"></span><span id="strengthMax"></span></span></label></div>
           <div id="setupNotice" class="setup-notice">
             <p id="strengthHelp" class="muted"></p>
-            <p id="eloDisclaimer" class="muted">Elo estimates are provisional after the latest bot update. Level 14 is set to 2800.</p>
+            <p id="eloDisclaimer" class="muted">Bot Elos calibrated from self-play and error rates adjusted to match chess.com error rates at each Elo level</p>
             <p id="engineSpeedWarning" class="muted" hidden>Computer moves may take longer on slower devices, at any
               level.</p>
           </div><button id="begin">Start game</button>
@@ -4442,7 +4442,7 @@
 
     initSettings(); initBoardResize(); setupFields(); if (location.hash.startsWith('#analysis=')) { loadAnalysisLink(); } else loadInvite();
     async function loadPublishedRatings() {
-      try { const response = await fetch('/api/fairy-levels', { cache: 'no-store' }); if (!response.ok) throw Error('Engine unavailable'); const data = await response.json(); publishedProfiles = data.profiles; $('eloDisclaimer').textContent = 'Elo estimates are provisional after the latest bot update. Level 14 is set to 2800.'; }
+      try { const response = await fetch('/api/fairy-levels', { cache: 'no-store' }); if (!response.ok) throw Error('Engine unavailable'); const data = await response.json(); publishedProfiles = data.profiles; }
       catch { publishedProfiles = null; } finally { ratingsLoading = false; setupFields(); }
     }
     loadPublishedRatings();
