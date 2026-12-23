@@ -2075,7 +2075,7 @@
               analysis link</button></div>
           <details id="analysisTools">
             <summary>Import / export TPGN</summary>
-            <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3+"; Nc6 *. Paste a record or open a .tpgn file.</p>
+            <p class="muted">Thue–Morse PGN: 1. e4; e5, d5 2. Nf3"+; Nc6 *. Paste a record or open a .tpgn file.</p>
             <textarea id="analysisImport" aria-label="TPGN game record" placeholder="1. e4; e5, d5 *"
               spellcheck="false"></textarea>
             <div class="actions">
@@ -2095,8 +2095,8 @@
             <summary>Rules</summary>
             <p><strong>Turn order.</strong> The Thue–Morse sequence gives each player one or two moves per turn. On a
               double turn you may move one piece twice or two pieces once each.</p>
-            <p><strong>Winning the game.</strong> Checkmate wins. The move ends in <code>#</code> for regular mate or <code>#"</code> for double-turn mate. A king in check must have a safe way to complete its turn. After mate, try a defense on the board to see why it fails.</p>
-            <p><strong>Check.</strong> Red (<code>+</code>) means an immediate attack. Orange (<code>+"</code>) means the opponent could reach your king in two moves on their next double turn if you passed.</p>
+            <p><strong>Winning the game.</strong> Checkmate wins. The move ends in <code>#</code> for regular mate or <code>"#</code> for double-turn mate. A king in check must have a safe way to complete its turn. After mate, try a defense on the board to see why it fails.</p>
+            <p><strong>Check.</strong> Red (<code>+</code>) means an immediate attack. Orange (<code>"+</code>) means the opponent could reach your king in two moves on their next double turn if you passed.</p>
             <p><strong>Moving through check.</strong> You may pass through check on a double turn. Finish safe from every attack the opponent can make in their next turn.</p>
             <p><strong>Castling.</strong> You cannot castle out of, through or into regular or double-turn check, even on the first move of a double turn.</p>
             <p><strong>En passant.</strong> You can capture en passant on either move of your next turn if the capture
@@ -2367,7 +2367,7 @@
       if (!direct && !threat(state)) return '';
       const mate = !legal(state, true).length;
       if (!mate && drawReason(state)) return '';
-      return (mate ? '#' : '+') + (direct ? '' : '"');
+      return (direct ? '' : '"') + (mate ? '#' : '+');
     }
     function apply(s, m, withNotation = true) {
       const result = advance(s, m);
@@ -3920,17 +3920,13 @@
         const token = text.match(/^[^\s,;]+/);
         if (!token) throw Error('Missing move at ply ' + (n + 1) + '.');
         const san = token[0].replace(/[!?]+$/, '').replace(/^0-0-0/, 'O-O-O').replace(/^0-0/, 'O-O');
-        const base = san.replace(/[+#]"?$/, '');
+        const base = san.replace(/"?[+#]$/, '');
         const candidates = [];
         const options = legal(state);
         for (const move of options) {
           if (notation(state, move, options) !== base) continue;
           const next = apply(state, move);
-          if (san !== base) {
-            const canonical = next.label.split(' · ')[1];
-            // Older TPGN used plain + and # for both kinds of attack.
-            if (san !== canonical && san !== canonical.replace(/"$/, '')) continue;
-          }
+          if (san !== base && san !== next.label.split(' · ')[1]) continue;
           candidates.push({ move, next });
         }
         if (candidates.length !== 1) throw Error('Illegal or ambiguous move at ply ' + (n + 1) + ': ' + token[0]);

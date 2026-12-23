@@ -151,7 +151,7 @@
       if (!direct && !threat(state)) return '';
       const mate = !legal(state, true).length;
       if (!mate && drawReason(state)) return '';
-      return (mate ? '#' : '+') + (direct ? '' : '"');
+      return (direct ? '' : '"') + (mate ? '#' : '+');
     }
     function apply(s, m, withNotation = true) {
       const result = advance(s, m);

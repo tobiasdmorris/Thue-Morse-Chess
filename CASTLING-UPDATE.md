@@ -16,4 +16,4 @@ git push origin main
 
 The static build compiles the engine from source. The generated binaries and source archive in this package are for local use. Redeploy both Render services from the same commit. Refresh both browsers before starting a new game.
 
-In Analysis, import examples/castle-mate.tpgn. The final move should be 4...exf3#" and the result should be 0-1. On your previous version that move was check because White could still castle.
+In Analysis, import examples/castle-mate.tpgn. The final move should be 4...exf3"# and the result should be 0-1. On your previous version that move was check because White could still castle.
